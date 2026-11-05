@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend import db, fundamentals, insiders, market, marketwide
 from backend.config import cors_origins
+from backend.data_sources import indices
 from backend.providers.alpaca import AlpacaProvider, UpstreamError
 from backend.providers.cached import CachedProvider
 from backend.schemas import Bands, History, Quote
@@ -103,6 +104,11 @@ def earnings(ticker: Ticker, md: Market) -> dict:
 @app.get("/filings/{ticker}")
 def filings(ticker: Ticker) -> dict:
     return _serve(fundamentals.filings, ticker)
+
+
+@app.get("/indices/{ticker}")
+def index_membership(ticker: Ticker) -> list[str]:
+    return _serve(indices.indices_for, ticker)
 
 
 @app.get("/insiders/{ticker}")

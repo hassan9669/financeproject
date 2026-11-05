@@ -26,6 +26,13 @@ CREATE TABLE IF NOT EXISTS kv_cache (
     value jsonb NOT NULL,
     expires_at timestamptz NOT NULL
 );
+CREATE TABLE IF NOT EXISTS index_members (
+    index_name text NOT NULL,
+    ticker text NOT NULL,
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (index_name, ticker)
+);
+CREATE INDEX IF NOT EXISTS index_members_ticker ON index_members (ticker);
 """
 
 UPSERT = """
@@ -95,6 +102,31 @@ def cache_get(key: str):
     with connect() as conn:
         row = conn.execute("SELECT value FROM kv_cache WHERE key = %s AND expires_at > now()", (key,)).fetchone()
     return row[0] if row else None
+
+
+def index_updated_at(index_name: str):
+    """When an index's members were last stored (timezone-aware), or None if never."""
+    with connect() as conn:
+        row = conn.execute("SELECT max(updated_at) FROM index_members WHERE index_name = %s", (index_name,)).fetchone()
+    return row[0]
+
+
+def replace_index_members(index_name: str, tickers: list[str]) -> None:
+    """Swap an index's whole member list in one transaction."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM index_members WHERE index_name = %s", (index_name,))
+        cur.executemany(
+            "INSERT INTO index_members (index_name, ticker, updated_at) VALUES (%s, %s, now())",
+            [(index_name, t) for t in tickers],
+        )
+
+
+def indices_for(ticker: str) -> list[str]:
+    with connect() as conn:
+        rows = conn.execute(
+            "SELECT index_name FROM index_members WHERE ticker = %s ORDER BY index_name", (ticker,)
+        ).fetchall()
+    return [r[0] for r in rows]
 
 
 def cache_put(key: str, value, ttl_seconds: float) -> None:
