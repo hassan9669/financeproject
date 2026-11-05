@@ -1,0 +1,13 @@
+.env
+.venv/
+data/
+clean_data/
+stock_daily_raw/
+stock_5min/
+stock_daily.parquet
+__pycache__/
+.pytest_cache/
+*.parquet
+*.csv.gz
+
+*.csv
