@@ -1,54 +1,72 @@
-import numpy as np
 import pandas as pd
 import pytest
-import db
-from providers.base import DataProvider
-from providers.cached import CachedProvider, last_finished_session
+
+from backend.providers import cached
+from backend.providers.cached import CachedProvider
+from backend.providers.calendar import last_finished_session
+from tests.conftest import FakeProvider, MemoryDB
 
 SYM = "ZZTEST"
 
 
-class CountingProvider(DataProvider):
-    def __init__(self):
-        self.calls = 0
-
-    def history(self, ticker, start="2015-01-01"):
-        self.calls += 1
-        rng = np.random.default_rng(0)
-        idx = pd.bdate_range(end=last_finished_session(), periods=300)
-        close = 100 * np.exp(np.cumsum(rng.normal(0, 0.01, 300)))
-        return pd.DataFrame({"Open": close, "High": close * 1.01, "Low": close * 0.99, "Close": close,
-                             "Volume": 1_000_000}, index=idx)
+@pytest.fixture
+def mem(monkeypatch):
+    m = MemoryDB()
+    for name in ("load_history", "save_history", "replace_history"):
+        monkeypatch.setattr(cached.db, name, getattr(m, name))
+    return m
 
 
-@pytest.fixture(autouse=True)
-def clean():
-    db.init_schema()
-    with db.connect() as conn:
-        conn.execute("DELETE FROM daily_prices WHERE symbol = %s", (SYM,))
-    yield
-    with db.connect() as conn:
-        conn.execute("DELETE FROM daily_prices WHERE symbol = %s", (SYM,))
+def target():
+    return last_finished_session(settle=cached.SETTLE)
 
 
-def test_second_request_comes_from_the_database():
-    inner = CountingProvider()
+def test_new_ticker_is_seeded_once_with_only_the_seed_window(mem):
+    inner = FakeProvider(end=target())
     p = CachedProvider(inner)
-    first = p.history(SYM)
-    second = p.history(SYM)
-    assert inner.calls == 1
-    assert len(first) == 300 and len(second) == 300
-    assert list(second.columns) == ["Open", "High", "Low", "Close", "Volume"]
-    assert second.index.is_monotonic_increasing
-    assert np.allclose(first["Close"], second["Close"])
+    first, second = p.daily(SYM), p.daily(SYM)
+    assert len(inner.calls) == 1
+    start, end = inner.calls[0]
+    assert end == target()
+    assert start >= (pd.Timestamp(target()) - pd.DateOffset(years=cached.SEED_YEARS)).date()
+    assert first.equals(second)
 
 
-def test_stale_data_is_refreshed():
-    inner = CountingProvider()
+def test_stale_data_fetches_only_the_missing_sessions(mem):
+    inner = FakeProvider(end=target())
+    full = inner.prices
+    mem.replace_history(SYM, full.iloc[:-5])  # stored data ends 5 sessions early
+    out = CachedProvider(inner).daily(SYM)
+    assert inner.calls == [(full.index[-6].date(), target())]  # from the last stored day, not from scratch
+    assert out.index[-1].date() == target()
+    assert len(mem.data[SYM]) == len(full)
+
+
+def test_a_split_triggers_a_full_reseed(mem):
+    inner = FakeProvider(end=target())
+    mem.replace_history(SYM, inner.prices.iloc[:-5])
+    inner.scale = 0.25  # 4-for-1 split: the provider now reports every old price divided by 4
+    out = CachedProvider(inner).daily(SYM)
+    assert len(inner.calls) == 2  # the incremental probe, then the reseed
+    assert out.index[-1].date() == target()
+    assert out["Close"].iloc[-1] == pytest.approx(inner.prices["Close"].iloc[-1] * 0.25)
+    assert mem.data[SYM]["Close"].iloc[0] == pytest.approx(out["Close"].iloc[0])
+
+
+def test_unknown_ticker_is_empty_and_stores_nothing(mem):
+    out = CachedProvider(FakeProvider(known=False)).daily("NOPE")
+    assert out.empty and "NOPE" not in mem.data
+
+
+def test_snapshot_is_cached_briefly():
+    class Counting(FakeProvider):
+        n = 0
+
+        def snapshot(self, ticker):
+            self.n += 1
+            return super().snapshot(ticker)
+
+    inner = Counting()
     p = CachedProvider(inner)
-    old = inner.history(SYM).iloc[:-5]          # pretend we stored data that ends 5 days early
-    inner.calls = 0
-    db.save_history(SYM, old)
-    out = p.history(SYM)
-    assert inner.calls == 1
-    assert out.index[-1].date() == last_finished_session()
+    p.snapshot("AAPL"), p.snapshot("aapl")
+    assert inner.n == 1

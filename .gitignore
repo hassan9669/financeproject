@@ -9,5 +9,18 @@ __pycache__/
 .pytest_cache/
 *.parquet
 *.csv.gz
-
+design/
 *.csv
+
+# research
+research/.cache/
+research/figures/*.csv
+
+# build / tooling
+.ruff_cache/
+*.egg-info/
+node_modules/
+
+# local Claude Code config
+CLAUDE.md
+.claude/

@@ -1,0 +1,68 @@
+import { Card, KV, Placeholder, Slot } from "../components/ui.jsx";
+import { fmtDate, pct } from "../format.js";
+
+export function About({ profile, filings }) {
+  const annual = filings.data?.filings.find((f) => f.form === "10-K");
+  return (
+    <Card title="What the company does">
+      {profile ? (
+        <p style={{ margin: "0 0 14px", maxWidth: "70ch" }}>
+          {profile.name} is classified by the SEC as <strong>{profile.industry ?? "unclassified"}</strong>
+          {profile.state ? `, incorporated in ${profile.state}` : ""}
+          {profile.fiscal_year_end ? `, with a fiscal year ending ${profile.fiscal_year_end}` : ""}.{" "}
+          {annual && (
+            <>
+              The business is described in Item 1 of its{" "}
+              <a href={annual.url} target="_blank" rel="noreferrer">latest annual report (10-K, filed {fmtDate(annual.filed)})</a>.
+            </>
+          )}
+        </p>
+      ) : (
+        <p className="muted">…</p>
+      )}
+      <Placeholder height={64} needs="a summary model over the 10-K, and XBRL segment data">
+        Plain-language summary and revenue by segment
+      </Placeholder>
+    </Card>
+  );
+}
+
+export function Direction() {
+  return (
+    <Card title="Company direction">
+      <Placeholder height={150} needs="guidance and strategy extracted from filings and calls">
+        Short term (0 to 12 months) and medium term (1 to 3 years) direction
+      </Placeholder>
+    </Card>
+  );
+}
+
+export function NextEarnings({ earnings }) {
+  const e = earnings.data;
+  const next = e?.next;
+  return (
+    <Card title="Next earnings">
+      {next ? (
+        <>
+          <div className="big" style={{ fontSize: 26 }}>{fmtDate(next.date)}</div>
+          <div className="muted" style={{ marginBottom: 10 }}>
+            {next.timing === "during market hours" ? "Timing unknown" : `Likely ${next.timing}`}, estimated from last year's
+            calendar
+          </div>
+        </>
+      ) : (
+        <div className="muted" style={{ marginBottom: 10 }}>
+          {earnings.loading ? "…" : earnings.error ? earnings.error.message : "No recent earnings releases to estimate from"}
+        </div>
+      )}
+      <KV label="Expected EPS"><Slot>[needs analyst estimates]</Slot></KV>
+      <KV label="Expected revenue"><Slot>[needs analyst estimates]</Slot></KV>
+      <KV label="Beat rate, last 8 qtrs"><Slot>[needs analyst estimates]</Slot></KV>
+      <KV label="Options-implied move"><Slot>[needs options data]</Slot></KV>
+      <KV label="Average earnings-day move, last 8" hint="Absolute close-to-close move on the first session after each release">
+        {e?.avg_abs_move_8 != null ? `±${pct(e.avg_abs_move_8)}` : null}
+      </KV>
+      <KV label="Model expected move"><Slot>[pre-earnings model, not built yet]</Slot></KV>
+    </Card>
+  );
+}

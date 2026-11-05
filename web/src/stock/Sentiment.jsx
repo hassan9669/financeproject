@@ -1,0 +1,115 @@
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { paths, useData } from "../api.js";
+import { Card, Loading, Placeholder } from "../components/ui.jsx";
+import { fmtDate, timeAgo } from "../format.js";
+import { PALETTE } from "../theme.js";
+
+function perDay(items) {
+  const by = new Map();
+  for (const n of items) {
+    const d = new Date(n.time).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+    by.set(d, (by.get(d) ?? 0) + 1);
+  }
+  return [...by].map(([day, count]) => ({ day, count })).sort((a, b) => a.day.localeCompare(b.day));
+}
+
+export function NewsList({ items, limit = 50 }) {
+  return (
+    <ul className="list">
+      {items.slice(0, limit).map((n) => (
+        <li key={n.id} className="news-item">
+          <div style={{ flex: "1 1 360px", minWidth: 0 }}>
+            <a href={n.url} target="_blank" rel="noreferrer">{n.headline}</a>
+            {n.summary && <div className="muted small" style={{ marginTop: 2 }}>{n.summary}</div>}
+          </div>
+          <div className="news-meta">
+            {n.source && <span style={{ textTransform: "capitalize" }}>{n.source}</span>}, {timeAgo(n.time)}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function News({ ticker, theme }) {
+  const { data, error } = useData(paths.news(ticker));
+  const C = PALETTE[theme];
+  if (!data) return <Card title="News coverage"><Loading error={error} /></Card>;
+  const days = perDay(data.items);
+  return (
+    <Card title="News coverage">
+      {days.length > 1 && (
+        <div style={{ height: 120 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={days} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+              <XAxis dataKey="day" tickFormatter={(d) => fmtDate(d, { month: "short", day: "numeric" })} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={{ stroke: C.line }} minTickGap={24} />
+              <YAxis allowDecimals={false} width={28} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} />
+              <Tooltip cursor={{ fill: C.grid }} content={({ active, payload }) => active && payload?.length ? (
+                <div className="chart-tip">{fmtDate(payload[0].payload.day)}: {payload[0].value} article{payload[0].value === 1 ? "" : "s"}</div>
+              ) : null} />
+              <Bar dataKey="count" fill={C.accent} radius={[2, 2, 0, 0]} isAnimationActive={false} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+      <p className="note">
+        Articles per day for the latest {data.items.length} stories mentioning {ticker}. Scoring each story as positive,
+        negative or neutral needs a sentiment model.
+      </p>
+      {data.items.length ? <NewsList items={data.items} /> : <p className="muted">No recent stories mention {ticker}.</p>}
+    </Card>
+  );
+}
+
+const GAUGES = [
+  ["News", "a sentiment model over news"],
+  ["Wall Street", "analyst ratings"],
+  ["Retail", "Reddit, X and StockTwits data"],
+  ["Regulatory pressure", "legislative and agency sources"],
+];
+
+export default function Sentiment({ ticker, theme }) {
+  return (
+    <>
+      <Card title="Sentiment at a glance">
+        <div className="grid4">
+          {GAUGES.map(([name, needs]) => (
+            <Placeholder key={name} height={92} needs={needs}>{name}</Placeholder>
+          ))}
+        </div>
+      </Card>
+      <div className="row">
+        <div className="main"><News ticker={ticker} theme={theme} /></div>
+        <div className="side">
+          <Card title="Wall Street analysts">
+            <Placeholder height={180} needs="analyst ratings and price targets">
+              Buy, hold and sell counts, average target, implied upside and recent rating changes
+            </Placeholder>
+          </Card>
+          <div style={{ height: 20 }} />
+          <Card title="Retail sentiment">
+            <Placeholder height={160} needs="Reddit, X, StockTwits and search-interest data">
+              Mention volume and bullish share over time
+            </Placeholder>
+          </Card>
+        </div>
+      </div>
+      <div className="row">
+        <div className="half">
+          <Card title="Regulatory and political pressure">
+            <Placeholder height={180} needs="Congress, agency and EU sources">
+              Pressure score over time, with each bill, hearing, order or proceeding linked to its source
+            </Placeholder>
+          </Card>
+        </div>
+        <div className="half">
+          <Card title="Direction">
+            <Placeholder height={180} needs="guidance and strategy extracted from filings and calls">
+              Short and medium term direction from guidance, capital allocation and business model changes
+            </Placeholder>
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}

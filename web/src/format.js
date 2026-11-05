@@ -1,0 +1,42 @@
+export const money = (v) =>
+  `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// $2.95T, $478.8B, $96.3M, $12.4K
+export function compactMoney(v) {
+  if (v == null) return null;
+  const a = Math.abs(v);
+  const sign = v < 0 ? "−" : "";
+  for (const [n, s] of [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]]) {
+    if (a >= n) return `${sign}$${(a / n).toFixed(a / n >= 100 ? 0 : 1)}${s}`;
+  }
+  return `${sign}$${a.toFixed(0)}`;
+}
+
+export function compactNumber(v) {
+  if (v == null) return null;
+  const a = Math.abs(v);
+  for (const [n, s] of [[1e9, "B"], [1e6, "M"], [1e3, "K"]]) {
+    if (a >= n) return `${(v / n).toFixed(a / n >= 100 ? 0 : 1)}${s}`;
+  }
+  return Math.round(v).toLocaleString("en-US");
+}
+
+export const pct = (v, digits = 1) => (v == null ? null : `${(v * 100).toFixed(digits)}%`);
+export const signedPct = (v, digits = 1) =>
+  v == null ? null : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v * 100).toFixed(digits)}%`;
+
+// "2026-11-05" -> "Nov 5, 2026" (dates without a time are formatted in UTC so they don't shift a day)
+export const fmtDate = (d, opts = { month: "short", day: "numeric", year: "numeric" }) =>
+  new Date(d.length === 10 ? `${d}T00:00:00Z` : d).toLocaleDateString("en-US", {
+    timeZone: d.length === 10 ? "UTC" : "America/New_York",
+    ...opts,
+  });
+
+export function timeAgo(iso) {
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)} d ago`;
+  return fmtDate(iso);
+}

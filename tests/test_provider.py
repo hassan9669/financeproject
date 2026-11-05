@@ -1,15 +1,11 @@
+from datetime import date
+
 import pandas as pd
 import pytest
-from providers.base import DataProvider
-from providers.yahoo import YahooProvider
 
-
-class FakeProvider(DataProvider):
-    """A pretend data source: the site's code should work with this as well."""
-
-    def history(self, ticker, start="2015-01-01"):
-        idx = pd.date_range("2024-01-01", periods=5, freq="B")
-        return pd.DataFrame({"Open": 1.0, "High": 2.0, "Low": 0.5, "Close": 1.5, "Volume": 100}, index=idx)
+from backend.providers.base import PRICE_COLUMNS, DataProvider
+from backend.providers.calendar import last_finished_session
+from tests.conftest import FakeProvider
 
 
 def test_the_contract_cannot_be_used_directly():
@@ -18,16 +14,27 @@ def test_the_contract_cannot_be_used_directly():
 
 
 def test_a_fake_provider_keeps_the_contract():
-    df = FakeProvider().history("ANY")
-    assert list(df.columns) == ["Open", "High", "Low", "Close", "Volume"]
+    assert list(FakeProvider().daily("ANY", date(2024, 1, 1), date(2024, 12, 31)).columns) == PRICE_COLUMNS
 
 
-def test_yahoo_keeps_the_contract():          # needs internet
-    df = YahooProvider().history("SPY", start="2024-01-01")
-    assert list(df.columns) == ["Open", "High", "Low", "Close", "Volume"]
+def test_last_finished_session_respects_the_closing_bell():
+    before_close = pd.Timestamp("2024-07-03 12:00", tz="America/New_York")  # early-close day, 13:00 bell
+    after_close = pd.Timestamp("2024-07-03 13:30", tz="America/New_York")
+    assert str(last_finished_session(before_close)) == "2024-07-02"
+    assert str(last_finished_session(after_close)) == "2024-07-03"
+
+
+@pytest.mark.network
+def test_alpaca_keeps_the_contract():
+    from datetime import date
+
+    from backend.providers.alpaca import AlpacaProvider
+
+    p = AlpacaProvider()
+    df = p.daily("BRK-B", date(2024, 1, 1), last_finished_session())
+    assert list(df.columns) == PRICE_COLUMNS
     assert not df.isna().any().any()
-    assert df.index.is_monotonic_increasing
-    assert df.index.tz is None
-    now = pd.Timestamp.now(tz="America/New_York")
-    assert not (df.index[-1].date() == now.date() and now.hour < 16)     # no unfinished bar
+    assert df.index.is_monotonic_increasing and df.index.tz is None
     assert len(df) > 200
+    assert p.daily("ZZZZZZ", date(2024, 1, 1), date(2024, 2, 1)).empty
+    assert p.snapshot("AAPL")["price"] > 0

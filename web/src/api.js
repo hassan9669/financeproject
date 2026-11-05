@@ -1,0 +1,99 @@
+import { useEffect, useState } from "react";
+
+const API = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
+
+export const TICKER = /^[A-Z][A-Z0-9.-]{0,9}$/;
+
+export async function getJSON(path, signal) {
+  const res = await fetch(`${API}${path}`, { signal });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(typeof body.detail === "string" ? body.detail : `Request failed (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+
+const enc = encodeURIComponent;
+export const paths = {
+  quote: (t) => `/quote/${enc(t)}`,
+  history: (t, range) => `/history/${enc(t)}?range=${range}`,
+  bands: (t) => `/bands/${enc(t)}`,
+  profile: (t) => `/profile/${enc(t)}`,
+  stats: (t) => `/stats/${enc(t)}`,
+  financials: (t) => `/financials/${enc(t)}`,
+  earnings: (t) => `/earnings/${enc(t)}`,
+  filings: (t) => `/filings/${enc(t)}`,
+  insiders: (t, window) => `/insiders/${enc(t)}?window=${window}`,
+  news: (t) => `/news/${enc(t)}`,
+  search: (q) => `/search?q=${enc(q)}`,
+  marketSummary: "/market/summary",
+  marketTop: "/market/top",
+  marketNews: "/market/news",
+  movers: (exchange) => `/market/movers?exchange=${enc(exchange)}`,
+  family: (exchange, q, page) => `/market/family/${enc(exchange)}?q=${enc(q)}&page=${page}`,
+};
+
+/**
+ * Fetch `path`, then refetch after `every` ms. `every` is a number (0 = fetch once) or a module-level function
+ * of the latest data, so the poll can speed up while the market is open. Pauses while the tab is hidden.
+ * The last good result stays on screen if a refresh fails; a new path starts blank.
+ */
+export function usePoll(path, every = 0) {
+  const [state, setState] = useState({ path: null, data: null, error: null });
+
+  useEffect(() => {
+    if (!path) return undefined;
+    let ctrl = null;
+    let timer = null;
+    let last = null;
+    const delay = () => (typeof every === "function" ? every(last) : every);
+    const schedule = () => {
+      clearTimeout(timer);
+      const ms = delay();
+      if (ms > 0 && !document.hidden) timer = setTimeout(load, ms);
+    };
+    const load = () => {
+      ctrl?.abort();
+      ctrl = new AbortController();
+      getJSON(path, ctrl.signal)
+        .then((data) => {
+          last = data;
+          setState({ path, data, error: null });
+          schedule();
+        })
+        .catch((error) => {
+          if (error.name === "AbortError") return;
+          setState((s) => (s.path === path && s.data ? { ...s, error } : { path, data: null, error }));
+          schedule();
+        });
+    };
+    const onVisible = () => {
+      if (document.hidden) clearTimeout(timer);
+      else if (delay() > 0) load(); // catch up on return
+    };
+    load();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      ctrl?.abort();
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [path, every]);
+
+  const current = state.path === path;
+  return {
+    data: current ? state.data : null,
+    error: current ? state.error : null,
+    loading: !!path && !current,
+  };
+}
+
+// Data that changes rarely: fetch once per path
+export const useData = (path) => usePoll(path, 0);
+
+// While the market is open, refresh every 5s (the backend caches each ticker for 2s, so viewers share calls);
+// otherwise every 30s, which still catches after-hours and pre-market trades
+export const quoteEvery = (q) => (q?.status === "open" ? 5_000 : 30_000);
+export const marketEvery = () => 30_000;

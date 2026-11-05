@@ -1,0 +1,152 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from functools import lru_cache
+from typing import Annotated, Literal
+
+from fastapi import Depends, FastAPI, HTTPException, Path, Query
+from fastapi.middleware.cors import CORSMiddleware
+
+from backend import db, fundamentals, insiders, market, marketwide
+from backend.config import cors_origins
+from backend.providers.alpaca import AlpacaProvider, UpstreamError
+from backend.providers.cached import CachedProvider
+from backend.schemas import Bands, History, Quote
+
+TICKER_PATTERN = r"^[A-Za-z][A-Za-z0-9.\-]{0,9}$"  # e.g. AAPL, BRK-B, BRK.B
+Ticker = Annotated[str, Path(pattern=TICKER_PATTERN)]
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    db.init_schema()
+    yield
+    db.close_pool()
+
+
+app = FastAPI(title="Expected Move API", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins(),
+    allow_methods=["GET"],
+    allow_headers=["Content-Type"],
+)
+
+
+@lru_cache
+def get_market() -> CachedProvider:
+    """The one place that names the data source. Tests override this dependency."""
+    return CachedProvider(AlpacaProvider())
+
+
+Market = Annotated[CachedProvider, Depends(get_market)]
+
+
+def _serve(fn, *args):
+    """Run a data function and turn its known failures into HTTP errors."""
+    try:
+        return fn(*args)
+    except market.UnknownTicker as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except ValueError as e:  # e.g. too little history for the volatility model
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except UpstreamError as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
+
+
+@app.get("/history/{ticker}", response_model=History)
+def history(
+    ticker: Ticker,
+    md: Market,
+    range: Annotated[Literal[market.RANGES], Query()] = "1Y",  # noqa: A002
+) -> dict:
+    return _serve(market.history, md, ticker, range)
+
+
+@app.get("/bands/{ticker}", response_model=Bands)
+def bands(ticker: Ticker, md: Market) -> dict:
+    return _serve(market.bands, md, ticker)
+
+
+@app.get("/quote/{ticker}", response_model=Quote)
+def quote(ticker: Ticker, md: Market) -> dict:
+    return _serve(market.quote, md, ticker)
+
+
+# ---- company data (SEC EDGAR) -------------------------------------------------------------------------
+
+
+@app.get("/search")
+def search(q: Annotated[str, Query(max_length=40)] = "") -> dict:
+    return {"results": _serve(fundamentals.search, q)}
+
+
+@app.get("/profile/{ticker}")
+def profile(ticker: Ticker) -> dict:
+    return _serve(fundamentals.profile, ticker)
+
+
+@app.get("/stats/{ticker}")
+def stats(ticker: Ticker, md: Market) -> dict:
+    return _serve(fundamentals.stats, ticker, md)
+
+
+@app.get("/financials/{ticker}")
+def financials(ticker: Ticker) -> dict:
+    return _serve(fundamentals.financials, ticker)
+
+
+@app.get("/earnings/{ticker}")
+def earnings(ticker: Ticker, md: Market) -> dict:
+    return _serve(fundamentals.earnings, ticker, md)
+
+
+@app.get("/filings/{ticker}")
+def filings(ticker: Ticker) -> dict:
+    return _serve(fundamentals.filings, ticker)
+
+
+@app.get("/insiders/{ticker}")
+def insider_trades(ticker: Ticker, window: Literal[tuple(insiders.WINDOWS)] = "90d") -> dict:
+    return _serve(insiders.insiders, ticker, window)
+
+
+# ---- news and market-wide (Alpaca) --------------------------------------------------------------------
+
+
+@app.get("/news/{ticker}")
+def ticker_news(ticker: Ticker, md: Market) -> dict:
+    return _serve(marketwide.news, md, ticker)
+
+
+@app.get("/market/news")
+def market_news(md: Market) -> dict:
+    return _serve(marketwide.news, md, None)
+
+
+@app.get("/market/summary")
+def market_summary(md: Market) -> dict:
+    return _serve(marketwide.summary, md)
+
+
+@app.get("/market/top")
+def market_top(md: Market) -> dict:
+    return _serve(marketwide.top, md)
+
+
+@app.get("/market/movers")
+def market_movers(md: Market, exchange: Literal["NYSE", "Nasdaq"] | None = None) -> dict:
+    return _serve(marketwide.movers, md, exchange)
+
+
+@app.get("/market/family/{exchange}")
+def market_family(
+    exchange: Literal["NYSE", "Nasdaq"],
+    q: Annotated[str, Query(max_length=40)] = "",
+    page: Annotated[int, Query(ge=1, le=1000)] = 1,
+) -> dict:
+    return _serve(fundamentals.family, exchange, q, page)
+
+
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok"}

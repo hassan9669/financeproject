@@ -1,0 +1,239 @@
+import { useState } from "react";
+import {
+  Area,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ReferenceArea,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { paths, usePoll } from "../api.js";
+import { Card, Placeholder, Toggle } from "../components/ui.jsx";
+import { money } from "../format.js";
+import { PALETTE } from "../theme.js";
+
+const RANGES = ["1D", "5D", "1M", "6M", "1Y", "5Y"];
+const INTRADAY = new Set(["1D", "5D"]);
+const HEIGHT = 340;
+const ET = "America/New_York";
+
+const timeET = new Intl.DateTimeFormat("en-US", { timeZone: ET, hour: "numeric", minute: "2-digit" });
+const dayET = new Intl.DateTimeFormat("en-US", { timeZone: ET, weekday: "short", month: "short", day: "numeric" });
+// daily points are plain dates, so format them in UTC to avoid shifting a day
+const fmtDate = (d, opts) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
+const shortDay = (d) => fmtDate(d, { month: "short", day: "numeric" });
+const shortMonth = (d) => fmtDate(d, { month: "short", year: "2-digit" });
+
+const EMPTY_BAND = { lo95: null, w95: null, lo68: null, w68: null };
+const bandOf = (b, horizon) => ({
+  lo95: b["95"][0], w95: b["95"][1] - b["95"][0], r95: b["95"],
+  lo68: b["68"][0], w68: b["68"][1] - b["68"][0], r68: b["68"],
+  horizon,
+});
+
+// ---- rows for each chart mode --------------------------------------------------------------------------
+
+function dailyRows(hist, quote, bands, show) {
+  const rows = hist.points.map((p) => ({ t: p.t, close: p.close }));
+  const last = rows.at(-1);
+  // today's session in progress: extend the line to the live price
+  if (quote?.status === "open" && quote.session > last.t) rows.push({ t: quote.session, close: quote.price, live: true });
+
+  const wantBand = bands && bands.as_of === last.t && (show.d1 || show.d5) && (show.p68 || show.p95);
+  if (!wantBand) return rows;
+  // the fan starts as a single point at the last finished close
+  Object.assign(last, { lo95: last.close, w95: 0, lo68: last.close, w68: 0 });
+  bands.sessions.slice(0, show.d5 ? 5 : 1).forEach((date, i) => {
+    const b = i === 0 && show.d1 ? bandOf(bands["1d"], "Next session") : i === 4 ? bandOf(bands["5d"], "5 sessions") : null;
+    const existing = rows.find((r) => r.t === date);
+    if (existing) Object.assign(existing, b ?? {});
+    else rows.push({ t: date, ...(b ?? EMPTY_BAND) });
+  });
+  return rows;
+}
+
+function intradayRows(hist, quote) {
+  const rows = hist.points.map((p, i) => ({ i, x: Date.parse(p.t), close: p.close }));
+  const lastSession = hist.sessions.at(-1);
+  if (quote?.status === "open" && quote.trade_time && quote.session === lastSession.date) {
+    const x = Date.parse(quote.trade_time);
+    if (!rows.length || x > rows.at(-1).x) rows.push({ i: rows.length, x, close: quote.price, live: true });
+  }
+  return rows;
+}
+
+function yDomain(values) {
+  const v = values.filter((x) => x != null && Number.isFinite(x));
+  const min = Math.min(...v);
+  const max = Math.max(...v);
+  const pad = (max - min) * 0.06 || max * 0.005;
+  return [min - pad, max + pad];
+}
+
+const yTick = (v) => (v >= 1000 ? `$${Math.round(v).toLocaleString("en-US")}` : `$${v.toFixed(v < 10 ? 2 : 0)}`);
+
+// ---- tooltip -------------------------------------------------------------------------------------------
+
+function Tip({ active, payload, mode }) {
+  if (!active || !payload?.length) return null;
+  const r = payload[0].payload;
+  const rng = (x) => `${money(x[0])} to ${money(x[1])}`;
+  const when = mode === "daily" ? fmtDate(r.t, { weekday: "short", month: "short", day: "numeric", year: "numeric" })
+    : mode === "5D" ? `${dayET.format(r.x)}, ${timeET.format(r.x)} ET`
+    : `${timeET.format(r.x)} ET`;
+  return (
+    <div className="chart-tip">
+      <div className="muted">{when}{r.live && " · live"}</div>
+      {r.close != null && <div className="num"><strong>{money(r.close)}</strong></div>}
+      {r.horizon && (
+        <div className="num">
+          <div className="muted">{r.horizon} expected range</div>
+          <div>68%: {rng(r.r68)}</div>
+          <div>95%: {rng(r.r95)}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---- component -----------------------------------------------------------------------------------------
+
+export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }) {
+  const [range, setRange] = useState("1D");
+  const [show, setShow] = useState({ d1: true, d5: true, p68: true, p95: true });
+  const flip = (k) => setShow((s) => ({ ...s, [k]: !s[k] }));
+  const C = PALETTE[theme];
+
+  const intraday = INTRADAY.has(range);
+  // intraday bars refresh every 15s while trading; daily bars only when a new session settles (asOf changes)
+  const path = asOf ? `${paths.history(ticker, range)}${intraday ? "" : `&as_of=${asOf}`}` : null;
+  const hist = usePoll(path, intraday && live ? 15_000 : 0);
+  const b = bands.data;
+
+  let chart = null;
+  const h = hist.data;
+  if (h && h.points.length) {
+    const axis = { tick: { fill: C.muted, fontSize: 12 }, tickLine: false };
+    const grid = <CartesianGrid vertical={false} stroke={C.grid} />;
+    const tip = (mode) => <Tooltip content={<Tip mode={mode} />} cursor={{ stroke: C.muted, strokeDasharray: "3 3" }} />;
+    const line = <Line dataKey="close" stroke={C.accent} dot={false} strokeWidth={2} isAnimationActive={false} />;
+
+    if (range === "1D") {
+      const rows = intradayRows(h, quote);
+      const s = h.sessions[0];
+      const [open, close] = [Date.parse(s.open), Date.parse(s.close)];
+      const ticks = [];
+      for (let t = Math.ceil(open / 3_600_000) * 3_600_000; t <= close; t += 3_600_000) ticks.push(t);
+      // the 1-day band is the expected range for this session's close, when this session is the one it forecasts
+      const todayBand = b && b.sessions[0] === s.date && show.d1 ? b["1d"] : null;
+      const prev = quote?.session === s.date ? quote.prev_close : null;
+      const domain = yDomain([
+        ...rows.map((r) => r.close),
+        prev,
+        ...(todayBand ? (show.p95 ? todayBand["95"] : show.p68 ? todayBand["68"] : []) : []),
+      ]);
+      chart = (
+        <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          {grid}
+          <XAxis dataKey="x" type="number" scale="time" domain={[open, close]} ticks={ticks}
+            tickFormatter={(t) => timeET.format(t)} axisLine={{ stroke: C.line }} {...axis} />
+          <YAxis domain={domain} width={64} tickFormatter={yTick} axisLine={false} {...axis} allowDataOverflow />
+          {todayBand && show.p95 && <ReferenceArea y1={todayBand["95"][0]} y2={todayBand["95"][1]} fill={C.band95} fillOpacity={1} />}
+          {todayBand && show.p68 && <ReferenceArea y1={todayBand["68"][0]} y2={todayBand["68"][1]} fill={C.band68} fillOpacity={1} />}
+          {prev != null && (
+            <ReferenceLine y={prev} stroke={C.muted} strokeDasharray="4 4"
+              label={{ value: `Prev close ${money(prev)}`, position: "insideBottomLeft", fill: C.muted, fontSize: 11 }} />
+          )}
+          {tip("1D")}
+          {line}
+        </ComposedChart>
+      );
+    } else if (range === "5D") {
+      const rows = intradayRows(h, quote);
+      const ticks = rows.filter((r, i) => i === 0 || dayET.format(r.x) !== dayET.format(rows[i - 1].x)).map((r) => r.i);
+      chart = (
+        <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          {grid}
+          <XAxis dataKey="i" type="number" domain={[0, Math.max(rows.length - 1, 1)]} ticks={ticks}
+            tickFormatter={(i) => (rows[i] ? dayET.format(rows[i].x) : "")} axisLine={{ stroke: C.line }} {...axis} />
+          <YAxis domain={yDomain(rows.map((r) => r.close))} width={64} tickFormatter={yTick} axisLine={false} {...axis} />
+          {tip("5D")}
+          {line}
+        </ComposedChart>
+      );
+    } else {
+      const rows = dailyRows(h, quote, b, show);
+      const hi = show.p95 ? "95" : "68";
+      const domain = yDomain(rows.flatMap((r) => [r.close, r[`lo${hi}`], r[`lo${hi}`] != null ? r[`lo${hi}`] + r[`w${hi}`] : null]));
+      const area = (key, stack, fill) => (
+        <Area dataKey={key} stackId={stack} stroke="none" fill={fill} fillOpacity={1} connectNulls isAnimationActive={false} activeDot={false} />
+      );
+      chart = (
+        <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          {grid}
+          <XAxis dataKey="t" tickFormatter={range === "5Y" || range === "1Y" ? shortMonth : shortDay} minTickGap={48}
+            axisLine={{ stroke: C.line }} {...axis} />
+          <YAxis domain={domain} width={64} tickFormatter={yTick} axisLine={false} {...axis} allowDataOverflow />
+          {tip("daily")}
+          {show.p95 && area("lo95", "a", "transparent")}
+          {show.p95 && area("w95", "a", C.band95)}
+          {show.p68 && area("lo68", "b", "transparent")}
+          {show.p68 && area("w68", "b", C.band68)}
+          {line}
+        </ComposedChart>
+      );
+    }
+  }
+
+  const bandsOff = range === "5D";
+  return (
+    <Card title="Price history" action={<span className="muted">Compare: [S&amp;P 500] [sector] [add ticker]</span>}>
+      <div className="tabs" role="group" aria-label="Range">
+        {RANGES.map((r) => (
+          <Toggle key={r} on={range === r} onClick={() => setRange(r)}>{r}</Toggle>
+        ))}
+      </div>
+
+      <div className="chart-wrap" style={{ height: HEIGHT }}>
+        {chart ? (
+          <ResponsiveContainer width="100%" height="100%">{chart}</ResponsiveContainer>
+        ) : (
+          <Placeholder height={HEIGHT}>
+            {hist.error
+              ? hist.error.message
+              : h
+                ? "No trades yet in this window"
+                : asOf || !quote
+                  ? "Loading prices…"
+                  : "No price data"}
+          </Placeholder>
+        )}
+      </div>
+
+      <div className="band-toggles" role="group" aria-label="Expected-move band">
+        <span className="muted">Expected-move band:</span>
+        <Toggle on={show.d1} onClick={() => flip("d1")} disabled={bandsOff}>1 day</Toggle>
+        <Toggle on={show.d5} onClick={() => flip("d5")} disabled={bandsOff || range === "1D"}>5 day</Toggle>
+        <Toggle on={show.p68} onClick={() => flip("p68")} disabled={bandsOff}>
+          <span className="swatch" style={{ background: C.band68 }} />68%
+        </Toggle>
+        <Toggle on={show.p95} onClick={() => flip("p95")} disabled={bandsOff}>
+          <span className="swatch" style={{ background: C.band95, outline: `1px solid ${C.line}` }} />95%
+        </Toggle>
+      </div>
+      <p className="muted chart-note">
+        {bands.error
+          ? `No expected-move band: ${bands.error.message}.`
+          : range === "1D"
+            ? "Shaded: where today's close is expected to land, from the volatility model. The price closes inside the 68% band about 2 days in 3, and inside the 95% band about 19 in 20."
+            : bandsOff
+              ? "Bands show on the 1D and daily ranges."
+              : "Shaded fan: expected range over the next session and the next 5 sessions. It shows how big a move is likely, not which direction."}
+      </p>
+    </Card>
+  );
+}

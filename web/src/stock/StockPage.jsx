@@ -1,0 +1,48 @@
+import { useEffect } from "react";
+import { paths, quoteEvery, useData, usePoll } from "../api.js";
+import { stockPath } from "../router.js";
+import { Link } from "../components/Link.jsx";
+import Ownership from "./Ownership.jsx";
+import Overview from "./Overview.jsx";
+import QuoteHeader from "./QuoteHeader.jsx";
+import Sentiment from "./Sentiment.jsx";
+
+const TABS = [
+  ["overview", "Overview", ""],
+  ["ownership", "Ownership & filings", "ownership"],
+  ["sentiment", "Sentiment & news", "sentiment"],
+];
+
+// Shared shell for the three stock tabs: live quote, company profile and expected-move bands
+export default function StockPage({ ticker, tab, theme, watchlist }) {
+  const quote = usePoll(paths.quote(ticker), quoteEvery);
+  const profile = useData(paths.profile(ticker));
+  const q = quote.data;
+  // bands change once per session: re-request when the last finished session (as_of) moves
+  const bands = useData(q ? `${paths.bands(ticker)}?as_of=${q.as_of}` : null);
+
+  useEffect(() => {
+    const name = profile.data?.name;
+    document.title = `${ticker}${q ? ` ${q.price.toFixed(2)}` : ""}${name ? ` · ${name}` : ""}`;
+  }, [ticker, q, profile.data]);
+
+  const ctx = { ticker, quote: q, bands, profile: profile.data, theme };
+
+  return (
+    <main className="wrap">
+      <QuoteHeader ticker={ticker} quote={quote} bands={bands.data} profile={profile} watchlist={watchlist} />
+
+      <nav className="tabs page-tabs" aria-label="Stock sections">
+        {TABS.map(([key, label, sub]) => (
+          <Link key={key} to={stockPath(ticker, sub)} className="tab" aria-current={tab === key ? "page" : undefined}>
+            {label}
+          </Link>
+        ))}
+      </nav>
+
+      {tab === "overview" && <Overview {...ctx} />}
+      {tab === "ownership" && <Ownership {...ctx} />}
+      {tab === "sentiment" && <Sentiment {...ctx} />}
+    </main>
+  );
+}

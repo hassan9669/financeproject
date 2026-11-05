@@ -1,0 +1,27 @@
+"""Runtime settings from the environment (and a local .env file in development)."""
+
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+DEFAULT_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+
+
+def database_url() -> str:
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        raise RuntimeError("DATABASE_URL is not set (see .env.example)")
+    return url
+
+
+def alpaca_keys() -> tuple[str, str]:
+    key, secret = os.environ.get("ALPACA_API_KEY"), os.environ.get("ALPACA_API_SECRET")
+    if not key or not secret:
+        raise RuntimeError("ALPACA_API_KEY and ALPACA_API_SECRET must be set (see .env.example)")
+    return key, secret
+
+
+def cors_origins() -> list[str]:
+    return [o.strip() for o in os.environ.get("CORS_ORIGINS", DEFAULT_ORIGINS).split(",") if o.strip()]

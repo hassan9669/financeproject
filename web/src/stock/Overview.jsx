@@ -1,0 +1,46 @@
+import { paths, useData } from "../api.js";
+import EarningsHistory from "./EarningsHistory.jsx";
+import KeyStats from "./KeyStats.jsx";
+import { About, Direction, NextEarnings } from "./OverviewSections.jsx";
+import PriceHistory from "./PriceHistory.jsx";
+import SummaryTiles from "./SummaryTiles.jsx";
+
+export default function Overview({ ticker, quote, bands, profile, theme }) {
+  const earnings = useData(paths.earnings(ticker));
+  const financials = useData(paths.financials(ticker));
+  const filings = useData(paths.filings(ticker));
+
+  return (
+    <>
+      <SummaryTiles ticker={ticker} />
+
+      <div className="row">
+        <div className="main">
+          <PriceHistory
+            ticker={ticker}
+            quote={quote}
+            live={quote?.status === "open"}
+            asOf={quote?.as_of}
+            bands={bands}
+            theme={theme}
+          />
+        </div>
+        <div className="side">
+          <KeyStats ticker={ticker} quote={quote} />
+        </div>
+      </div>
+
+      <div className="row">
+        <div className="main"><About profile={profile} filings={filings} /></div>
+        <div className="side"><Direction /></div>
+      </div>
+
+      <div className="row">
+        <div className="main">
+          <EarningsHistory financials={financials} earnings={earnings} theme={theme} />
+        </div>
+        <div className="side"><NextEarnings earnings={earnings} /></div>
+      </div>
+    </>
+  );
+}
