@@ -205,12 +205,14 @@ def refresh_in_background() -> None:
 
 
 def trades_for(ticker: str) -> dict:
-    """A ticker's trades by House members over the last 12 months, newest first."""
+    """A ticker's trades by House members over the last 12 months, newest first. Dates are as filed; the few
+    future-dated ones (member typos) are left out."""
     refresh_in_background()
     since = date.today() - timedelta(days=365)
     rows = db.congress_trades(normalize(ticker), since)
     for r in rows:
-        r["delay_days"] = (r["notified"] - r["tx_date"]).days if r["notified"] and r["tx_date"] else None
+        delay = (r["notified"] - r["tx_date"]).days if r["notified"] and r["tx_date"] else None
+        r["delay_days"] = delay if delay is not None and delay >= 0 else None  # negative: a mistyped date as filed
     cov = db.congress_coverage()
     return {
         "ticker": ticker.upper(),

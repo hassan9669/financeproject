@@ -191,7 +191,7 @@ VALUES (%(doc_id)s, %(chamber)s, %(member)s, %(party)s, %(district)s, %(ticker)s
 TRADE_SELECT = """
 SELECT doc_id, chamber, member, party, district, ticker, asset, kind, tx_type, tx_date, notified, filed,
        amount_low, amount_high
-FROM congress_trades WHERE ticker = %s AND tx_date >= %s ORDER BY tx_date DESC, member
+FROM congress_trades WHERE ticker = %s AND tx_date >= %s AND tx_date <= current_date ORDER BY tx_date DESC, member
 """
 
 
