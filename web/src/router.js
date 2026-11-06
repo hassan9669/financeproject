@@ -12,7 +12,7 @@ function subscribe(l) {
 }
 
 export function navigate(to) {
-  if (to === window.location.pathname + window.location.search) return;
+  if (to === window.location.pathname + window.location.search + window.location.hash) return;
   window.history.pushState(null, "", to);
   window.scrollTo({ top: 0 });
   notify();

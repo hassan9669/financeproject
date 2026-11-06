@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import NavBar from "./components/NavBar.jsx";
 import Browse from "./pages/Browse.jsx";
 import Home from "./pages/Home.jsx";
+import { EarningsPage, TopPage } from "./pages/Top.jsx";
+import SideRail from "./components/SideRail.jsx";
 import { navigate, stockPath, useLocation } from "./router.js";
 import StockPage from "./stock/StockPage.jsx";
 import { useTheme } from "./theme.js";
@@ -23,14 +25,16 @@ export default function App() {
   const watchlist = useWatchlist();
   const { path, query } = useLocation();
 
-  // old links looked like /?t=AAPL
+  // old links looked like /?t=AAPL, and Top 10 used to live at /browse#top
   const legacy = path === "/" && query.get("t");
   useEffect(() => {
     if (legacy) navigate(stockPath(legacy.toUpperCase()));
-  }, [legacy]);
+    else if (path === "/browse" && window.location.hash === "#top") navigate("/top");
+  }, [legacy, path]);
 
   useEffect(() => {
-    if (!path.startsWith("/stock/")) document.title = path === "/browse" ? "Browse stocks" : "Stock overview";
+    const titles = { "/browse": "Browse stocks", "/top": "Top 10 stocks", "/earnings": "Earnings this week" };
+    if (!path.startsWith("/stock/")) document.title = titles[path] ?? "Stock overview";
   }, [path]);
 
   const m = path.match(STOCK);
@@ -40,12 +44,17 @@ export default function App() {
     page = <StockPage key={ticker} ticker={ticker} tab={m[2] ?? "overview"} theme={theme} watchlist={watchlist} />;
   } else if (path === "/") page = <Home theme={theme} />;
   else if (path === "/browse") page = <Browse theme={theme} />;
+  else if (path === "/top") page = <TopPage />;
+  else if (path === "/earnings") page = <EarningsPage />;
   else page = <NotFound />;
 
   return (
     <>
       <NavBar theme={theme} onToggleTheme={toggleTheme} watchlist={watchlist} />
-      {page}
+      <div className="layout">
+        <SideRail watchlist={watchlist} />
+        <div className="layout-main">{page}</div>
+      </div>
     </>
   );
 }

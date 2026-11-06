@@ -9,19 +9,19 @@ import { NewsList } from "../stock/Sentiment.jsx";
 const HOUR = { "before open": "BMO", "after close": "AMC", "during market hours": "DMH" };
 
 // The week's biggest reporters by expected revenue, from the Finnhub earnings calendar
-function EarningsWeek() {
+export function EarningsWeek({ tall = false, action }) {
   const { data, error } = useData(paths.marketEarnings);
   return (
-    <Card title="Earnings this week">
+    <Card title="Earnings this week" action={action}>
       {!data ? (
         <Loading height={210} error={error} />
       ) : data.rows.length ? (
-        <div className="scroll" style={{ maxHeight: 420, overflowY: "auto" }}>
+        <div className="scroll" style={{ maxHeight: tall ? "none" : 560, overflowY: "auto" }}>
           <table>
             <thead>
               <tr>
                 <th>Day</th>
-                <th>Ticker</th>
+                <th>Company</th>
                 <th className="r">Exp. EPS</th>
                 <th className="r">Exp. revenue</th>
               </tr>
@@ -33,7 +33,12 @@ function EarningsWeek() {
                     {fmtDate(r.date, { weekday: "short", month: "short", day: "numeric" })}
                     {r.hour && <span className="muted" title={r.hour}> {HOUR[r.hour]}</span>}
                   </td>
-                  <td><Link to={stockPath(r.ticker)}><strong>{r.ticker}</strong></Link></td>
+                  <td>
+                    <Link to={stockPath(r.ticker)} className="co-link">
+                      <strong>{r.ticker}</strong>
+                      {r.name && <span className="muted small co-name">{r.name}</span>}
+                    </Link>
+                  </td>
                   <td className="r num">{r.eps_estimate != null ? money(r.eps_estimate) : "n/a"}</td>
                   <td className="r num">{compactMoney(r.revenue_estimate) ?? "n/a"}</td>
                 </tr>
@@ -67,8 +72,10 @@ export function TopTable({ rows, extra }) {
             <tr key={r.ticker}>
               <td className="muted num">{i + 1}</td>
               <td>
-                <Link to={stockPath(r.ticker)}><strong>{r.ticker}</strong></Link>
-                <div className="muted small">{r.name}</div>
+                <Link to={stockPath(r.ticker)} className="co-link">
+                  <strong>{r.ticker}</strong>
+                  <span className="muted small co-name">{r.name}</span>
+                </Link>
               </td>
               {extra?.cell(r)}
               <td className="r num">{money(r.price)}</td>
@@ -95,7 +102,7 @@ export function IndexCards() {
           </div>
           <div className="num big">{money(r.price)}</div>
           <Move percent={r.change_pct} digits={2} />
-          <Spark values={r.spark} width={220} height={36} />
+          <Spark values={r.spark} width={220} height={36} color={r.change_pct >= 0 ? "var(--up)" : "var(--down)"} />
         </Link>
       ))}
     </div>
@@ -127,6 +134,8 @@ export default function Home() {
             <Link to="/browse?family=Nasdaq">Nasdaq</Link>
             <Link to="/browse?family=S%26P%20500">S&amp;P 500</Link>
             <Link to="/browse?family=Dow%2030">Dow 30</Link>
+            <Link to="/top">Top 10</Link>
+            <Link to="/earnings">Earnings this week</Link>
           </div>
         </div>
       </section>
@@ -134,16 +143,19 @@ export default function Home() {
       <main className="wrap" style={{ paddingTop: 0 }}>
         <h2 className="sec">Markets today</h2>
         <IndexCards />
-        <p className="note">Tracked through their ETFs. Index levels need an index data source.</p>
+        <p className="note">
+          Tracked through their ETFs. Index levels for the NYSE and Nasdaq Composites are on{" "}
+          <Link to="/browse">markets by family</Link>.
+        </p>
 
         <div className="row" style={{ marginTop: 28 }}>
-          <div className="main">
-            <Card title="Top 10 stocks" action={<Link to="/browse#top">See all 10 and how they're ranked</Link>}>
-              {top.data ? <TopTable rows={top.data.rows.slice(0, 5)} /> : <Loading error={top.error} />}
+          <div className="half">
+            <Card title="Top 10 stocks" action={<Link to="/top">See all 10 and how they're ranked</Link>}>
+              {top.data ? <TopTable rows={top.data.rows} /> : <Loading error={top.error} />}
             </Card>
           </div>
-          <div className="side">
-            <EarningsWeek />
+          <div className="half">
+            <EarningsWeek action={<Link to="/earnings">Full week</Link>} />
           </div>
         </div>
 

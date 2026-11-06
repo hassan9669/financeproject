@@ -14,3 +14,9 @@ def test_points_from_nasdaq_payloads():
         }
     )
     assert [p["t"] for p in daily] == ["2026-11-04", "2026-11-05"] and daily[1]["close"] == 24315.0
+
+
+def test_points_from_yahoo_payload():
+    result = {"timestamp": [1793975400, 1793975700], "indicators": {"quote": [{"close": [23808.4785, None]}]}}
+    assert composite.yahoo_points(result, True) == [{"t": "2026-11-06T09:30:00-05:00", "close": 23808.48}]
+    assert composite.yahoo_points(result, False) == [{"t": "2026-11-06", "close": 23808.48}]

@@ -1,4 +1,5 @@
-"""Nasdaq Composite index levels from Nasdaq's public quote API (the NYSE Composite has no free source we can use)."""
+"""Composite index levels: Nasdaq Composite from Nasdaq's public quote API, NYSE Composite (^NYA) from Yahoo's
+public chart API. Nasdaq's API does not carry the NYSE Composite."""
 
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -10,6 +11,8 @@ from backend.providers.alpaca import UpstreamError
 from backend.sec import cached
 
 BASE = "https://api.nasdaq.com/api/quote/COMP"
+YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/%5ENYA"
+YAHOO_RANGE = {"1D": ("1d", "5m"), "1M": ("1mo", "1d"), "1Y": ("1y", "1d"), "5Y": ("5y", "1d")}
 ET = ZoneInfo("America/New_York")
 DAYS = {"1M": 31, "1Y": 366, "5Y": 5 * 366}
 
@@ -46,8 +49,37 @@ def daily_points(data: dict) -> list[dict]:
     return sorted(pts, key=lambda p: p["t"])
 
 
-def history(rng: str) -> dict:
+def yahoo_points(result: dict, intraday: bool) -> list[dict]:
+    """Yahoo chart payload: parallel timestamp and close arrays; closes can be null for empty bars."""
+    closes = ((result.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+    out = []
+    for ts, c in zip(result.get("timestamp") or [], closes, strict=False):
+        if c is None:
+            continue
+        t = datetime.fromtimestamp(ts, ET)
+        out.append({"t": t.isoformat() if intraday else t.date().isoformat(), "close": round(float(c), 2)})
+    return out
+
+
+def nyse_history(rng: str) -> dict:
+    def build():
+        period, interval = YAHOO_RANGE[rng]
+        try:
+            r = requests.get(YAHOO, params={"range": period, "interval": interval}, headers=HEADERS, timeout=30)
+            r.raise_for_status()
+            result = r.json()["chart"]["result"][0]
+        except (requests.RequestException, ValueError, KeyError, IndexError, TypeError) as e:
+            raise UpstreamError(f"NYSE Composite data unavailable: {e}") from e
+        return {"symbol": "NYA", "label": "NYSE Composite", "intraday": rng == "1D",
+                "points": yahoo_points(result, rng == "1D")}  # fmt: skip
+
+    return cached(f"composite:NYA:{rng}:{date.today().isoformat()}", 60 if rng == "1D" else 6 * 3600, build)
+
+
+def history(rng: str, index: str = "Nasdaq") -> dict:
     """Same shape as /history for a stock: {"points": [{t, close}], "intraday": bool}."""
+    if index == "NYSE":
+        return nyse_history(rng)
 
     def build():
         if rng == "1D":

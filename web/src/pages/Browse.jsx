@@ -1,24 +1,30 @@
-import { useEffect, useState } from "react";
-import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useState } from "react";
+import { Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { marketEvery, paths, useData, usePoll } from "../api.js";
 import { Card, Loading, Move, Placeholder, Tabs } from "../components/ui.jsx";
 import { fmtDate, money } from "../format.js";
 import { navigate, stockPath, useLocation } from "../router.js";
 import { Link } from "../components/Link.jsx";
 import { PALETTE } from "../theme.js";
-import { TopTable } from "./Home.jsx";
+import { MeasureLabel, hasSpan, spanColor, useMeasure } from "../components/measure.jsx";
 
 const FAMILIES = [
-  { key: "NYSE", exchange: "NYSE" },
-  { key: "Nasdaq", exchange: "Nasdaq", composite: true },
+  { key: "NYSE", exchange: "NYSE", composite: "NYSE" },
+  { key: "Nasdaq", exchange: "Nasdaq", composite: "Nasdaq" },
   { key: "S&P 500", etf: "SPY", count: 500 },
   { key: "Dow 30", etf: "DIA", count: 30 },
 ];
 const RANGES = ["1D", "1M", "1Y", "5Y"];
 
-// An ETF's price, or with `composite` the Nasdaq Composite index level (no dollar sign)
-function EtfChart({ etf, range, theme, composite = false }) {
-  const { data, error } = useData(composite ? paths.composite(range) : paths.history(etf, range));
+// An ETF's price, or with `composite` that exchange's Composite index level (no dollar sign)
+function EtfChart({ etf, range, theme, composite }) {
+  const { data, error } = useData(composite ? paths.composite(range, composite) : paths.history(etf, range));
+  const [sel, setSel, measure] = useMeasure();
+  const [lastRange, setLastRange] = useState(range);
+  if (range !== lastRange) {
+    setLastRange(range);
+    setSel(null);
+  }
   const fmtV = composite ? (v) => Math.round(v).toLocaleString("en-US") : money;
   const C = PALETTE[theme];
   if (!data) return <Loading height={180} error={error} />;
@@ -29,22 +35,27 @@ function EtfChart({ etf, range, theme, composite = false }) {
   const fmtT = data.intraday
     ? (t) => new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" })
     : (t) => fmtDate(t, { month: "short", year: range === "5Y" ? "2-digit" : undefined, day: range === "5Y" ? undefined : "numeric" });
+  const tipT = data.intraday ? fmtT : (t) => fmtDate(t, { month: "short", day: "numeric", year: "numeric" });
+  const span = hasSpan(sel) ? spanColor(sel, "t", C) : null;
   return (
     <>
-      <div style={{ height: 180 }}>
+      <div className="chart-wrap" style={{ height: 180 }}>
+        {span && <MeasureLabel sel={sel} xKey="t" label={(r) => tipT(r.t)} fmt={fmtV} left={composite ? 68 : 60} />}
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={pts} margin={{ top: 6, right: 6, bottom: 0, left: 0 }}>
+          <LineChart data={pts} margin={{ top: 6, right: 6, bottom: 0, left: 0 }} {...measure(pts)}>
             <XAxis dataKey="t" tickFormatter={fmtT} minTickGap={48} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={{ stroke: C.line }} />
             <YAxis domain={["auto", "auto"]} width={composite ? 60 : 52} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={(v) => (composite ? Math.round(v).toLocaleString("en-US") : `$${Math.round(v)}`)} />
             <Tooltip content={({ active, payload }) => active && payload?.length ? (
-              <div className="chart-tip num">{fmtT(payload[0].payload.t)}: {fmtV(payload[0].value)}</div>
-            ) : null} />
-            <Line dataKey="close" stroke={C.accent} dot={false} strokeWidth={2} isAnimationActive={false} />
+              <div className="chart-tip num">{tipT(payload[0].payload.t)}: {fmtV(payload[0].value)}</div>
+            ) : null} cursor={{ stroke: C.muted, strokeDasharray: "3 3" }} />
+            {span && <ReferenceArea x1={sel.a.t} x2={sel.b.t} fill={span} fillOpacity={0.12} stroke={span} strokeOpacity={0.45} />}
+            <Line dataKey="close" stroke={last >= first ? C.up : C.down} dot={false} strokeWidth={2} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
       <div className="muted small">
-        {composite ? "Nasdaq Composite" : etf} {fmtV(last)}, <Move frac={last / first - 1} /> over {range === "1D" ? "the day" : range}
+        {composite ? `${composite} Composite` : etf} {fmtV(last)}, <Move frac={last / first - 1} /> over {range === "1D" ? "the day" : range}.
+        Drag across the chart to measure a move.
       </div>
     </>
   );
@@ -70,7 +81,7 @@ function MoversTable({ exchange, index }) {
         <tbody>
           {rows.map((r) => (
             <tr key={r.ticker}>
-              <td><Link to={stockPath(r.ticker)}><strong>{r.ticker}</strong></Link> <span className="muted small">{r.name}</span></td>
+              <td><Link to={stockPath(r.ticker)} className="co-link"><strong>{r.ticker}</strong> <span className="muted small">{r.name}</span></Link></td>
               <td className="r num">{money(r.price)}</td>
               <td className="r"><Move percent={r.change_pct} /></td>
             </tr>
@@ -123,46 +134,11 @@ function FamilyCard({ f, range, theme }) {
   const count = useData(f.exchange ? paths.family(f.exchange, "", 1) : null);
   return (
     <Card title={f.key} action={<span className="muted small">{f.exchange ? (count.data ? `${count.data.count.toLocaleString()} listed companies` : "…") : `${f.count} companies`}</span>}>
-      {f.etf || f.composite ? (
-        <EtfChart etf={f.etf} range={range} theme={theme} composite={f.composite} />
-      ) : (
-        <Placeholder height={180} needs="a free NYSE Composite data source (none found yet)">
-          {f.key} Composite index chart
-        </Placeholder>
-      )}
+      <EtfChart etf={f.etf} range={range} theme={theme} composite={f.composite} />
       <div style={{ marginTop: 12 }}>
         {f.exchange ? <MoversTable exchange={f.exchange} /> : <MoversTable index={f.key} />}
       </div>
     </Card>
-  );
-}
-
-function TopTen() {
-  const { data, error } = usePoll(paths.marketTop, marketEvery);
-  return (
-    <Card title="Top 10 stocks" id="top" action={data && <span className="muted small">Ranked by: {data.ranking.toLowerCase()}</span>}>
-      {data ? (
-        <TopTable
-          rows={data.rows}
-          extra={{
-            head: [<th key="f">Family</th>, <th key="e">Next earnings</th>],
-            cell: (r) => [<td key="f"><span className="chip">{r.exchange}</span></td>, <NextEarningsCell key="e" ticker={r.ticker} />],
-          }}
-        />
-      ) : (
-        <Loading error={error} />
-      )}
-    </Card>
-  );
-}
-
-function NextEarningsCell({ ticker }) {
-  const { data, error } = useData(paths.earnings(ticker));
-  const next = data?.next;
-  return (
-    <td className="small num" style={{ whiteSpace: "nowrap" }}>
-      {next ? `${fmtDate(next.date, { month: "short", day: "numeric" })} (est.)` : error || data ? <span className="muted">n/a</span> : "…"}
-    </td>
   );
 }
 
@@ -172,10 +148,6 @@ export default function Browse({ theme }) {
   const [range, setRange] = useState("1Y");
   const shown = family === "all" ? FAMILIES : FAMILIES.filter((f) => f.key === family);
   const single = shown.length === 1 ? shown[0] : null;
-
-  useEffect(() => {
-    if (window.location.hash === "#top") document.getElementById("top")?.scrollIntoView();
-  }, []);
 
   return (
     <main className="wrap">
@@ -207,7 +179,10 @@ export default function Browse({ theme }) {
         </div>
       )}
 
-      <div className="row"><div className="main"><TopTen /></div></div>
+      <p className="note">
+        Looking for the biggest names? See the <Link to="/top">Top 10 stocks</Link> or{" "}
+        <Link to="/earnings">this week's earnings</Link>.
+      </p>
     </main>
   );
 }

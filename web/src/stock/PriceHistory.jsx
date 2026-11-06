@@ -13,7 +13,8 @@ import {
 } from "recharts";
 import { paths, usePoll } from "../api.js";
 import { Card, Placeholder, Toggle } from "../components/ui.jsx";
-import { money, signedPct } from "../format.js";
+import { money } from "../format.js";
+import { MeasureLabel, hasSpan, spanColor, useMeasure } from "../components/measure.jsx";
 import { PALETTE } from "../theme.js";
 
 const RANGES = ["1D", "5D", "1M", "6M", "1Y", "5Y"];
@@ -100,50 +101,6 @@ function Tip({ active, payload, mode }) {
   );
 }
 
-// ---- click, hold and drag to measure ------------------------------------------------------------------
-
-// Recharts 3 reports the hovered row as an index into the chart data
-const rowAt = (rows, e) => {
-  const i = Number(e?.activeIndex ?? e?.activeTooltipIndex);
-  return Number.isInteger(i) && rows[i]?.close != null ? rows[i] : null;
-};
-
-function useMeasure() {
-  const [sel, setSel] = useState(null); // { a, b, dragging }
-  const handlers = (rows) => ({
-    onMouseDown: (e) => {
-      const r = rowAt(rows, e);
-      setSel(r ? { a: r, b: r, dragging: true } : null);
-    },
-    onMouseMove: (e) => {
-      const r = rowAt(rows, e);
-      if (r) setSel((s) => (s?.dragging ? { ...s, b: r } : s));
-    },
-    onMouseUp: () => setSel((s) => (s && s.a !== s.b ? { ...s, dragging: false } : null)),
-    onMouseLeave: () => setSel((s) => (s?.dragging ? { ...s, dragging: false } : s)),
-  });
-  return [sel, setSel, handlers];
-}
-
-function MeasureLabel({ sel, label }) {
-  const [from, to] = sel.a[sel.key] <= sel.b[sel.key] ? [sel.a, sel.b] : [sel.b, sel.a];
-  const diff = to.close - from.close;
-  const pct = diff / from.close;
-  const dir = diff > 0 ? "up" : diff < 0 ? "down" : "";
-  return (
-    <div className="chart-tip measure">
-      <strong className={`num ${dir}`}>
-        {diff > 0 ? "▲ " : diff < 0 ? "▼ " : ""}
-        {signedPct(pct, 2)} ({diff >= 0 ? "+" : "−"}
-        {money(Math.abs(diff))})
-      </strong>
-      <div className="muted small">
-        {label(from)} to {label(to)}
-      </div>
-    </div>
-  );
-}
-
 // ---- component -----------------------------------------------------------------------------------------
 
 export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }) {
@@ -171,11 +128,18 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
     const axis = { tick: { fill: C.muted, fontSize: 12 }, tickLine: false };
     const grid = <CartesianGrid vertical={false} stroke={C.grid} />;
     const tip = (mode) => <Tooltip content={<Tip mode={mode} />} cursor={{ stroke: C.muted, strokeDasharray: "3 3" }} />;
-    const line = <Line dataKey="close" stroke={C.accent} dot={false} strokeWidth={2} isAnimationActive={false} />;
-    const shade = (key) =>
-      sel && sel.a !== sel.b ? (
-        <ReferenceArea x1={sel.a[key]} x2={sel.b[key]} fill={C.accent} fillOpacity={0.12} stroke={C.accent} strokeOpacity={0.4} />
-      ) : null;
+    // the line is green when the price is up over the window shown (1D: against yesterday's close), red when down
+    const trend = (rows, base) => {
+      const closes = rows.filter((r) => r.close != null);
+      const from = base ?? closes[0]?.close;
+      return closes.at(-1)?.close >= from ? C.up : C.down;
+    };
+    const line = (stroke) => <Line dataKey="close" stroke={stroke} dot={false} strokeWidth={2} isAnimationActive={false} />;
+    const shade = (key) => {
+      if (!hasSpan(sel)) return null;
+      const c = spanColor(sel, key, C);
+      return <ReferenceArea x1={sel.a[key]} x2={sel.b[key]} fill={c} fillOpacity={0.12} stroke={c} strokeOpacity={0.45} />;
+    };
 
     if (range === "1D") {
       const rows = intradayRows(h, quote);
@@ -207,7 +171,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           )}
           {shade("x")}
           {tip("1D")}
-          {line}
+          {line(trend(rows, prev))}
         </ComposedChart>
       );
     } else if (range === "5D") {
@@ -223,7 +187,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           <YAxis domain={yDomain(rows.map((r) => r.close))} width={64} tickFormatter={yTick} axisLine={false} {...axis} />
           {shade("i")}
           {tip("5D")}
-          {line}
+          {line(trend(rows))}
         </ComposedChart>
       );
     } else {
@@ -246,7 +210,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           {show.p68 && area("lo68", "b", "transparent")}
           {show.p68 && area("w68", "b", C.band68)}
           {shade("t")}
-          {line}
+          {line(trend(rows))}
         </ComposedChart>
       );
     }
@@ -262,7 +226,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
       </div>
 
       <div className="chart-wrap" style={{ height: HEIGHT }}>
-        {chart && sel && sel.a !== sel.b && <MeasureLabel sel={{ ...sel, key: xKey }} label={label} />}
+        {chart && hasSpan(sel) && <MeasureLabel sel={sel} xKey={xKey} label={label} />}
         {chart ? (
           <ResponsiveContainer width="100%" height="100%">{chart}</ResponsiveContainer>
         ) : (

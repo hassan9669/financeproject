@@ -51,8 +51,6 @@ function WatchlistMenu({ watchlist }) {
 
 export default function NavBar({ theme, onToggleTheme, watchlist }) {
   const { path } = useLocation();
-  // the router tracks path and query only; the hash is read at render, which happens on every navigation
-  const top = path === "/browse" && window.location.hash === "#top";
   const here = (on) => (on ? "page" : undefined);
   return (
     <header className="nav">
@@ -62,8 +60,9 @@ export default function NavBar({ theme, onToggleTheme, watchlist }) {
         </Link>
         {path !== "/" && <SearchBox />}
         <span className="spacer" />
-        <Link to="/browse" className="nav-link" aria-current={here(path === "/browse" && !top)}>Browse by family</Link>
-        <Link to="/browse#top" className="nav-link" aria-current={here(top)}>Top 10</Link>
+        <Link to="/browse" className="nav-link" aria-current={here(path === "/browse")}>Browse by family</Link>
+        <Link to="/top" className="nav-link" aria-current={here(path === "/top")}>Top 10</Link>
+        <Link to="/earnings" className="nav-link" aria-current={here(path === "/earnings")}>Earnings</Link>
         <WatchlistMenu watchlist={watchlist} />
         <button
           className="nav-btn"

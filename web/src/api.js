@@ -41,7 +41,7 @@ export const paths = {
   marketNews: "/market/news",
   movers: (exchange) => `/market/movers?exchange=${enc(exchange)}`,
   indexMovers: (index) => `/market/movers?index=${enc(index)}`,
-  composite: (range) => `/market/composite?range=${range}`,
+  composite: (range, index = "Nasdaq") => `/market/composite?range=${range}&index=${enc(index)}`,
   family: (exchange, q, page) => `/market/family/${enc(exchange)}?q=${enc(q)}&page=${page}`,
 };
 

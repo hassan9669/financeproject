@@ -171,7 +171,9 @@ def market_summary(md: Market) -> dict:
 
 @app.get("/market/earnings")
 def market_earnings() -> dict:
-    return _serve(finnhub.earnings_week)
+    week = _serve(finnhub.earnings_week)
+    names = fundamentals.names()
+    return week | {"rows": [r | {"name": names.get(r["ticker"].replace(".", "-"))} for r in week["rows"]]}
 
 
 @app.get("/market/top")
@@ -192,9 +194,12 @@ def market_movers(
 
 
 @app.get("/market/composite")
-def market_composite(range: Literal["1D", "1M", "1Y", "5Y"] = "1Y") -> dict:  # noqa: A002
-    """Nasdaq Composite index levels."""
-    return _serve(composite.history, range)
+def market_composite(
+    range: Literal["1D", "1M", "1Y", "5Y"] = "1Y",  # noqa: A002
+    index: Literal["Nasdaq", "NYSE"] = "Nasdaq",
+) -> dict:
+    """Nasdaq or NYSE Composite index levels."""
+    return _serve(composite.history, range, index)
 
 
 @app.get("/market/family/{exchange}")

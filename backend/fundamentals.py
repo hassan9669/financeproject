@@ -24,7 +24,12 @@ def lookup(ticker: str) -> dict:
     raise UnknownTicker(f"{ticker.upper()} is not in the SEC company list")
 
 
-def search(q: str, limit: int = 8) -> list[dict]:
+def names() -> dict[str, str]:
+    """Ticker -> company name from the SEC list (SEC writes share classes with a dash, e.g. BRK-B)."""
+    return {tick: name for _, name, tick, _ in sec.company_list()}
+
+
+def search(q: str, limit: int = 6) -> list[dict]:
     q = q.strip().upper()
     if not q:
         return []
