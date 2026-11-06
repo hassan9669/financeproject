@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend import db, fundamentals, insiders, market, marketwide
 from backend.config import cors_origins
-from backend.data_sources import finnhub, finra, indices, options
+from backend.data_sources import congress, finnhub, finra, holdings13f, indices, options
 from backend.providers.alpaca import AlpacaProvider, UpstreamError
 from backend.providers.cached import CachedProvider
 from backend.schemas import Bands, History, Quote
@@ -126,6 +126,18 @@ def implied_move(ticker: Ticker, md: Market) -> dict:
     """Options-implied move for the next earnings report (Alpaca indicative option chain)."""
     spot = _serve(market.quote, md, ticker)["price"]
     return _serve(options.earnings_move, ticker, spot, _serve(finnhub.analyst, ticker)["next"])
+
+
+@app.get("/congress/{ticker}")
+def congress_trades(ticker: Ticker) -> dict:
+    """House members' trades in the last 12 months (House PTRs; Senate not included)."""
+    return _serve(congress.trades_for, ticker)
+
+
+@app.get("/holders/{ticker}")
+def holders(ticker: Ticker) -> dict:
+    """Largest institutional holders from the latest 13F data set loaded."""
+    return _serve(holdings13f.holders_for, ticker)
 
 
 @app.get("/insiders/{ticker}")

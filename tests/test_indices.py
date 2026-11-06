@@ -37,3 +37,26 @@ def test_sp500_membership(client):
 def test_dow30_membership(client):
     assert client.get("/indices/TRV").json() == ["Dow 30"]
     assert client.get("/indices/AAPL").json() == ["Dow 30", "Nasdaq-100", "S&P 500"]
+
+
+def test_parse_spdr_file():
+    from io import BytesIO
+
+    import pandas as pd
+
+    sheet = pd.DataFrame(
+        [
+            ["Fund Name:", "SPDR S&P 500", None],
+            [None, None, None],
+            ["Name", "Ticker", "Identifier"],
+            ["APPLE INC", "AAPL", "037833100"],
+            ["BERKSHIRE HATHAWAY INC CL B", "BRK.B", "084670702"],
+            ["US DOLLAR", "CASH_USD", "-"],
+            [None, None, None],
+            ["Before investing in a fund, read the prospectus.", None, None],
+        ]
+    )
+    buf = BytesIO()
+    sheet.to_excel(buf, header=False, index=False)
+    df = indices.parse_spdr(buf.getvalue())
+    assert df[["ticker", "cusip"]].values.tolist() == [["AAPL", "037833100"], ["BRK.B", "084670702"]]

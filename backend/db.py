@@ -1,9 +1,10 @@
-"""Postgres storage for daily prices, behind a shared connection pool."""
+"""Postgres storage (prices, caches, index members, Congress trades, 13F holdings), behind a shared connection pool."""
 
 from contextlib import AbstractContextManager
 
 import pandas as pd
 import psycopg
+from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
@@ -33,6 +34,47 @@ CREATE TABLE IF NOT EXISTS index_members (
     PRIMARY KEY (index_name, ticker)
 );
 CREATE INDEX IF NOT EXISTS index_members_ticker ON index_members (ticker);
+CREATE TABLE IF NOT EXISTS congress_filings (
+    doc_id text PRIMARY KEY,
+    chamber text NOT NULL,
+    member text NOT NULL,
+    filed date,
+    status text NOT NULL,  -- parsed, paper (scanned image, no text) or failed
+    trades integer NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS congress_trades (
+    doc_id text NOT NULL REFERENCES congress_filings (doc_id) ON DELETE CASCADE,
+    chamber text NOT NULL,
+    member text NOT NULL,
+    party text,
+    district text,
+    ticker text NOT NULL,
+    asset text NOT NULL,
+    kind text NOT NULL,  -- stock or option
+    tx_type text NOT NULL,  -- buy, sell, sell_partial or exchange
+    tx_date date,
+    notified date,
+    filed date,
+    amount_low bigint,
+    amount_high bigint
+);
+CREATE INDEX IF NOT EXISTS congress_trades_ticker ON congress_trades (ticker, tx_date);
+CREATE TABLE IF NOT EXISTS cusip_tickers (
+    cusip text PRIMARY KEY,
+    ticker text NOT NULL,
+    name text
+);
+CREATE INDEX IF NOT EXISTS cusip_tickers_ticker ON cusip_tickers (ticker);
+CREATE TABLE IF NOT EXISTS holdings_13f (
+    period date NOT NULL,
+    cik bigint NOT NULL,
+    filer text NOT NULL,
+    cusip text NOT NULL,
+    shares bigint NOT NULL,
+    value bigint NOT NULL,
+    PRIMARY KEY (period, cik, cusip)
+);
+CREATE INDEX IF NOT EXISTS holdings_13f_cusip ON holdings_13f (cusip, period);
 """
 
 UPSERT = """
@@ -136,3 +178,132 @@ def cache_put(key: str, value, ttl_seconds: float) -> None:
             "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, expires_at = EXCLUDED.expires_at",
             (key, Jsonb(value), ttl_seconds),
         )
+
+
+# ---- Congress trades ----------------------------------------------------------------------------------------
+
+TRADE_INSERT = """
+INSERT INTO congress_trades (doc_id, chamber, member, party, district, ticker, asset, kind, tx_type, tx_date,
+                             notified, filed, amount_low, amount_high)
+VALUES (%(doc_id)s, %(chamber)s, %(member)s, %(party)s, %(district)s, %(ticker)s, %(asset)s, %(kind)s, %(tx_type)s,
+        %(tx_date)s, %(notified)s, %(filed)s, %(amount_low)s, %(amount_high)s)
+"""
+TRADE_SELECT = """
+SELECT doc_id, chamber, member, party, district, ticker, asset, kind, tx_type, tx_date, notified, filed,
+       amount_low, amount_high
+FROM congress_trades WHERE ticker = %s AND tx_date >= %s ORDER BY tx_date DESC, member
+"""
+
+
+def congress_known_docs() -> set[str]:
+    with connect() as conn:
+        return {r[0] for r in conn.execute("SELECT doc_id FROM congress_filings").fetchall()}
+
+
+def save_congress_filing(filing: dict, status: str, trades: list[dict]) -> None:
+    """Store one disclosure and its trades in one transaction, replacing any earlier copy."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM congress_filings WHERE doc_id = %s", (filing["doc_id"],))
+        cur.execute(
+            "INSERT INTO congress_filings (doc_id, chamber, member, filed, status, trades) "
+            "VALUES (%s, %s, %s, %s, %s, %s)",
+            (filing["doc_id"], filing["chamber"], filing["member"], filing["filed"], status, len(trades)),
+        )
+        cur.executemany(TRADE_INSERT, trades)
+
+
+def congress_trades(ticker: str, since) -> list[dict]:
+    with connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(TRADE_SELECT, (ticker, since))
+        return cur.fetchall()
+
+
+def congress_coverage() -> dict:
+    """How many filings were read, and how many were scanned paper that could not be."""
+    with connect() as conn:
+        rows = conn.execute("SELECT status, count(*), min(filed), max(filed) FROM congress_filings GROUP BY status")
+        return {s: {"filings": n, "first": a, "last": b} for s, n, a, b in rows.fetchall()}
+
+
+# ---- 13F holdings -------------------------------------------------------------------------------------------
+
+
+def replace_cusip_map(rows: list[tuple[str, str, str]]) -> None:
+    """Swap the whole CUSIP -> (ticker, name) map in one transaction."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM cusip_tickers")
+        cur.executemany("INSERT INTO cusip_tickers (cusip, ticker, name) VALUES (%s, %s, %s)", rows)
+
+
+def cusip_map() -> dict[str, str]:
+    with connect() as conn:
+        return dict(conn.execute("SELECT cusip, ticker FROM cusip_tickers").fetchall())
+
+
+def drop_bad_holdings(period) -> int:
+    """Delete positions whose implied price (value / shares) is more than 2x away from the median for that stock.
+
+    Some filers type shares into the value column or report in thousands; one such line can claim more shares than
+    the company has. Returns the number of rows removed.
+    """
+    with connect() as conn:
+        # values reported in thousands (the pre-2023 rule) are about 1000x too small: fix those instead of dropping
+        conn.execute(
+            """
+            WITH med AS (
+                SELECT cusip, percentile_cont(0.5) WITHIN GROUP (ORDER BY value::float8 / shares) AS px
+                FROM holdings_13f WHERE period = %(p)s AND shares > 0 AND value > 0 GROUP BY cusip
+            )
+            UPDATE holdings_13f h SET value = h.value * 1000 FROM med
+            WHERE h.period = %(p)s AND h.cusip = med.cusip AND h.shares > 0 AND h.value > 0
+              AND h.value::float8 * 1000 / h.shares BETWEEN med.px / 2 AND med.px * 2
+            """,
+            {"p": period},
+        )
+        cur = conn.execute(
+            """
+            WITH med AS (
+                SELECT cusip, percentile_cont(0.5) WITHIN GROUP (ORDER BY value::float8 / shares) AS px
+                FROM holdings_13f WHERE period = %(p)s AND shares > 0 AND value > 0 GROUP BY cusip
+            )
+            DELETE FROM holdings_13f h USING med
+            WHERE h.period = %(p)s AND h.cusip = med.cusip
+              AND (h.shares <= 0 OR h.value <= 0 OR h.value::float8 / h.shares NOT BETWEEN med.px / 2 AND med.px * 2)
+            """,
+            {"p": period},
+        )
+        return cur.rowcount
+
+
+def holdings_periods() -> list:
+    """Report dates loaded, newest first."""
+    with connect() as conn:
+        return [r[0] for r in conn.execute("SELECT DISTINCT period FROM holdings_13f ORDER BY period DESC").fetchall()]
+
+
+def holders(ticker: str, period, prev_period, limit: int) -> dict | None:
+    """Largest 13F holders of a ticker for one report date, with each one's shares a quarter earlier."""
+    with connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cusips = [r["cusip"] for r in cur.execute("SELECT cusip FROM cusip_tickers WHERE ticker = %s", (ticker,))]
+        if not cusips:
+            return None
+        totals = {}
+        for p in (period, prev_period):
+            cur.execute(
+                "SELECT count(DISTINCT cik) AS holders, coalesce(sum(shares), 0) AS shares, "
+                "coalesce(sum(value), 0) AS value FROM holdings_13f WHERE period = %s AND cusip = ANY(%s)",
+                (p, cusips),
+            )
+            totals[p] = cur.fetchone()
+        cur.execute(
+            """
+            SELECT cur.cik, cur.filer, cur.shares, cur.value, prev.shares AS prev_shares
+            FROM (SELECT cik, max(filer) AS filer, sum(shares) AS shares, sum(value) AS value
+                  FROM holdings_13f WHERE period = %s AND cusip = ANY(%s) GROUP BY cik) cur
+            LEFT JOIN (SELECT cik, sum(shares) AS shares
+                       FROM holdings_13f WHERE period = %s AND cusip = ANY(%s) GROUP BY cik) prev USING (cik)
+            ORDER BY cur.shares DESC LIMIT %s
+            """,
+            (period, cusips, prev_period, cusips, limit),
+        )
+        return {"totals": totals, "top": cur.fetchall()}

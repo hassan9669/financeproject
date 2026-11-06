@@ -28,15 +28,25 @@ function InsiderTile({ ticker }) {
   );
 }
 
+function CongressTile({ ticker }) {
+  const { data, error } = useData(paths.congress(ticker));
+  const n = data?.trades.length;
+  return (
+    <Link to={stockPath(ticker, "ownership")} className="card tile" style={{ color: "inherit", textDecoration: "none" }}>
+      <h2 className="h">Congress trades, last 12 months</h2>
+      <strong>{error ? "Unavailable" : data ? `${n} trade${n === 1 ? "" : "s"}` : "…"}</strong>
+      <div className="muted small">
+        {error ? error.message : data ? (n ? `${data.buys} buys, ${data.sells} sales, House members` : "No House member trades reported") : "Reading House disclosures"}
+      </div>
+    </Link>
+  );
+}
+
 export default function SummaryTiles({ ticker }) {
   return (
     <div className="grid3">
       <InsiderTile ticker={ticker} />
-      <section className="card tile">
-        <h2 className="h">Congress trades, last 12 months</h2>
-        <strong><Slot>[n] trades</Slot></strong>
-        <div className="muted small">Needs a congressional disclosure source</div>
-      </section>
+      <CongressTile ticker={ticker} />
       <section className="card tile">
         <h2 className="h">Active investigations</h2>
         <strong><Slot>[n] open, [n] EU</Slot></strong>
