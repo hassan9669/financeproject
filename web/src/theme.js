@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 // Mirrors theme.css for recharts, which takes colours as SVG attributes
 export const PALETTE = {
   light: {
-    ink: "#0F1B2D", muted: "#52607A", line: "#D5DBE5", accent: "#1F5FD1", accent2: "#B9CDF2",
-    band68: "#B9CDF2", band95: "#E6EEFC", grid: "#EDF1F6", up: "#0B7A5B", down: "#B93A0B",
+    ink: "#041421", muted: "#4E6366", line: "#D0D6D6", accent: "#4C7273", accent2: "#BCD8D3",
+    band68: "#BCD8D3", band95: "#E2EEEC", grid: "#E8EEEE", up: "#0B7A5B", down: "#B93A0B",
   },
   dark: {
-    ink: "#E7ECF4", muted: "#94A2BA", line: "#24324A", accent: "#5B8DEF", accent2: "#2A4370",
-    band68: "#2A4370", band95: "#18263F", grid: "#172235", up: "#34C08F", down: "#F07A45",
+    ink: "#E8EDED", muted: "#A4B8B8", line: "#12404A", accent: "#86B9B0", accent2: "#2B5257",
+    band68: "#2B5257", band95: "#0B3540", grid: "#0A3440", up: "#34C08F", down: "#F07A45",
   },
 };
 

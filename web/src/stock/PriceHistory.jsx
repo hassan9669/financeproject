@@ -13,7 +13,7 @@ import {
 } from "recharts";
 import { paths, usePoll } from "../api.js";
 import { Card, Placeholder, Toggle } from "../components/ui.jsx";
-import { money } from "../format.js";
+import { money, signedPct } from "../format.js";
 import { PALETTE } from "../theme.js";
 
 const RANGES = ["1D", "5D", "1M", "6M", "1Y", "5Y"];
@@ -100,11 +100,60 @@ function Tip({ active, payload, mode }) {
   );
 }
 
+// ---- click, hold and drag to measure ------------------------------------------------------------------
+
+// Recharts 3 reports the hovered row as an index into the chart data
+const rowAt = (rows, e) => {
+  const i = Number(e?.activeIndex ?? e?.activeTooltipIndex);
+  return Number.isInteger(i) && rows[i]?.close != null ? rows[i] : null;
+};
+
+function useMeasure() {
+  const [sel, setSel] = useState(null); // { a, b, dragging }
+  const handlers = (rows) => ({
+    onMouseDown: (e) => {
+      const r = rowAt(rows, e);
+      setSel(r ? { a: r, b: r, dragging: true } : null);
+    },
+    onMouseMove: (e) => {
+      const r = rowAt(rows, e);
+      if (r) setSel((s) => (s?.dragging ? { ...s, b: r } : s));
+    },
+    onMouseUp: () => setSel((s) => (s && s.a !== s.b ? { ...s, dragging: false } : null)),
+    onMouseLeave: () => setSel((s) => (s?.dragging ? { ...s, dragging: false } : s)),
+  });
+  return [sel, setSel, handlers];
+}
+
+function MeasureLabel({ sel, label }) {
+  const [from, to] = sel.a[sel.key] <= sel.b[sel.key] ? [sel.a, sel.b] : [sel.b, sel.a];
+  const diff = to.close - from.close;
+  const pct = diff / from.close;
+  const dir = diff > 0 ? "up" : diff < 0 ? "down" : "";
+  return (
+    <div className="chart-tip measure">
+      <strong className={`num ${dir}`}>
+        {diff > 0 ? "▲ " : diff < 0 ? "▼ " : ""}
+        {signedPct(pct, 2)} ({diff >= 0 ? "+" : "−"}
+        {money(Math.abs(diff))})
+      </strong>
+      <div className="muted small">
+        {label(from)} to {label(to)}
+      </div>
+    </div>
+  );
+}
+
 // ---- component -----------------------------------------------------------------------------------------
 
 export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }) {
   const [range, setRange] = useState("1D");
   const [show, setShow] = useState({ d1: true, d5: true, p68: true, p95: true });
+  const [sel, setSel, measure] = useMeasure();
+  const pickRange = (r) => {
+    setRange(r);
+    setSel(null);
+  };
   const flip = (k) => setShow((s) => ({ ...s, [k]: !s[k] }));
   const C = PALETTE[theme];
 
@@ -115,12 +164,18 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
   const b = bands.data;
 
   let chart = null;
+  let xKey = "t";
+  let label = (r) => r.t;
   const h = hist.data;
   if (h && h.points.length) {
     const axis = { tick: { fill: C.muted, fontSize: 12 }, tickLine: false };
     const grid = <CartesianGrid vertical={false} stroke={C.grid} />;
     const tip = (mode) => <Tooltip content={<Tip mode={mode} />} cursor={{ stroke: C.muted, strokeDasharray: "3 3" }} />;
     const line = <Line dataKey="close" stroke={C.accent} dot={false} strokeWidth={2} isAnimationActive={false} />;
+    const shade = (key) =>
+      sel && sel.a !== sel.b ? (
+        <ReferenceArea x1={sel.a[key]} x2={sel.b[key]} fill={C.accent} fillOpacity={0.12} stroke={C.accent} strokeOpacity={0.4} />
+      ) : null;
 
     if (range === "1D") {
       const rows = intradayRows(h, quote);
@@ -136,8 +191,10 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
         prev,
         ...(todayBand ? (show.p95 ? todayBand["95"] : show.p68 ? todayBand["68"] : []) : []),
       ]);
+      xKey = "x";
+      label = (r) => timeET.format(r.x);
       chart = (
-        <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...measure(rows)}>
           {grid}
           <XAxis dataKey="x" type="number" scale="time" domain={[open, close]} ticks={ticks}
             tickFormatter={(t) => timeET.format(t)} axisLine={{ stroke: C.line }} {...axis} />
@@ -148,6 +205,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
             <ReferenceLine y={prev} stroke={C.muted} strokeDasharray="4 4"
               label={{ value: `Prev close ${money(prev)}`, position: "insideBottomLeft", fill: C.muted, fontSize: 11 }} />
           )}
+          {shade("x")}
           {tip("1D")}
           {line}
         </ComposedChart>
@@ -155,12 +213,15 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
     } else if (range === "5D") {
       const rows = intradayRows(h, quote);
       const ticks = rows.filter((r, i) => i === 0 || dayET.format(r.x) !== dayET.format(rows[i - 1].x)).map((r) => r.i);
+      xKey = "i";
+      label = (r) => `${dayET.format(r.x)} ${timeET.format(r.x)}`;
       chart = (
-        <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...measure(rows)}>
           {grid}
           <XAxis dataKey="i" type="number" domain={[0, Math.max(rows.length - 1, 1)]} ticks={ticks}
             tickFormatter={(i) => (rows[i] ? dayET.format(rows[i].x) : "")} axisLine={{ stroke: C.line }} {...axis} />
           <YAxis domain={yDomain(rows.map((r) => r.close))} width={64} tickFormatter={yTick} axisLine={false} {...axis} />
+          {shade("i")}
           {tip("5D")}
           {line}
         </ComposedChart>
@@ -172,8 +233,9 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
       const area = (key, stack, fill) => (
         <Area dataKey={key} stackId={stack} stroke="none" fill={fill} fillOpacity={1} connectNulls isAnimationActive={false} activeDot={false} />
       );
+      label = (r) => fmtDate(r.t, { month: "short", day: "numeric", year: "numeric" });
       chart = (
-        <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...measure(rows)}>
           {grid}
           <XAxis dataKey="t" tickFormatter={range === "5Y" || range === "1Y" ? shortMonth : shortDay} minTickGap={48}
             axisLine={{ stroke: C.line }} {...axis} />
@@ -183,6 +245,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           {show.p95 && area("w95", "a", C.band95)}
           {show.p68 && area("lo68", "b", "transparent")}
           {show.p68 && area("w68", "b", C.band68)}
+          {shade("t")}
           {line}
         </ComposedChart>
       );
@@ -194,11 +257,12 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
     <Card title="Price history" action={<span className="muted">Compare: [S&amp;P 500] [sector] [add ticker]</span>}>
       <div className="tabs" role="group" aria-label="Range">
         {RANGES.map((r) => (
-          <Toggle key={r} on={range === r} onClick={() => setRange(r)}>{r}</Toggle>
+          <Toggle key={r} on={range === r} onClick={() => pickRange(r)}>{r}</Toggle>
         ))}
       </div>
 
       <div className="chart-wrap" style={{ height: HEIGHT }}>
+        {chart && sel && sel.a !== sel.b && <MeasureLabel sel={{ ...sel, key: xKey }} label={label} />}
         {chart ? (
           <ResponsiveContainer width="100%" height="100%">{chart}</ResponsiveContainer>
         ) : (
@@ -229,10 +293,10 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
         {bands.error
           ? `No expected-move band: ${bands.error.message}.`
           : range === "1D"
-            ? "Shaded: where today's close is expected to land, from the volatility model. The price closes inside the 68% band about 2 days in 3, and inside the 95% band about 19 in 20."
+            ? "Click, hold and drag across the chart to measure the move between two points. Shaded: where today's close is expected to land, from the volatility model. The price closes inside the 68% band about 2 days in 3, and inside the 95% band about 19 in 20."
             : bandsOff
               ? "Bands show on the 1D and daily ranges."
-              : "Shaded fan: expected range over the next session and the next 5 sessions. It shows how big a move is likely, not which direction."}
+              : "Click, hold and drag across the chart to measure the move between two points. Shaded fan: expected range over the next session and the next 5 sessions. It shows how big a move is likely, not which direction."}
       </p>
     </Card>
   );
