@@ -74,7 +74,7 @@ function ExpectedRange({ q, bands }) {
   );
 }
 
-export default function QuoteHeader({ ticker, quote, bands, profile, watchlist }) {
+export default function QuoteHeader({ ticker, quote, bands, profile, indices, watchlist }) {
   const q = quote.data;
   const p = profile.data;
   const saved = watchlist.has(ticker);
@@ -90,7 +90,9 @@ export default function QuoteHeader({ ticker, quote, bands, profile, watchlist }
           {p?.exchange && (
             <Link className="chip" to={`/browse?family=${encodeURIComponent(p.exchange)}`}>{p.exchange}</Link>
           )}
-          <span className="chip" title="Index membership needs an index-constituents data source">[Index]</span>
+          {indices?.map((name) => (
+            <span key={name} className="chip">{name}</span>
+          ))}
           {p?.industry && <span className="muted small">{p.industry}</span>}
         </div>
       </div>

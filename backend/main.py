@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend import db, fundamentals, insiders, market, marketwide
 from backend.config import cors_origins
-from backend.data_sources import indices
+from backend.data_sources import finnhub, finra, indices
 from backend.providers.alpaca import AlpacaProvider, UpstreamError
 from backend.providers.cached import CachedProvider
 from backend.schemas import Bands, History, Quote
@@ -111,6 +111,16 @@ def index_membership(ticker: Ticker) -> list[str]:
     return _serve(indices.indices_for, ticker)
 
 
+@app.get("/short/{ticker}")
+def short(ticker: Ticker) -> dict:
+    return _serve(finra.short_interest, ticker)
+
+
+@app.get("/analyst/{ticker}")
+def analyst(ticker: Ticker) -> dict:
+    return _serve(finnhub.analyst, ticker)
+
+
 @app.get("/insiders/{ticker}")
 def insider_trades(ticker: Ticker, window: Literal[tuple(insiders.WINDOWS)] = "90d") -> dict:
     return _serve(insiders.insiders, ticker, window)
@@ -132,6 +142,11 @@ def market_news(md: Market) -> dict:
 @app.get("/market/summary")
 def market_summary(md: Market) -> dict:
     return _serve(marketwide.summary, md)
+
+
+@app.get("/market/earnings")
+def market_earnings() -> dict:
+    return _serve(finnhub.earnings_week)
 
 
 @app.get("/market/top")

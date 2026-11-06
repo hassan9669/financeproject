@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from backend.data_sources import indices
 from backend.main import app
 
-MEMBERS = {"S&P 500": ["AAPL", "BRK.B", "MSFT"], "Dow 30": ["AAPL", "TRV"]}
+MEMBERS = {"S&P 500": ["AAPL", "BRK.B", "MSFT"], "Dow 30": ["AAPL", "TRV"], "Nasdaq-100": ["AAPL", "MSFT"]}
 
 
 @pytest.fixture
@@ -31,9 +31,9 @@ def client(monkeypatch):
 def test_sp500_membership(client):
     assert client.get("/indices/brk-b").json() == ["S&P 500"]
     assert client.get("/indices/ZZZZ").json() == []
-    assert client.fetches == ["S&P 500", "Dow 30"]  # second request served from the stored copy
+    assert client.fetches == ["S&P 500", "Dow 30", "Nasdaq-100"]  # second request served from the stored copy
 
 
 def test_dow30_membership(client):
     assert client.get("/indices/TRV").json() == ["Dow 30"]
-    assert client.get("/indices/AAPL").json() == ["Dow 30", "S&P 500"]
+    assert client.get("/indices/AAPL").json() == ["Dow 30", "Nasdaq-100", "S&P 500"]

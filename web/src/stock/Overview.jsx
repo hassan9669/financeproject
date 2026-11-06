@@ -9,6 +9,7 @@ export default function Overview({ ticker, quote, bands, profile, theme }) {
   const earnings = useData(paths.earnings(ticker));
   const financials = useData(paths.financials(ticker));
   const filings = useData(paths.filings(ticker));
+  const analyst = useData(paths.analyst(ticker));
 
   return (
     <>
@@ -26,7 +27,7 @@ export default function Overview({ ticker, quote, bands, profile, theme }) {
           />
         </div>
         <div className="side">
-          <KeyStats ticker={ticker} quote={quote} />
+          <KeyStats ticker={ticker} quote={quote} analyst={analyst.data} />
         </div>
       </div>
 
@@ -39,7 +40,7 @@ export default function Overview({ ticker, quote, bands, profile, theme }) {
         <div className="main">
           <EarningsHistory financials={financials} earnings={earnings} theme={theme} />
         </div>
-        <div className="side"><NextEarnings earnings={earnings} /></div>
+        <div className="side"><NextEarnings earnings={earnings} analyst={analyst.data} /></div>
       </div>
     </>
   );

@@ -1,10 +1,52 @@
 import { marketEvery, paths, useData, usePoll } from "../api.js";
 import SearchBox from "../components/SearchBox.jsx";
-import { Card, Loading, Move, Placeholder, Spark } from "../components/ui.jsx";
-import { money } from "../format.js";
+import { Card, Loading, Move, Spark } from "../components/ui.jsx";
+import { compactMoney, fmtDate, money } from "../format.js";
 import { stockPath } from "../router.js";
 import { Link } from "../components/Link.jsx";
 import { NewsList } from "../stock/Sentiment.jsx";
+
+const HOUR = { "before open": "BMO", "after close": "AMC", "during market hours": "DMH" };
+
+// The week's biggest reporters by expected revenue, from the Finnhub earnings calendar
+function EarningsWeek() {
+  const { data, error } = useData(paths.marketEarnings);
+  return (
+    <Card title="Earnings this week">
+      {!data ? (
+        <Loading height={210} error={error} />
+      ) : data.rows.length ? (
+        <div className="scroll" style={{ maxHeight: 420, overflowY: "auto" }}>
+          <table>
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Ticker</th>
+                <th className="r">Exp. EPS</th>
+                <th className="r">Exp. revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.rows.map((r) => (
+                <tr key={`${r.ticker}-${r.date}`}>
+                  <td className="small">
+                    {fmtDate(r.date, { weekday: "short", month: "short", day: "numeric" })}
+                    {r.hour && <span className="muted" title={r.hour}> {HOUR[r.hour]}</span>}
+                  </td>
+                  <td><Link to={stockPath(r.ticker)}><strong>{r.ticker}</strong></Link></td>
+                  <td className="r num">{r.eps_estimate != null ? money(r.eps_estimate) : "n/a"}</td>
+                  <td className="r num">{compactMoney(r.revenue_estimate) ?? "n/a"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="muted">No reports scheduled in the next 7 days.</p>
+      )}
+    </Card>
+  );
+}
 
 export function TopTable({ rows, extra }) {
   return (
@@ -101,11 +143,7 @@ export default function Home() {
             </Card>
           </div>
           <div className="side">
-            <Card title="Earnings this week">
-              <Placeholder height={210} needs="an earnings calendar covering all companies">
-                Upcoming reports with timing, expected EPS and the model's expected move
-              </Placeholder>
-            </Card>
+            <EarningsWeek />
           </div>
         </div>
 

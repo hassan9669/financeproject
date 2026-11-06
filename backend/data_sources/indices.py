@@ -1,4 +1,4 @@
-"""S&P 500 and Dow 30 membership, scraped from Wikipedia and stored in Postgres (refreshed weekly)."""
+"""S&P 500, Dow 30 and Nasdaq-100 membership, scraped from Wikipedia and stored in Postgres (refreshed weekly)."""
 
 import logging
 from datetime import UTC, datetime, timedelta
@@ -17,10 +17,11 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 }
-# Display name -> (page URL, id of the members table). Both tables have a "Symbol" column.
+# Display name -> (page URL, id of the members table, ticker column).
 SOURCES = {
-    "S&P 500": ("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", "constituents"),
-    "Dow 30": ("https://en.wikipedia.org/wiki/Dow_Jones_Industrial_Average", "constituents"),
+    "S&P 500": ("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", "constituents", "Symbol"),
+    "Dow 30": ("https://en.wikipedia.org/wiki/Dow_Jones_Industrial_Average", "constituents", "Symbol"),
+    "Nasdaq-100": ("https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies", "constituents", "Ticker"),
 }
 
 
@@ -30,11 +31,11 @@ def normalize(ticker: str) -> str:
 
 
 def fetch(index_name: str) -> list[str]:
-    url, table_id = SOURCES[index_name]
+    url, table_id, column = SOURCES[index_name]
     resp = requests.get(url, headers=HEADERS, timeout=20)
     resp.raise_for_status()
     table = pd.read_html(StringIO(resp.text), attrs={"id": table_id})[0]
-    tickers = sorted({normalize(str(s)) for s in table["Symbol"].dropna()})
+    tickers = sorted({normalize(str(s)) for s in table[column].dropna()})
     if not tickers:
         raise ValueError(f"no members parsed for {index_name}")
     return tickers

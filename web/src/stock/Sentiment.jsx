@@ -1,7 +1,7 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { paths, useData } from "../api.js";
 import { Card, Loading, Placeholder } from "../components/ui.jsx";
-import { fmtDate, timeAgo } from "../format.js";
+import { fmtDate, pct, timeAgo } from "../format.js";
 import { PALETTE } from "../theme.js";
 
 function perDay(items) {
@@ -63,16 +63,104 @@ function News({ ticker, theme }) {
 
 const GAUGES = [
   ["News", "a sentiment model over news"],
-  ["Wall Street", "analyst ratings"],
   ["Retail", "Reddit, X and StockTwits data"],
   ["Regulatory pressure", "legislative and agency sources"],
 ];
 
+// Buy / hold / sell split of analyst ratings, from Finnhub's monthly recommendation trends
+const split = (r) => {
+  const buy = r.strong_buy + r.buy;
+  const sell = r.sell + r.strong_sell;
+  return { buy, hold: r.hold, sell, total: buy + r.hold + sell };
+};
+
+function RatingBar({ r }) {
+  const s = split(r);
+  if (!s.total) return null;
+  const seg = (n, color) => n > 0 && <div style={{ flex: n, background: color }} />;
+  return (
+    <div
+      style={{ display: "flex", height: 10, borderRadius: 99, overflow: "hidden", border: "1px solid var(--line)" }}
+      role="img"
+      aria-label={`${s.buy} buy, ${s.hold} hold, ${s.sell} sell`}
+    >
+      {seg(s.buy, "var(--up)")}
+      {seg(s.hold, "var(--line)")}
+      {seg(s.sell, "var(--down)")}
+    </div>
+  );
+}
+
+function WallStreetGauge({ analyst }) {
+  const r = analyst.data?.ratings?.[0];
+  if (!r) {
+    return analyst.loading ? (
+      <Loading height={92} />
+    ) : (
+      <Placeholder height={92} needs="analyst ratings">Wall Street</Placeholder>
+    );
+  }
+  const s = split(r);
+  const lean = s.buy / s.total >= 0.6 ? "Buy-leaning" : s.sell / s.total >= 0.3 ? "Sell-leaning" : "Mixed";
+  return (
+    <div className="tile" style={{ minHeight: 92 }}>
+      <div className="h">Wall Street</div>
+      <strong>{lean}</strong> <span className="muted small">{pct(s.buy / s.total, 0)} buy of {s.total} analysts</span>
+      <div style={{ marginTop: 10 }}><RatingBar r={r} /></div>
+    </div>
+  );
+}
+
+function Analysts({ analyst }) {
+  const rows = analyst.data?.ratings ?? [];
+  return (
+    <Card title="Wall Street analysts">
+      {rows.length ? (
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th className="r">Buy</th>
+                <th className="r">Hold</th>
+                <th className="r">Sell</th>
+                <th style={{ width: "40%" }} />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => {
+                const s = split(r);
+                return (
+                  <tr key={r.period}>
+                    <td>{fmtDate(r.period, { month: "short", year: "numeric" })}</td>
+                    <td className="r num">{s.buy}</td>
+                    <td className="r num">{s.hold}</td>
+                    <td className="r num">{s.sell}</td>
+                    <td><RatingBar r={r} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : analyst.loading ? (
+        <Loading height={120} />
+      ) : (
+        <p className="muted">{analyst.error?.message ?? "No analyst coverage."}</p>
+      )}
+      <div style={{ height: 12 }} />
+      <Placeholder height={70} needs="price targets (premium on Finnhub)">Average target and implied upside</Placeholder>
+    </Card>
+  );
+}
+
 export default function Sentiment({ ticker, theme }) {
+  const analyst = useData(paths.analyst(ticker));
   return (
     <>
       <Card title="Sentiment at a glance">
         <div className="grid4">
+          <WallStreetGauge analyst={analyst} />
           {GAUGES.map(([name, needs]) => (
             <Placeholder key={name} height={92} needs={needs}>{name}</Placeholder>
           ))}
@@ -81,11 +169,7 @@ export default function Sentiment({ ticker, theme }) {
       <div className="row">
         <div className="main"><News ticker={ticker} theme={theme} /></div>
         <div className="side">
-          <Card title="Wall Street analysts">
-            <Placeholder height={180} needs="analyst ratings and price targets">
-              Buy, hold and sell counts, average target, implied upside and recent rating changes
-            </Placeholder>
-          </Card>
+          <Analysts analyst={analyst} />
           <div style={{ height: 20 }} />
           <Card title="Retail sentiment">
             <Placeholder height={160} needs="Reddit, X, StockTwits and search-interest data">

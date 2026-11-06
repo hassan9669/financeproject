@@ -17,6 +17,7 @@ const TABS = [
 export default function StockPage({ ticker, tab, theme, watchlist }) {
   const quote = usePoll(paths.quote(ticker), quoteEvery);
   const profile = useData(paths.profile(ticker));
+  const indices = useData(paths.indices(ticker));
   const q = quote.data;
   // bands change once per session: re-request when the last finished session (as_of) moves
   const bands = useData(q ? `${paths.bands(ticker)}?as_of=${q.as_of}` : null);
@@ -30,7 +31,7 @@ export default function StockPage({ ticker, tab, theme, watchlist }) {
 
   return (
     <main className="wrap">
-      <QuoteHeader ticker={ticker} quote={quote} bands={bands.data} profile={profile} watchlist={watchlist} />
+      <QuoteHeader ticker={ticker} quote={quote} bands={bands.data} profile={profile} indices={indices.data} watchlist={watchlist} />
 
       <nav className="tabs page-tabs" aria-label="Stock sections">
         {TABS.map(([key, label, sub]) => (

@@ -1,5 +1,5 @@
 import { Card, KV, Placeholder, Slot } from "../components/ui.jsx";
-import { fmtDate, pct } from "../format.js";
+import { compactMoney, fmtDate, money, pct } from "../format.js";
 
 export function About({ profile, filings }) {
   const annual = filings.data?.filings.find((f) => f.form === "10-K");
@@ -37,12 +37,21 @@ export function Direction() {
   );
 }
 
-export function NextEarnings({ earnings }) {
+export function NextEarnings({ earnings, analyst }) {
   const e = earnings.data;
   const next = e?.next;
+  const a = analyst?.next;
+  const beat = analyst?.beat;
   return (
     <Card title="Next earnings">
-      {next ? (
+      {a ? (
+        <>
+          <div className="big" style={{ fontSize: 26 }}>{fmtDate(a.date)}</div>
+          <div className="muted" style={{ marginBottom: 10 }}>
+            {a.hour ? `${a.hour[0].toUpperCase()}${a.hour.slice(1)}` : "Timing not announced"}, from the Finnhub earnings calendar
+          </div>
+        </>
+      ) : next ? (
         <>
           <div className="big" style={{ fontSize: 26 }}>{fmtDate(next.date)}</div>
           <div className="muted" style={{ marginBottom: 10 }}>
@@ -55,9 +64,14 @@ export function NextEarnings({ earnings }) {
           {earnings.loading ? "…" : earnings.error ? earnings.error.message : "No recent earnings releases to estimate from"}
         </div>
       )}
-      <KV label="Expected EPS"><Slot>[needs analyst estimates]</Slot></KV>
-      <KV label="Expected revenue"><Slot>[needs analyst estimates]</Slot></KV>
-      <KV label="Beat rate, last 8 qtrs"><Slot>[needs analyst estimates]</Slot></KV>
+      <KV label="Expected EPS" hint="Consensus estimate, Finnhub">{a?.eps_estimate != null ? money(a.eps_estimate) : null}</KV>
+      <KV label="Expected revenue" hint="Consensus estimate, Finnhub">{compactMoney(a?.revenue_estimate)}</KV>
+      <KV
+        label={`Beat rate, last ${beat?.total || 4} qtrs`}
+        hint="EPS above the consensus estimate. Finnhub's free tier only covers the last 4 quarters."
+      >
+        {beat?.total ? `${beat.beats} of ${beat.total}` : null}
+      </KV>
       <KV label="Options-implied move"><Slot>[needs options data]</Slot></KV>
       <KV label="Average earnings-day move, last 8" hint="Absolute close-to-close move on the first session after each release">
         {e?.avg_abs_move_8 != null ? `±${pct(e.avg_abs_move_8)}` : null}
