@@ -37,7 +37,15 @@ export function Direction() {
   );
 }
 
-export function NextEarnings({ earnings, analyst }) {
+// Explains where the implied move came from; the raw straddle includes ordinary days up to expiry
+function impliedHint(m) {
+  if (!m?.expiry) return "From the at-the-money straddle on Alpaca's option chain (indicative feed)";
+  const raw = `${fmtDate(m.expiry)} at-the-money straddle prices ±${pct(m.raw_move)} to expiry`;
+  if (m.event_move == null) return `${raw}. No pre-earnings expiry to separate out ordinary days, so this is the full move to expiry.`;
+  return `Earnings day alone, after removing ordinary volatility (IV ${pct(m.iv_pre, 0)} before vs ${pct(m.iv_post, 0)} after). The ${raw}. Indicative feed, delayed.`;
+}
+
+export function NextEarnings({ earnings, analyst, implied }) {
   const e = earnings.data;
   const next = e?.next;
   const a = analyst?.next;
@@ -72,7 +80,9 @@ export function NextEarnings({ earnings, analyst }) {
       >
         {beat?.total ? `${beat.beats} of ${beat.total}` : null}
       </KV>
-      <KV label="Options-implied move"><Slot>[needs options data]</Slot></KV>
+      <KV label="Options-implied move" hint={impliedHint(implied)}>
+        {implied?.event_move != null ? `±${pct(implied.event_move)}` : implied?.raw_move != null ? `±${pct(implied.raw_move)} to ${fmtDate(implied.expiry, { month: "short", day: "numeric" })}` : null}
+      </KV>
       <KV label="Average earnings-day move, last 8" hint="Absolute close-to-close move on the first session after each release">
         {e?.avg_abs_move_8 != null ? `±${pct(e.avg_abs_move_8)}` : null}
       </KV>

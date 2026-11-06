@@ -10,6 +10,7 @@ export default function Overview({ ticker, quote, bands, profile, theme }) {
   const financials = useData(paths.financials(ticker));
   const filings = useData(paths.filings(ticker));
   const analyst = useData(paths.analyst(ticker));
+  const implied = useData(paths.impliedMove(ticker));
 
   return (
     <>
@@ -40,7 +41,7 @@ export default function Overview({ ticker, quote, bands, profile, theme }) {
         <div className="main">
           <EarningsHistory financials={financials} earnings={earnings} theme={theme} />
         </div>
-        <div className="side"><NextEarnings earnings={earnings} analyst={analyst.data} /></div>
+        <div className="side"><NextEarnings earnings={earnings} analyst={analyst.data} implied={implied.data} /></div>
       </div>
     </>
   );

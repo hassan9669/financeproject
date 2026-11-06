@@ -25,6 +25,7 @@ export const paths = {
   stats: (t) => `/stats/${enc(t)}`,
   short: (t) => `/short/${enc(t)}`,
   analyst: (t) => `/analyst/${enc(t)}`,
+  impliedMove: (t) => `/implied-move/${enc(t)}`,
   financials: (t) => `/financials/${enc(t)}`,
   earnings: (t) => `/earnings/${enc(t)}`,
   filings: (t) => `/filings/${enc(t)}`,

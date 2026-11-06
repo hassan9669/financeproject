@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend import db, fundamentals, insiders, market, marketwide
 from backend.config import cors_origins
-from backend.data_sources import finnhub, finra, indices
+from backend.data_sources import finnhub, finra, indices, options
 from backend.providers.alpaca import AlpacaProvider, UpstreamError
 from backend.providers.cached import CachedProvider
 from backend.schemas import Bands, History, Quote
@@ -119,6 +119,13 @@ def short(ticker: Ticker) -> dict:
 @app.get("/analyst/{ticker}")
 def analyst(ticker: Ticker) -> dict:
     return _serve(finnhub.analyst, ticker)
+
+
+@app.get("/implied-move/{ticker}")
+def implied_move(ticker: Ticker, md: Market) -> dict:
+    """Options-implied move for the next earnings report (Alpaca indicative option chain)."""
+    spot = _serve(market.quote, md, ticker)["price"]
+    return _serve(options.earnings_move, ticker, spot, _serve(finnhub.analyst, ticker)["next"])
 
 
 @app.get("/insiders/{ticker}")
