@@ -10,14 +10,16 @@ import { TopTable } from "./Home.jsx";
 
 const FAMILIES = [
   { key: "NYSE", exchange: "NYSE" },
-  { key: "Nasdaq", exchange: "Nasdaq" },
+  { key: "Nasdaq", exchange: "Nasdaq", composite: true },
   { key: "S&P 500", etf: "SPY", count: 500 },
   { key: "Dow 30", etf: "DIA", count: 30 },
 ];
 const RANGES = ["1D", "1M", "1Y", "5Y"];
 
-function EtfChart({ etf, range, theme }) {
-  const { data, error } = useData(paths.history(etf, range));
+// An ETF's price, or with `composite` the Nasdaq Composite index level (no dollar sign)
+function EtfChart({ etf, range, theme, composite = false }) {
+  const { data, error } = useData(composite ? paths.composite(range) : paths.history(etf, range));
+  const fmtV = composite ? (v) => Math.round(v).toLocaleString("en-US") : money;
   const C = PALETTE[theme];
   if (!data) return <Loading height={180} error={error} />;
   const pts = data.points.map((p) => ({ t: p.t, close: p.close }));
@@ -33,26 +35,32 @@ function EtfChart({ etf, range, theme }) {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={pts} margin={{ top: 6, right: 6, bottom: 0, left: 0 }}>
             <XAxis dataKey="t" tickFormatter={fmtT} minTickGap={48} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={{ stroke: C.line }} />
-            <YAxis domain={["auto", "auto"]} width={52} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={(v) => `$${Math.round(v)}`} />
+            <YAxis domain={["auto", "auto"]} width={composite ? 60 : 52} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={(v) => (composite ? Math.round(v).toLocaleString("en-US") : `$${Math.round(v)}`)} />
             <Tooltip content={({ active, payload }) => active && payload?.length ? (
-              <div className="chart-tip num">{fmtT(payload[0].payload.t)}: {money(payload[0].value)}</div>
+              <div className="chart-tip num">{fmtT(payload[0].payload.t)}: {fmtV(payload[0].value)}</div>
             ) : null} />
             <Line dataKey="close" stroke={C.accent} dot={false} strokeWidth={2} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
       <div className="muted small">
-        {etf} {money(last)}, <Move frac={last / first - 1} /> over {range === "1D" ? "the day" : range}
+        {composite ? "Nasdaq Composite" : etf} {fmtV(last)}, <Move frac={last / first - 1} /> over {range === "1D" ? "the day" : range}
       </div>
     </>
   );
 }
 
-function MoversTable({ exchange }) {
-  const { data, error } = usePoll(paths.movers(exchange), marketEvery);
+function MoversTable({ exchange, index }) {
+  const { data, error } = usePoll(index ? paths.indexMovers(index) : paths.movers(exchange), marketEvery);
   if (!data) return <Loading height={120} error={error} />;
   const rows = [...data.gainers.slice(0, 3), ...data.losers.slice(0, 3)];
-  if (!rows.length) return <p className="muted small">No {exchange} stocks above $5 among today's biggest movers.</p>;
+  if (!rows.length) {
+    return (
+      <p className="muted small">
+        {index ? `No ${index} price changes yet today.` : `No ${exchange} stocks above $5 among today's biggest movers.`}
+      </p>
+    );
+  }
   return (
     <div className="scroll">
       <table style={{ minWidth: 360 }}>
@@ -115,17 +123,15 @@ function FamilyCard({ f, range, theme }) {
   const count = useData(f.exchange ? paths.family(f.exchange, "", 1) : null);
   return (
     <Card title={f.key} action={<span className="muted small">{f.exchange ? (count.data ? `${count.data.count.toLocaleString()} listed companies` : "…") : `${f.count} companies`}</span>}>
-      {f.etf ? (
-        <EtfChart etf={f.etf} range={range} theme={theme} />
+      {f.etf || f.composite ? (
+        <EtfChart etf={f.etf} range={range} theme={theme} composite={f.composite} />
       ) : (
-        <Placeholder height={180} needs="exchange composite index data">{f.key} index chart</Placeholder>
+        <Placeholder height={180} needs="a free NYSE Composite data source (none found yet)">
+          {f.key} Composite index chart
+        </Placeholder>
       )}
       <div style={{ marginTop: 12 }}>
-        {f.exchange ? (
-          <MoversTable exchange={f.exchange} />
-        ) : (
-          <Placeholder height={90} needs="an index constituents list">Top movers within the {f.key}</Placeholder>
-        )}
+        {f.exchange ? <MoversTable exchange={f.exchange} /> : <MoversTable index={f.key} />}
       </div>
     </Card>
   );

@@ -33,7 +33,7 @@ export default function Overview({ ticker, quote, bands, profile, theme }) {
       </div>
 
       <div className="row">
-        <div className="main"><About profile={profile} filings={filings} /></div>
+        <div className="main"><About ticker={ticker} profile={profile} filings={filings} /></div>
         <div className="side"><Direction /></div>
       </div>
 

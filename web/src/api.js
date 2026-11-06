@@ -21,6 +21,7 @@ export const paths = {
   history: (t, range) => `/history/${enc(t)}?range=${range}`,
   bands: (t) => `/bands/${enc(t)}`,
   profile: (t) => `/profile/${enc(t)}`,
+  business: (t) => `/business/${enc(t)}`,
   indices: (t) => `/indices/${enc(t)}`,
   stats: (t) => `/stats/${enc(t)}`,
   short: (t) => `/short/${enc(t)}`,
@@ -39,6 +40,8 @@ export const paths = {
   marketEarnings: "/market/earnings",
   marketNews: "/market/news",
   movers: (exchange) => `/market/movers?exchange=${enc(exchange)}`,
+  indexMovers: (index) => `/market/movers?index=${enc(index)}`,
+  composite: (range) => `/market/composite?range=${range}`,
   family: (exchange, q, page) => `/market/family/${enc(exchange)}?q=${enc(q)}&page=${page}`,
 };
 

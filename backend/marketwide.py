@@ -4,7 +4,7 @@ import re
 
 import pandas as pd
 
-from backend import market, sec
+from backend import db, market, sec
 from backend.providers.alpaca import SIP_DELAY, alpaca_symbol
 from backend.providers.cached import CachedProvider, TTLCache
 from backend.providers.calendar import opened_sessions
@@ -147,6 +147,33 @@ def movers(md: CachedProvider, exchange: str | None = None, n: int = 5) -> dict:
         return {"gainers": pick("gainers"), "losers": pick("losers")}
 
     return {"exchange": exchange, **_cache.get(("movers", exchange, n), build, lambda _: 60)}
+
+
+def index_movers(md: CachedProvider, index_name: str, n: int = 5) -> dict:
+    """Biggest gainers and losers among an index's members, from live snapshots of every member."""
+
+    def build():
+        members = db.index_members(index_name)
+        cos = _companies()
+        snaps: dict = {}
+        for i in range(0, len(members), 200):
+            chunk = ",".join(alpaca_symbol(t) for t in members[i : i + 200])
+            snaps |= _get(md, f"{V2}/snapshots", {"symbols": chunk, "feed": "iex"})
+        rows = []
+        for sym, s in snaps.items():
+            prev = (s.get("prevDailyBar") or {}).get("c")
+            price = (s.get("latestTrade") or {}).get("p") or (s.get("dailyBar") or {}).get("c")
+            if not prev or not price:
+                continue
+            t = sym.replace(".", "-")
+            co = cos.get(t) or (t, None)
+            rows.append({"ticker": t, "name": co[0], "exchange": co[1], "price": price,
+                         "change_pct": (price / prev - 1) * 100})  # fmt: skip
+        rows.sort(key=lambda r: r["change_pct"], reverse=True)
+        return {"gainers": [r for r in rows if r["change_pct"] > 0][:n],
+                "losers": [r for r in reversed(rows) if r["change_pct"] < 0][:n]}  # fmt: skip
+
+    return {"index": index_name, **_cache.get(("index_movers", index_name, n), build, lambda _: 60)}
 
 
 def summary(md: CachedProvider) -> dict:

@@ -163,6 +163,12 @@ def replace_index_members(index_name: str, tickers: list[str]) -> None:
         )
 
 
+def index_members(index_name: str) -> list[str]:
+    with connect() as conn:
+        rows = conn.execute("SELECT ticker FROM index_members WHERE index_name = %s ORDER BY ticker", (index_name,))
+        return [r[0] for r in rows.fetchall()]
+
+
 def indices_for(ticker: str) -> list[str]:
     with connect() as conn:
         rows = conn.execute(

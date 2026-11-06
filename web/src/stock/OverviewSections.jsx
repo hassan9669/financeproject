@@ -1,10 +1,35 @@
+import { useState } from "react";
+import { paths, useData } from "../api.js";
 import { Card, KV, Placeholder, Slot } from "../components/ui.jsx";
 import { compactMoney, fmtDate, money, pct } from "../format.js";
 
-export function About({ profile, filings }) {
+// The company's own words: the opening of Item 1 (Business) in its latest 10-K
+function BusinessText({ ticker }) {
+  const { data } = useData(paths.business(ticker));
+  const [more, setMore] = useState(false);
+  const paras = data?.paragraphs ?? [];
+  if (!paras.length) return null;
+  return (
+    <div style={{ marginBottom: 14, maxWidth: "75ch" }}>
+      {(more ? paras : paras.slice(0, 1)).map((p, i) => (
+        <p key={i} style={{ margin: "0 0 10px" }}>{p}</p>
+      ))}
+      <div className="muted small">
+        {paras.length > 1 && (
+          <button className="link-btn" onClick={() => setMore(!more)}>{more ? "Show less" : "Read more"}</button>
+        )}{" "}
+        From Item 1 of the{" "}
+        <a href={data.source} target="_blank" rel="noreferrer">10-K filed {fmtDate(data.filed)}</a>, in the company's words.
+      </div>
+    </div>
+  );
+}
+
+export function About({ ticker, profile, filings }) {
   const annual = filings.data?.filings.find((f) => f.form === "10-K");
   return (
     <Card title="What the company does">
+      <BusinessText ticker={ticker} />
       {profile ? (
         <p style={{ margin: "0 0 14px", maxWidth: "70ch" }}>
           {profile.name} is classified by the SEC as <strong>{profile.industry ?? "unclassified"}</strong>
@@ -20,9 +45,7 @@ export function About({ profile, filings }) {
       ) : (
         <p className="muted">…</p>
       )}
-      <Placeholder height={64} needs="a summary model over the 10-K, and XBRL segment data">
-        Plain-language summary and revenue by segment
-      </Placeholder>
+      <Placeholder height={64} needs="XBRL segment data">Revenue by segment</Placeholder>
     </Card>
   );
 }

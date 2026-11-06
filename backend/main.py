@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend import db, fundamentals, insiders, market, marketwide
 from backend.config import cors_origins
-from backend.data_sources import congress, finnhub, finra, holdings13f, indices, options
+from backend.data_sources import business, composite, congress, finnhub, finra, holdings13f, indices, options
 from backend.providers.alpaca import AlpacaProvider, UpstreamError
 from backend.providers.cached import CachedProvider
 from backend.schemas import Bands, History, Quote
@@ -89,6 +89,12 @@ def profile(ticker: Ticker) -> dict:
 @app.get("/stats/{ticker}")
 def stats(ticker: Ticker, md: Market) -> dict:
     return _serve(fundamentals.stats, ticker, md)
+
+
+@app.get("/business/{ticker}")
+def business_description(ticker: Ticker) -> dict:
+    """Opening paragraphs of Item 1 (Business) from the latest 10-K, verbatim."""
+    return _serve(business.business, ticker)
 
 
 @app.get("/financials/{ticker}")
@@ -174,8 +180,21 @@ def market_top(md: Market) -> dict:
 
 
 @app.get("/market/movers")
-def market_movers(md: Market, exchange: Literal["NYSE", "Nasdaq"] | None = None) -> dict:
+def market_movers(
+    md: Market,
+    exchange: Literal["NYSE", "Nasdaq"] | None = None,
+    index: Literal["S&P 500", "Dow 30", "Nasdaq-100"] | None = None,
+) -> dict:
+    if index:
+        indices.indices_for("AAPL")  # makes sure the member lists are stored and fresh
+        return _serve(marketwide.index_movers, md, index)
     return _serve(marketwide.movers, md, exchange)
+
+
+@app.get("/market/composite")
+def market_composite(range: Literal["1D", "1M", "1Y", "5Y"] = "1Y") -> dict:  # noqa: A002
+    """Nasdaq Composite index levels."""
+    return _serve(composite.history, range)
 
 
 @app.get("/market/family/{exchange}")
