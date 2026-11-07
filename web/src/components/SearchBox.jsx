@@ -63,6 +63,7 @@ export default function SearchBox({ big = false, placeholder = "Search a ticker 
 
   return (
     <form className={`search ${big ? "big" : ""}`} onSubmit={submit} role="search">
+      <div className="search-field">
       <input
         value={value}
         onChange={(e) => {
@@ -83,7 +84,6 @@ export default function SearchBox({ big = false, placeholder = "Search a ticker 
         autoComplete="off"
         spellCheck={false}
       />
-      <button type="submit">{button}</button>
       {shown.length > 0 && (
         <ul className="suggest" id={listId} role="listbox">
           {shown.map((r, i) => (
@@ -104,6 +104,8 @@ export default function SearchBox({ big = false, placeholder = "Search a ticker 
           ))}
         </ul>
       )}
+      </div>
+      <button type="submit">{button}</button>
       {error && <div className="search-error" role="alert">{error}</div>}
     </form>
   );

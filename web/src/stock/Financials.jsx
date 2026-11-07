@@ -1,0 +1,358 @@
+import { useState } from "react";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { paths, useData } from "../api.js";
+import { Card, KV, Loading, Tabs } from "../components/ui.jsx";
+import { compactMoney, compactNumber, fmtDate, money, pct, signedPct } from "../format.js";
+import { PALETTE } from "../theme.js";
+
+// Financial health and risk: the deep version of the Overview's key stats.
+// Everything comes from /risk (SEC XBRL annual filings plus daily prices) and /short (FINRA).
+
+const x = (v, d = 1) => (v == null ? null : `${v.toFixed(d)}×`);
+
+// [key, label, format, explanation, flag(v) -> "good" | "watch" | "bad" | undefined]
+const RATIOS = [
+  ["Growth and margins", [
+    ["revenue_growth", "Revenue growth", signedPct, "Change in revenue from the prior fiscal year."],
+    ["gross_margin", "Gross margin", pct, "Revenue left after the direct cost of what was sold."],
+    ["operating_margin", "Operating margin", pct, "Profit from the core business per dollar of revenue."],
+    ["net_margin", "Net margin", pct, "Bottom-line profit per dollar of revenue."],
+    ["fcf_margin", "Free cash flow margin", pct, "Operating cash flow minus capital spending, per dollar of revenue.",
+      (v) => (v < 0 ? "watch" : undefined)],
+    ["rnd_pct_revenue", "R&D % of revenue", pct, "Research and development spending relative to revenue."],
+  ]],
+  ["Returns", [
+    ["roe", "Return on equity", pct, "Net income over average shareholders' equity. Inflated when equity is small from buybacks."],
+    ["roa", "Return on assets", pct, "Net income over average total assets."],
+    ["roic", "Return on invested capital", pct, "After-tax operating profit over debt plus equity minus cash.",
+      (v) => (v < 0.06 ? "watch" : v > 0.15 ? "good" : undefined)],
+  ]],
+  ["Liquidity", [
+    ["current_ratio", "Current ratio", (v) => x(v, 2), "Current assets over current liabilities. Below 1 means short-term bills exceed short-term assets.",
+      (v) => (v < 1 ? "watch" : undefined)],
+    ["quick_ratio", "Quick ratio", (v) => x(v, 2), "Cash, short-term investments and receivables over current liabilities (leaves out inventory).",
+      (v) => (v < 0.7 ? "watch" : undefined)],
+  ]],
+  ["Leverage and solvency", [
+    ["debt", "Total debt", compactMoney, "Long-term debt including the current portion, commercial paper and short-term borrowings."],
+    ["net_debt", "Net debt", compactMoney, "Debt minus cash and short-term investments. Negative means more cash than debt."],
+    ["debt_to_equity", "Debt to equity", (v) => x(v, 2), "Total debt over shareholders' equity.",
+      (v) => (v > 2 ? "watch" : undefined)],
+    ["net_debt_to_ebitda", "Net debt to EBITDA", (v) => x(v, 1), "Years of operating earnings needed to repay net debt.",
+      (v) => (v > 4 ? "bad" : v > 2.5 ? "watch" : v < 1 ? "good" : undefined)],
+    ["interest_coverage", "Interest coverage", (v) => x(v, 1), "Operating income over interest expense.",
+      (v) => (v < 2 ? "bad" : v < 4 ? "watch" : v > 10 ? "good" : undefined)],
+  ]],
+  ["Earnings quality and dilution", [
+    ["cash_conversion", "Cash conversion", (v) => x(v, 2), "Operating cash flow over net income. Persistently below 1 means profits aren't turning into cash.",
+      (v) => (v < 0.8 ? "watch" : undefined)],
+    ["accruals", "Accruals ratio", pct, "Net income minus operating cash flow, over assets. High values are an earnings-quality warning.",
+      (v) => (v > 0.1 ? "watch" : undefined)],
+    ["sbc_pct_revenue", "Stock pay % of revenue", pct, "Stock-based compensation relative to revenue.",
+      (v) => (v > 0.1 ? "watch" : undefined)],
+    ["share_change", "Share count change", signedPct, "Change in diluted shares from the prior year. Positive is dilution.",
+      (v) => (v > 0.02 ? "watch" : v < -0.01 ? "good" : undefined)],
+    ["goodwill_pct_assets", "Goodwill + intangibles % of assets", pct, "Acquired, non-physical assets that can be written down.",
+      (v) => (v > 0.4 ? "watch" : undefined)],
+  ]],
+];
+
+const STATEMENTS = {
+  income: ["Income statement", [
+    ["revenue", "Revenue"], ["gross_profit", "Gross profit"], ["rnd", "R&D"], ["operating_income", "Operating income"],
+    ["interest", "Interest expense"], ["pretax", "Pre-tax income"], ["tax", "Income tax"], ["net_income", "Net income"],
+    ["eps", "Diluted EPS", money], ["shares_diluted", "Diluted shares", compactNumber],
+  ]],
+  balance: ["Balance sheet", [
+    ["cash", "Cash"], ["short_investments", "Short-term investments"], ["receivables", "Receivables"], ["inventory", "Inventory"],
+    ["current_assets", "Current assets"], ["goodwill", "Goodwill"], ["intangibles", "Intangibles"], ["assets", "Total assets"],
+    ["current_liabilities", "Current liabilities"], ["debt", "Total debt"], ["liabilities", "Total liabilities"],
+    ["retained_earnings", "Retained earnings"], ["equity", "Shareholders' equity"],
+  ]],
+  cash: ["Cash flow", [
+    ["ocf", "Operating cash flow"], ["capex", "Capital spending"], ["fcf", "Free cash flow"], ["dna", "Depreciation & amortization"],
+    ["sbc", "Stock-based compensation"], ["buybacks", "Buybacks"], ["dividends", "Dividends paid"], ["shareholder_return", "Total returned"],
+  ]],
+};
+
+function Flag({ level }) {
+  if (!level) return null;
+  const text = { good: "Strong", watch: "Watch", bad: "Risk" }[level];
+  return <span className={`flag flag-${level}`}>{text}</span>;
+}
+
+// ---- scores ------------------------------------------------------------------------------------------
+
+function AltmanCard({ z, classified }) {
+  return (
+    <Card title="Altman Z-score">
+      {!z ? (
+        <p className="muted small">
+          {classified ? "Not enough balance sheet data to compute." : "Not meaningful for banks and insurers, which don't report current assets and liabilities."}
+        </p>
+      ) : (
+        <>
+          <div className="score-row">
+            <span className="num big">{z.score.toFixed(2)}</span>
+            <span className={`flag flag-${z.zone === "safe" ? "good" : z.zone === "grey" ? "watch" : "bad"}`}>
+              {z.zone === "safe" ? "Safe zone" : z.zone === "grey" ? "Grey zone" : "Distress zone"}
+            </span>
+          </div>
+          <div className="zone-bar" aria-hidden="true">
+            <span className="zone zone-bad" /><span className="zone zone-watch" /><span className="zone zone-good" />
+            <span className="zone-mark" style={{ left: `${Math.min(Math.max(z.score / 6, 0), 1) * 100}%` }} />
+          </div>
+          <div className="range-ends"><span>0</span><span>1.81</span><span>2.99</span><span>6+</span></div>
+          <p className="note">
+            Bankruptcy-risk score from working capital, retained earnings, operating profit, market value and sales, each
+            scaled by assets. Below 1.81 has historically flagged distress within two years. Built for industrial companies.
+          </p>
+        </>
+      )}
+    </Card>
+  );
+}
+
+function PiotroskiCard({ f, classified }) {
+  return (
+    <Card title="Piotroski F-score">
+      {!f ? (
+        <p className="muted small">{classified ? "Needs two years of comparable data." : "Not meaningful for banks and insurers."}</p>
+      ) : (
+        <>
+          <div className="score-row">
+            <span className="num big">{f.score}<span className="muted" style={{ fontSize: 18 }}> / {f.out_of}</span></span>
+            <span className={`flag flag-${f.score >= 7 ? "good" : f.score >= 4 ? "watch" : "bad"}`}>
+              {f.score >= 7 ? "Strong" : f.score >= 4 ? "Middling" : "Weak"}
+            </span>
+          </div>
+          <ul className="checks">
+            {f.tests.map((t) => (
+              <li key={t.test} className={t.pass == null ? "muted" : ""}>
+                <span aria-hidden="true" className={t.pass ? "up" : t.pass === false ? "down" : ""}>
+                  {t.pass ? "✓" : t.pass === false ? "✗" : "–"}
+                </span>{" "}
+                {t.test}
+                {t.pass == null && " (no data)"}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Card>
+  );
+}
+
+// ---- price risk and valuation ------------------------------------------------------------------------
+
+function PriceRisk({ risk, beta, short, shares }) {
+  const r = risk ?? {};
+  const dd = (d) => (d ? <>{signedPct(d.max)} <span className="muted small">({fmtDate(d.peak, { month: "short", year: "numeric" })} to {fmtDate(d.trough, { month: "short", year: "numeric" })})</span></> : null);
+  const day = (d) => (d ? <>{signedPct(d.move)} <span className="muted small">{fmtDate(d.date)}</span></> : null);
+  return (
+    <Card title="Price risk">
+      <KV label="Volatility, 1 year" hint="Annualized standard deviation of daily returns.">{pct(r.volatility_1y)}</KV>
+      <KV label="Downside volatility, 1 year" hint="Volatility of the down days only.">{pct(r.downside_volatility_1y)}</KV>
+      <KV label="1-day value at risk (95%)" hint="On 1 day in 20 over the past year, the stock fell at least this much.">{r.var95_1d != null ? `−${pct(r.var95_1d)}` : null}</KV>
+      <KV label="Worst day, 1 year">{day(r.worst_day_1y)}</KV>
+      <KV label="Best day, 1 year">{day(r.best_day_1y)}</KV>
+      <KV label="Max drawdown, 1 year" hint="Largest peak-to-trough fall.">{dd(r.drawdown_1y)}</KV>
+      <KV label="Max drawdown, 5 years">{dd(r.drawdown_5y)}</KV>
+      <KV label="From 52-week high">{signedPct(r.from_52w_high)}</KV>
+      <KV label="Beta vs S&P 500" hint="5 years of monthly returns against SPY. Above 1 moves more than the market.">{beta?.toFixed(2)}</KV>
+      <KV label="Short interest" hint={short?.settlement_date ? `FINRA, settled ${fmtDate(short.settlement_date)}` : undefined}>
+        {short?.shares_short ? `${shares ? `${pct(short.shares_short / shares)} of shares, ` : ""}${short.days_to_cover} days to cover` : null}
+      </KV>
+    </Card>
+  );
+}
+
+function Valuation({ v, cap, label }) {
+  return (
+    <Card title="Valuation" action={<span className="muted small">Today's price on {label} results</span>}>
+      <KV label="Market cap">{compactMoney(cap)}</KV>
+      <KV label="Enterprise value" hint="Market cap plus net debt.">{compactMoney(v?.ev)}</KV>
+      <KV label="Price to earnings">{x(v?.pe, 1)}</KV>
+      <KV label="Price to sales">{x(v?.ps, 1)}</KV>
+      <KV label="EV to EBITDA">{x(v?.ev_to_ebitda, 1)}</KV>
+      <KV label="Free cash flow yield">{pct(v?.fcf_yield)}</KV>
+      <KV label="Shareholder yield" hint="Buybacks plus dividends over market cap.">{pct(v?.shareholder_yield)}</KV>
+    </Card>
+  );
+}
+
+// ---- charts and tables -------------------------------------------------------------------------------
+
+function TrendChart({ years, keys, theme, height = 220 }) {
+  const C = PALETTE[theme];
+  const colors = [C.accent, C.accent2, C.up, C.down];
+  return (
+    <div style={{ height }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={years} margin={{ top: 6, right: 6, bottom: 0, left: 0 }}>
+          <CartesianGrid vertical={false} stroke={C.grid} />
+          <XAxis dataKey="label" tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={{ stroke: C.line }} />
+          <YAxis width={60} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={compactMoney} />
+          <Tooltip cursor={{ fill: C.grid }} content={({ active, payload, label }) => active && payload?.length ? (
+            <div className="chart-tip num">
+              <div className="muted">{label}</div>
+              {payload.map((p) => <div key={p.dataKey}>{p.name}: {compactMoney(p.value)}</div>)}
+            </div>
+          ) : null} />
+          <Legend wrapperStyle={{ fontSize: 12, color: C.muted }} />
+          {keys.map(([k, name], i) => (
+            <Bar key={k} dataKey={k} name={name} fill={colors[i]} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+          ))}
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+function RatioTable({ years }) {
+  const last = years.at(-1);
+  return (
+    <div className="scroll">
+      <table className="fin-table">
+        <thead>
+          <tr>
+            <th>Ratio</th>
+            {years.map((y) => <th key={y.label} className="r">{y.label}</th>)}
+            <th>Latest</th>
+          </tr>
+        </thead>
+        <tbody>
+          {RATIOS.map(([group, rows]) => [
+            <tr key={group} className="group-row"><td colSpan={years.length + 2}>{group}</td></tr>,
+            ...rows.map(([k, label, fmt, hint, flag]) => (
+              <tr key={k}>
+                <td title={hint}>{label}</td>
+                {years.map((y) => <td key={y.label} className="r num">{y[k] != null ? fmt(y[k]) : <span className="muted">n/a</span>}</td>)}
+                <td>{flag && last[k] != null && <Flag level={flag(last[k])} />}</td>
+              </tr>
+            )),
+          ])}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Statements({ years }) {
+  const [which, setWhich] = useState("income");
+  const [title, rows] = STATEMENTS[which];
+  return (
+    <Card title="Financial statements" action={<span className="muted small">Fiscal years, as filed with the SEC</span>}>
+      <Tabs options={Object.entries(STATEMENTS).map(([k, [t]]) => [k, t])} value={which} onChange={setWhich} label="Statement" />
+      <div className="scroll">
+        <table className="fin-table" aria-label={title}>
+          <thead>
+            <tr><th>Line item</th>{years.map((y) => <th key={y.label} className="r">{y.label}</th>)}</tr>
+          </thead>
+          <tbody>
+            {rows.map(([k, label, fmt = compactMoney]) => (
+              <tr key={k}>
+                <td>{label}</td>
+                {years.map((y) => <td key={y.label} className="r num">{y[k] != null ? fmt(y[k]) : <span className="muted">n/a</span>}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
+// Plain-language list of what stands out in the latest year
+function Highlights({ years, z, f }) {
+  const y = years.at(-1);
+  const out = [];
+  for (const [, rows] of RATIOS) {
+    for (const [k, label, fmt, , flag] of rows) {
+      const level = flag && y[k] != null ? flag(y[k]) : undefined;
+      if (level) out.push([level, `${label} ${fmt(y[k])}`]);
+    }
+  }
+  if (z) out.unshift([z.zone === "safe" ? "good" : z.zone === "grey" ? "watch" : "bad", `Altman Z ${z.score.toFixed(2)} (${z.zone} zone)`]);
+  if (f) out.unshift([f.score >= 7 ? "good" : f.score >= 4 ? "watch" : "bad", `Piotroski ${f.score} of ${f.out_of}`]);
+  const order = { bad: 0, watch: 1, good: 2 };
+  out.sort((a, b) => order[a[0]] - order[b[0]]);
+  return (
+    <Card title={`What stands out in ${y.label}`}>
+      {out.length ? (
+        <ul className="highlights">
+          {out.map(([level, text]) => (
+            <li key={text}><Flag level={level} /> {text}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted small">Nothing unusual in the latest fiscal year.</p>
+      )}
+    </Card>
+  );
+}
+
+export default function Financials({ ticker, theme }) {
+  const { data, error } = useData(paths.risk(ticker));
+  const short = useData(paths.short(ticker));
+  const stats = useData(paths.stats(ticker));
+  if (!data) return <Card title="Financials & risk"><Loading height={300} error={error} /></Card>;
+  const years = data.years;
+  if (!years.length) {
+    return (
+      <Card title="Financials & risk">
+        <p className="muted">No annual XBRL financials on file with the SEC for {ticker}.</p>
+      </Card>
+    );
+  }
+  const last = years.at(-1);
+  return (
+    <>
+      {!data.classified && (
+        <p className="note" style={{ marginTop: 0 }}>
+          {data.name} reports like a bank or insurer (no current assets or liabilities), so liquidity ratios, the Altman Z
+          and Piotroski scores don't apply, and cash-flow figures move with deposits and loans rather than operations.
+        </p>
+      )}
+      <div className="grid3">
+        <Highlights years={years} z={data.altman_z} f={data.piotroski} />
+        <AltmanCard z={data.altman_z} classified={data.classified} />
+        <PiotroskiCard f={data.piotroski} classified={data.classified} />
+      </div>
+
+      <div className="row">
+        <div className="half"><PriceRisk risk={data.price_risk} beta={data.beta} short={short.data} shares={stats.data?.shares} /></div>
+        <div className="half"><Valuation v={data.valuation} cap={data.market_cap} label={last.label} /></div>
+      </div>
+
+      <div className="row">
+        <div className="half">
+          <Card title="Revenue, profit and free cash flow">
+            <TrendChart years={years} theme={theme} keys={[["revenue", "Revenue"], ["net_income", "Net income"], ["fcf", "Free cash flow"]]} />
+          </Card>
+        </div>
+        <div className="half">
+          <Card title="Debt against cash">
+            <TrendChart years={years} theme={theme} keys={[["debt", "Total debt"], ["cash_and_investments", "Cash and short-term investments"]]} />
+          </Card>
+        </div>
+      </div>
+
+      <div className="row">
+        <div className="main">
+          <Card title="Ratios over time" action={<span className="muted small">Hover a ratio for what it means</span>}>
+            <RatioTable years={years} />
+          </Card>
+        </div>
+      </div>
+
+      <div className="row">
+        <div className="main"><Statements years={years} /></div>
+      </div>
+      <p className="note">
+        Source: annual 10-K XBRL data from SEC EDGAR, as filed (restated figures replace originals). Flags are rules of
+        thumb, not verdicts: a "Watch" on leverage means something different for a utility than for a software company.
+      </p>
+    </>
+  );
+}

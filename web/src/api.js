@@ -30,6 +30,7 @@ export const paths = {
   congress: (t) => `/congress/${enc(t)}`,
   holders: (t) => `/holders/${enc(t)}`,
   financials: (t) => `/financials/${enc(t)}`,
+  risk: (t) => `/risk/${enc(t)}`,
   earnings: (t) => `/earnings/${enc(t)}`,
   filings: (t) => `/filings/${enc(t)}`,
   insiders: (t, window) => `/insiders/${enc(t)}?window=${window}`,

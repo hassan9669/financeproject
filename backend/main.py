@@ -6,9 +6,10 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, HTTPException, Path, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend import db, fundamentals, insiders, market, marketwide
+from backend import db, fundamentals, insiders, market, marketwide, risk
 from backend.config import cors_origins
 from backend.data_sources import business, composite, congress, finnhub, finra, holdings13f, indices, options
+from backend.news import merge as news_merge
 from backend.providers.alpaca import AlpacaProvider, UpstreamError
 from backend.providers.cached import CachedProvider
 from backend.schemas import Bands, History, Quote
@@ -97,6 +98,12 @@ def business_description(ticker: Ticker) -> dict:
     return _serve(business.business, ticker)
 
 
+@app.get("/risk/{ticker}")
+def risk_profile(ticker: Ticker, md: Market) -> dict:
+    """Six fiscal years of statements and ratios, Altman Z, Piotroski F, valuation and price risk."""
+    return _serve(risk.profile, ticker, md)
+
+
 @app.get("/financials/{ticker}")
 def financials(ticker: Ticker) -> dict:
     return _serve(fundamentals.financials, ticker)
@@ -154,14 +161,27 @@ def insider_trades(ticker: Ticker, window: Literal[tuple(insiders.WINDOWS)] = "9
 # ---- news and market-wide (Alpaca) --------------------------------------------------------------------
 
 
+def _news(md: CachedProvider, ticker: str | None) -> dict:
+    """Benzinga (via Alpaca) plus Finnhub's sources, newest first. Either feed can be down without failing the page."""
+    feeds, errors = [], []
+    for fetch in (lambda: marketwide.news(md, ticker)["items"], lambda: finnhub.news(ticker)):
+        try:
+            feeds.append(fetch())
+        except UpstreamError as e:
+            errors.append(str(e))
+    if not feeds:
+        raise UpstreamError("; ".join(errors))
+    return {"ticker": ticker.upper() if ticker else None, "items": news_merge(*feeds)}
+
+
 @app.get("/news/{ticker}")
 def ticker_news(ticker: Ticker, md: Market) -> dict:
-    return _serve(marketwide.news, md, ticker)
+    return _serve(_news, md, ticker)
 
 
 @app.get("/market/news")
 def market_news(md: Market) -> dict:
-    return _serve(marketwide.news, md, None)
+    return _serve(_news, md, None)
 
 
 @app.get("/market/summary")

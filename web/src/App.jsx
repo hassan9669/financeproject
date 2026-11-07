@@ -9,7 +9,7 @@ import StockPage from "./stock/StockPage.jsx";
 import { useTheme } from "./theme.js";
 import { useWatchlist } from "./watchlist.js";
 
-const STOCK = /^\/stock\/([^/]+)(?:\/(ownership|sentiment))?\/?$/;
+const STOCK = /^\/stock\/([^/]+)(?:\/(financials|ownership|sentiment))?\/?$/;
 
 function NotFound() {
   return (

@@ -109,15 +109,6 @@ export function IndexCards() {
   );
 }
 
-const FEATURES = [
-  ["Price and the expected move", "Live prices, charts from one day to five years, and the range the price is likely to land in."],
-  ["Earnings", "Reported EPS, revenue and margins back to 2009, release dates and how the stock moved after each."],
-  ["Who is buying and selling", "Every insider trade from Form 4 filings, with planned sales flagged."],
-  ["SEC filings in plain language", "Each filing labelled by what it is, linked to the document."],
-  ["News", "The latest stories on each company, as they are published."],
-  ["Coming next", "Analyst views, Congress trades, big holders, lawsuits, sentiment and regulatory pressure."],
-];
-
 export default function Home() {
   const top = usePoll(paths.marketTop, marketEvery);
   const news = useData(paths.marketNews);
@@ -161,20 +152,8 @@ export default function Home() {
 
         <div className="row">
           <div className="main">
-            <Card title="Market news">
-              {news.data ? <NewsList items={news.data.items} limit={8} /> : <Loading error={news.error} />}
-            </Card>
-          </div>
-          <div className="side">
-            <Card title="What's on every stock page">
-              <ul className="list">
-                {FEATURES.map(([h, p]) => (
-                  <li key={h} className="feature">
-                    <h3>{h}</h3>
-                    <p className="small">{p}</p>
-                  </li>
-                ))}
-              </ul>
+            <Card title="Market news" action={<span className="muted small">Reuters, CNBC, Benzinga and others</span>}>
+              {news.data ? <NewsList items={news.data.items} limit={12} /> : <Loading error={news.error} />}
             </Card>
           </div>
         </div>
@@ -183,7 +162,7 @@ export default function Home() {
           <p>
             Prices: Alpaca. Live trades come from the IEX exchange in real time; official consolidated prices, daily bars
             and closes are 15 minutes delayed. Company data, financials and insider trades: SEC EDGAR. News: Benzinga via
-            Alpaca.
+            Alpaca, plus Reuters, CNBC, Yahoo Finance, Seeking Alpha and others via Finnhub.
           </p>
           <p>Expected ranges come from a volatility model (HAR on Garman-Klass variance) calibrated out of sample.</p>
         </footer>

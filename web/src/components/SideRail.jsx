@@ -14,10 +14,11 @@ const PAGES = [
 const FAMILIES = ["NYSE", "Nasdaq", "S&P 500", "Dow 30"];
 const SECTIONS = [
   ["", "Overview"],
+  ["financials", "Financials & risk"],
   ["ownership", "Ownership & filings"],
   ["sentiment", "Sentiment & news"],
 ];
-const STOCK = /^\/stock\/([^/]+)(?:\/(ownership|sentiment))?\/?$/;
+const STOCK = /^\/stock\/([^/]+)(?:\/(financials|ownership|sentiment))?\/?$/;
 
 function readRecent() {
   try {

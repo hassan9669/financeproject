@@ -1,11 +1,11 @@
 """Analyst data from Finnhub's free tier: earnings calendar, EPS surprises, recommendation trends, forward P/E.
 
-Estimates, revenue estimates and price targets are premium on Finnhub and are not used. Everything is cached in
+Also company and market news. Estimates, revenue estimates and price targets are premium and are not used. Cached in
 Postgres for 12 hours, since none of it changes more than once a day.
 """
 
 import os
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import requests
 
@@ -110,3 +110,36 @@ def earnings_week() -> dict:
         return {"from": start.isoformat(), "to": end.isoformat(), "rows": sorted(rows, key=lambda r: r["date"])}
 
     return cached(f"finnhub:calendar:{start.isoformat()}", TTL, build)
+
+
+NEWS_TTL = 10 * 60
+
+
+def news_item(n: dict) -> dict:
+    """Finnhub article in the same shape as the Alpaca (Benzinga) feed."""
+    return {
+        "id": f"fh-{n['id']}",
+        "headline": n.get("headline") or "",
+        "summary": n.get("summary") or None,
+        "source": n.get("source") or None,
+        "url": n.get("url"),
+        "time": datetime.fromtimestamp(n["datetime"], UTC).isoformat().replace("+00:00", "Z"),
+        "symbols": [s for s in (n.get("related") or "").split(",") if s],
+    }
+
+
+def news(ticker: str | None = None) -> list[dict]:
+    """Company news over the last 7 days (Yahoo, Seeking Alpha, CNBC and others), or general market news
+    (Reuters, CNBC) without a ticker. Free tier."""
+    sym = finnhub_symbol(ticker) if ticker else None
+
+    def build():
+        if sym:
+            today = date.today()
+            rows = _get("/company-news", symbol=sym, to=today.isoformat(),
+                        **{"from": (today - timedelta(days=7)).isoformat()})  # fmt: skip
+        else:
+            rows = _get("/news", category="general")
+        return [news_item(n) for n in rows or [] if n.get("headline") and n.get("datetime")]
+
+    return cached(f"finnhub:news:{sym or 'general'}", NEWS_TTL, build, mem_ttl=NEWS_TTL)

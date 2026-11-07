@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { paths, quoteEvery, useData, usePoll } from "../api.js";
 import { stockPath } from "../router.js";
 import { Link } from "../components/Link.jsx";
+import Financials from "./Financials.jsx";
 import Ownership from "./Ownership.jsx";
 import Overview from "./Overview.jsx";
 import QuoteHeader from "./QuoteHeader.jsx";
@@ -9,6 +10,7 @@ import Sentiment from "./Sentiment.jsx";
 
 const TABS = [
   ["overview", "Overview", ""],
+  ["financials", "Financials & risk", "financials"],
   ["ownership", "Ownership & filings", "ownership"],
   ["sentiment", "Sentiment & news", "sentiment"],
 ];
@@ -42,6 +44,7 @@ export default function StockPage({ ticker, tab, theme, watchlist }) {
       </nav>
 
       {tab === "overview" && <Overview {...ctx} />}
+      {tab === "financials" && <Financials {...ctx} />}
       {tab === "ownership" && <Ownership {...ctx} />}
       {tab === "sentiment" && <Sentiment {...ctx} />}
     </main>
