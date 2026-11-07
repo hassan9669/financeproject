@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { marketEvery, paths, useData, usePoll } from "../api.js";
-import { Card, Loading, Move, Placeholder, Tabs } from "../components/ui.jsx";
+import { Card, Loading, Move, Tabs } from "../components/ui.jsx";
 import { fmtDate, money } from "../format.js";
 import { navigate, stockPath, useLocation } from "../router.js";
 import { Link } from "../components/Link.jsx";
@@ -130,6 +130,48 @@ function CompanyList({ exchange }) {
   );
 }
 
+// Every member of an index with live price and today's change; sortable and filterable
+function MembersList({ index }) {
+  const { data, error } = usePoll(paths.members(index), marketEvery);
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState("change");
+  const rows = (data?.rows ?? [])
+    .filter((r) => !q || r.ticker.includes(q.toUpperCase()) || (r.name ?? "").toUpperCase().includes(q.toUpperCase()))
+    .sort((a, b) => (sort === "ticker" ? a.ticker.localeCompare(b.ticker) : sort === "loss" ? a.change_pct - b.change_pct : b.change_pct - a.change_pct));
+  return (
+    <Card title={`${index} members`} action={data && <span className="muted small">{data.rows.length} with prices today</span>}>
+      <div className="tabs" style={{ alignItems: "center" }}>
+        <input
+          className="tab"
+          style={{ width: "100%", maxWidth: 300, padding: "8px 12px", cursor: "text" }}
+          placeholder="Filter by ticker or name"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          aria-label={`Filter ${index} members`}
+        />
+        <Tabs options={[["change", "Biggest gain"], ["loss", "Biggest loss"], ["ticker", "A to Z"]]} value={sort} onChange={setSort} label="Sort" />
+      </div>
+      {!data ? <Loading error={error} /> : (
+        <div className="scroll" style={{ maxHeight: 520, overflowY: "auto" }}>
+          <table>
+            <thead><tr><th>Company</th><th>Family</th><th className="r">Price</th><th className="r">Today</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.ticker}>
+                  <td><Link to={stockPath(r.ticker)} className="co-link"><strong>{r.ticker}</strong> <span className="muted small">{r.name}</span></Link></td>
+                  <td className="small muted">{r.exchange}</td>
+                  <td className="r num">{money(r.price)}</td>
+                  <td className="r"><Move percent={r.change_pct} digits={2} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function FamilyCard({ f, range, theme }) {
   const count = useData(f.exchange ? paths.family(f.exchange, "", 1) : null);
   return (
@@ -172,9 +214,7 @@ export default function Browse({ theme }) {
       {single?.etf && (
         <div className="row">
           <div className="main">
-            <Card title={`${single.key} members`}>
-              <Placeholder height={120} needs="an index constituents list">All {single.count} companies with price and change</Placeholder>
-            </Card>
+            <MembersList index={single.key} />
           </div>
         </div>
       )}

@@ -48,3 +48,34 @@ def test_news_merge_drops_syndicated_copies():
          {"headline": "Fed holds rates", "time": "2026-11-06T09:00:00Z", "source": "Reuters"}]  # fmt: skip
     out = news.merge(a, b)
     assert [i["source"] for i in out] == ["Yahoo", "Reuters"]
+
+
+def test_risk_factor_headings_from_formatting():
+    from backend.data_sources import risk_factors as rf
+
+    bold = '<div><span style="font-weight:700">{}</span></div>'
+    italic = '<div><span style="font-style:italic">{}</span></div>'
+    body = "<div><span>" + "Plain body text that explains the risk in detail. " * 8 + "</span></div>"
+    heads = [f"Risk number {i} could hurt our results and financial condition." for i in range(6)]
+    doc = (
+        bold.format("Item 1A. Risk Factors")
+        + bold.format("Business Risks")
+        + "".join(italic.format(h) + body for h in heads[:3])
+        + bold.format("FINANCIAL RISKS")
+        + italic.format("You should carefully consider the risks below.")
+        + "".join(italic.format(h) + body for h in heads[3:])
+        + bold.format("Item 1B. Unresolved Staff Comments")
+    )
+    groups = rf.parse(rf.section(rf.blocks(doc.encode())))
+    assert [g["group"] for g in groups] == ["Business Risks", "Financial risks"]
+    assert [len(g["risks"]) for g in groups] == [3, 3]
+
+
+def test_successor_company_facts_are_merged(monkeypatch):
+    from backend import sec
+
+    old = {"facts": {"us-gaap": {"Assets": {"units": {"USD": [{"end": "2024-12-31", "val": 1}]}}}}}
+    new = {"facts": {"us-gaap": {"Assets": {"units": {"USD": [{"end": "2026-09-30", "val": 2}]}}}}}
+    monkeypatch.setattr(sec, "_facts", lambda cik: {2115436: new, 34088: old}.get(cik))
+    merged = sec.company_facts(2115436)
+    assert [f["val"] for f in merged["facts"]["us-gaap"]["Assets"]["units"]["USD"]] == [1, 2]

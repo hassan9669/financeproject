@@ -8,7 +8,17 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend import db, fundamentals, insiders, market, marketwide, risk
 from backend.config import cors_origins
-from backend.data_sources import business, composite, congress, finnhub, finra, holdings13f, indices, options
+from backend.data_sources import (
+    business,
+    composite,
+    congress,
+    finnhub,
+    finra,
+    holdings13f,
+    indices,
+    options,
+    risk_factors,
+)
 from backend.news import merge as news_merge
 from backend.providers.alpaca import AlpacaProvider, UpstreamError
 from backend.providers.cached import CachedProvider
@@ -102,6 +112,12 @@ def business_description(ticker: Ticker) -> dict:
 def risk_profile(ticker: Ticker, md: Market) -> dict:
     """Six fiscal years of statements and ratios, Altman Z, Piotroski F, valuation and price risk."""
     return _serve(risk.profile, ticker, md)
+
+
+@app.get("/risk-factors/{ticker}")
+def company_risk_factors(ticker: Ticker) -> dict:
+    """Risk factor headings from Item 1A of the latest 10-K, grouped as the filing groups them."""
+    return _serve(risk_factors.risk_factors, ticker)
 
 
 @app.get("/financials/{ticker}")
@@ -211,6 +227,13 @@ def market_movers(
         indices.indices_for("AAPL")  # makes sure the member lists are stored and fresh
         return _serve(marketwide.index_movers, md, index)
     return _serve(marketwide.movers, md, exchange)
+
+
+@app.get("/market/members")
+def market_members(md: Market, index: Literal["S&P 500", "Dow 30", "Nasdaq-100"]) -> dict:
+    """Every member of an index with live price and today's change."""
+    indices.indices_for("AAPL")  # makes sure the member lists are stored and fresh
+    return {"index": index, "rows": _serve(marketwide.index_members, md, index)}
 
 
 @app.get("/market/composite")

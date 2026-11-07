@@ -31,6 +31,7 @@ export const paths = {
   holders: (t) => `/holders/${enc(t)}`,
   financials: (t) => `/financials/${enc(t)}`,
   risk: (t) => `/risk/${enc(t)}`,
+  riskFactors: (t) => `/risk-factors/${enc(t)}`,
   earnings: (t) => `/earnings/${enc(t)}`,
   filings: (t) => `/filings/${enc(t)}`,
   insiders: (t, window) => `/insiders/${enc(t)}?window=${window}`,
@@ -42,6 +43,7 @@ export const paths = {
   marketNews: "/market/news",
   movers: (exchange) => `/market/movers?exchange=${enc(exchange)}`,
   indexMovers: (index) => `/market/movers?index=${enc(index)}`,
+  members: (index) => `/market/members?index=${enc(index)}`,
   composite: (range, index = "Nasdaq") => `/market/composite?range=${range}&index=${enc(index)}`,
   family: (exchange, q, page) => `/market/family/${enc(exchange)}?q=${enc(q)}&page=${page}`,
 };

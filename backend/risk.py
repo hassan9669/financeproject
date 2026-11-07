@@ -127,11 +127,19 @@ def debt_of(r: dict) -> float | None:
     return max(candidates, default=0) + short
 
 
+def ebit_of(r: dict) -> float | None:
+    """Operating income, or pre-tax income plus interest for filers with no operating line (oil majors, XOM)."""
+    if r["operating_income"] is not None:
+        return r["operating_income"]
+    return r["pretax"] + (r["interest"] or 0) if r["pretax"] is not None else None
+
+
 def ratios(r: dict, prev: dict | None) -> dict:
     debt = debt_of(r)
+    ebit = ebit_of(r)
     growth = div(r["revenue"], prev["revenue"]) if prev else None
     cash = (r["cash"] or 0) + (r["short_investments"] or 0) if r["cash"] is not None else None
-    ebitda = r["operating_income"] + r["dna"] if r["operating_income"] is not None and r["dna"] is not None else None
+    ebitda = ebit + r["dna"] if ebit is not None and r["dna"] is not None else None
     fcf = r["ocf"] - (r["capex"] or 0) if r["ocf"] is not None else None
     tax_rate = div(r["tax"], r["pretax"])
     tax_rate = min(max(tax_rate, 0), 0.5) if tax_rate is not None else 0.21
@@ -144,6 +152,7 @@ def ratios(r: dict, prev: dict | None) -> dict:
     if r["current_liabilities"] and r["cash"] is not None:
         quick = ((r["cash"] or 0) + (r["short_investments"] or 0) + (r["receivables"] or 0)) / r["current_liabilities"]
     return {
+        "ebit": ebit,
         "debt": debt,
         "cash_and_investments": cash,
         "net_debt": debt - cash if debt is not None and cash is not None else None,
@@ -159,14 +168,13 @@ def ratios(r: dict, prev: dict | None) -> dict:
         "sbc_pct_revenue": div(r["sbc"], r["revenue"]),
         "roe": div(r["net_income"], avg("equity")) if (avg("equity") or 0) > 0 else None,
         "roa": div(r["net_income"], avg("assets")),
-        "roic": div(r["operating_income"] * (1 - tax_rate), invested)
-        if r["operating_income"] is not None and (invested or 0) > 0 else None,
+        "roic": div(ebit * (1 - tax_rate), invested) if ebit is not None and (invested or 0) > 0 else None,
         "current_ratio": div(r["current_assets"], r["current_liabilities"]),
         "quick_ratio": quick,
         "debt_to_equity": div(debt, r["equity"]) if (r["equity"] or 0) > 0 else None,
         "net_debt_to_ebitda": div(debt - cash, ebitda) if debt is not None and cash is not None and (ebitda or 0) > 0
         else None,
-        "interest_coverage": div(r["operating_income"], r["interest"]) if (r["interest"] or 0) > 0 else None,
+        "interest_coverage": div(ebit, r["interest"]) if (r["interest"] or 0) > 0 else None,
         "cash_conversion": div(r["ocf"], r["net_income"]) if (r["net_income"] or 0) > 0 else None,
         "accruals": div(r["net_income"] - r["ocf"], r["assets"]) if r["net_income"] is not None and r["ocf"] is not None
         else None,
@@ -181,14 +189,14 @@ def ratios(r: dict, prev: dict | None) -> dict:
 
 def altman_z(r: dict, market_cap: float | None) -> dict | None:
     """Original Altman Z for public companies. Zones: above 2.99 safe, 1.81 to 2.99 grey, below 1.81 distress."""
-    need = ("assets", "current_assets", "current_liabilities", "retained_earnings", "operating_income", "revenue")
+    need = ("assets", "current_assets", "current_liabilities", "retained_earnings", "ebit", "revenue")
     if any(r.get(k) is None for k in need) or not r["assets"] or not r.get("liabilities") or not market_cap:
         return None
     ta = r["assets"]
     parts = {
         "working_capital": 1.2 * (r["current_assets"] - r["current_liabilities"]) / ta,
         "retained_earnings": 1.4 * r["retained_earnings"] / ta,
-        "ebit": 3.3 * r["operating_income"] / ta,
+        "ebit": 3.3 * r["ebit"] / ta,
         "market_cap_to_liabilities": 0.6 * market_cap / r["liabilities"],
         "sales": 1.0 * r["revenue"] / ta,
     }
@@ -270,7 +278,7 @@ def profile(ticker: str, md: CachedProvider) -> dict:
         facts = sec.company_facts(co["cik"])
         return statements(facts, fye) if facts else []
 
-    raw = sec.cached(f"risk:statements:v2:{co['cik']}", 12 * 3600, build)
+    raw = sec.cached(f"risk:statements:v3:{co['cik']}", 12 * 3600, build)
     years = []
     for i, r in enumerate(raw):
         prev = raw[i - 1] if i else None

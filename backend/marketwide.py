@@ -149,8 +149,8 @@ def movers(md: CachedProvider, exchange: str | None = None, n: int = 5) -> dict:
     return {"exchange": exchange, **_cache.get(("movers", exchange, n), build, lambda _: 60)}
 
 
-def index_movers(md: CachedProvider, index_name: str, n: int = 5) -> dict:
-    """Biggest gainers and losers among an index's members, from live snapshots of every member."""
+def index_members(md: CachedProvider, index_name: str) -> list[dict]:
+    """Every member of an index with its live price and today's change, biggest gain first."""
 
     def build():
         members = db.index_members(index_name)
@@ -170,10 +170,17 @@ def index_movers(md: CachedProvider, index_name: str, n: int = 5) -> dict:
             rows.append({"ticker": t, "name": co[0], "exchange": co[1], "price": price,
                          "change_pct": (price / prev - 1) * 100})  # fmt: skip
         rows.sort(key=lambda r: r["change_pct"], reverse=True)
-        return {"gainers": [r for r in rows if r["change_pct"] > 0][:n],
-                "losers": [r for r in reversed(rows) if r["change_pct"] < 0][:n]}  # fmt: skip
+        return rows
 
-    return {"index": index_name, **_cache.get(("index_movers", index_name, n), build, lambda _: 60)}
+    return _cache.get(("index_members", index_name), build, lambda _: 60)
+
+
+def index_movers(md: CachedProvider, index_name: str, n: int = 5) -> dict:
+    """Biggest gainers and losers among an index's members."""
+    rows = index_members(md, index_name)
+    return {"index": index_name,
+            "gainers": [r for r in rows if r["change_pct"] > 0][:n],
+            "losers": [r for r in reversed(rows) if r["change_pct"] < 0][:n]}  # fmt: skip
 
 
 def summary(md: CachedProvider) -> dict:

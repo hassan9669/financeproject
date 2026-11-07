@@ -80,8 +80,30 @@ def company_list() -> list[list]:
     return cached("sec:tickers", 24 * 3600, build, mem_ttl=3600)
 
 
+# A company that reorganizes under a new holding company gets a new CIK, and its history stays under the old one.
+# New CIK -> the CIK it replaced; filings and XBRL facts from both are combined.
+PREDECESSORS = {
+    2115436: 34088,  # ExxonMobil Holdings Corp (July 2026) <- Exxon Mobil Corp
+}
+
+
 def submissions(cik: int) -> dict:
-    """Profile fields plus the recent filing index (up to ~1,000 filings), as a list of dicts."""
+    """Profile fields plus the recent filing index, newest first. Each filing carries the CIK it was filed under
+    (needed for its archive URL), and a successor company's list continues with its predecessor's filings."""
+    own = _submissions(cik)
+    pred = PREDECESSORS.get(cik)
+    if not pred or not own:
+        return own
+    older = _submissions(pred).get("filings", [])
+    filings = sorted(own["filings"] + older, key=lambda f: f["filingDate"], reverse=True)
+    return own | {"filings": filings}
+
+
+def filing_cik(f: dict, default: int) -> int:
+    return f.get("cik") or default
+
+
+def _submissions(cik: int) -> dict:
 
     def build():
         r = fetch(f"https://data.sec.gov/submissions/CIK{cik:010d}.json")
@@ -91,15 +113,36 @@ def submissions(cik: int) -> dict:
         rec = js["filings"]["recent"]
         cols = ("form", "filingDate", "reportDate", "acceptanceDateTime", "accessionNumber", "primaryDocument",
                 "primaryDocDescription", "items")  # fmt: skip
-        filings = [dict(zip(cols, row, strict=True)) for row in zip(*(rec[c] for c in cols), strict=True)]
+        filings = [
+            dict(zip(cols, row, strict=True)) | {"cik": cik} for row in zip(*(rec[c] for c in cols), strict=True)
+        ]
         profile = {k: js.get(k) for k in ("name", "sic", "sicDescription", "exchanges", "tickers", "fiscalYearEnd",
                                           "stateOfIncorporation", "website", "category")}  # fmt: skip
         return {"profile": profile, "filings": filings}
 
-    return cached(f"sec:subm:{cik}", 15 * 60, build)
+    return cached(f"sec:subm:v2:{cik}", 15 * 60, build)
+
+
+def _facts(cik: int) -> dict | None:
+    r = fetch(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json")
+    return r.json() if r else None
 
 
 def company_facts(cik: int) -> dict | None:
-    """The raw XBRL company facts (several MB; callers cache what they derive from it, not this)."""
-    r = fetch(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json")
-    return r.json() if r else None
+    """The raw XBRL company facts (several MB; callers cache what they derive from it, not this). A successor's
+    facts are appended to its predecessor's; readers keep the latest filing per period, so the newer filer wins."""
+    own = _facts(cik)
+    pred = PREDECESSORS.get(cik)
+    old = _facts(pred) if pred else None
+    if not old:
+        return own
+    if not own:
+        return old
+    merged = {ns: {tag: {"units": {u: list(v) for u, v in body.get("units", {}).items()}} for tag, body in tags.items()}
+              for ns, tags in old.get("facts", {}).items()}  # fmt: skip
+    for ns, tags in own.get("facts", {}).items():
+        for tag, body in tags.items():
+            units = merged.setdefault(ns, {}).setdefault(tag, {"units": {}})["units"]
+            for u, v in body.get("units", {}).items():
+                units.setdefault(u, []).extend(v)
+    return own | {"facts": merged}

@@ -170,7 +170,7 @@ def filings(ticker: str, limit: int = 200) -> dict:
                 "form": f["form"],
                 "category": _category(f["form"]),
                 "summary": _summary(f),
-                "url": sec.archive_url(co["cik"], f["accessionNumber"], f["primaryDocument"]),
+                "url": sec.archive_url(sec.filing_cik(f, co["cik"]), f["accessionNumber"], f["primaryDocument"]),
             }
             for f in rows
         ],
@@ -343,7 +343,7 @@ def financials(ticker: str) -> dict:
             "currency": "USD",
         }
 
-    data = sec.cached(f"fin:{co['cik']}", 12 * 3600, build)
+    data = sec.cached(f"fin:v2:{co['cik']}", 12 * 3600, build)
     return {"ticker": ticker.upper(), **data}
 
 

@@ -85,6 +85,7 @@ def parse_form4(xml: bytes) -> list[dict]:
 
 def _filing(cik: int, f: dict) -> list[dict]:
     # primaryDocument points at the styled HTML view (xslF345X05/...); the raw XML has the same name one level up
+    cik = sec.filing_cik(f, cik)
     url = sec.archive_url(cik, f["accessionNumber"], f["primaryDocument"].split("/")[-1])
 
     def build():

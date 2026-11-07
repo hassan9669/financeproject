@@ -12,18 +12,23 @@ const rowAt = (rows, e) => {
 
 export function useMeasure() {
   const [sel, setSel] = useState(null); // { a, b, dragging }
-  const handlers = (rows) => ({
-    onMouseDown: (e) => {
+  const handlers = (rows) => {
+    const down = (e) => {
       const r = rowAt(rows, e);
       setSel(r ? { a: r, b: r, dragging: true } : null);
-    },
-    onMouseMove: (e) => {
+    };
+    const move = (e) => {
       const r = rowAt(rows, e);
       if (r) setSel((s) => (s?.dragging ? { ...s, b: r } : s));
-    },
-    onMouseUp: () => setSel((s) => (s && s.a !== s.b ? { ...s, dragging: false } : null)),
-    onMouseLeave: () => setSel((s) => (s?.dragging ? { ...s, dragging: false } : s)),
-  });
+    };
+    const up = () => setSel((s) => (s && s.a !== s.b ? { ...s, dragging: false } : null));
+    // touch works the same way: press, slide a finger, lift
+    return {
+      onMouseDown: down, onMouseMove: move, onMouseUp: up,
+      onMouseLeave: () => setSel((s) => (s?.dragging ? { ...s, dragging: false } : s)),
+      onTouchStart: down, onTouchMove: move, onTouchEnd: up,
+    };
+  };
   return [sel, setSel, handlers];
 }
 

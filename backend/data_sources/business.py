@@ -64,7 +64,7 @@ def business(ticker: str) -> dict:
     base = {"ticker": ticker.upper(), "paragraphs": [], "source": None, "filed": None}
     if not tenk:
         return base
-    url = sec.archive_url(co["cik"], tenk["accessionNumber"], tenk["primaryDocument"])
+    url = sec.archive_url(sec.filing_cik(tenk, co["cik"]), tenk["accessionNumber"], tenk["primaryDocument"])
 
     def build():
         r = sec.fetch(url)

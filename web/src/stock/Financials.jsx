@@ -263,6 +263,49 @@ function Statements({ years }) {
   );
 }
 
+// The company's own list of what could hurt it, from Item 1A of its latest 10-K
+function RiskFactors({ ticker }) {
+  const { data, error } = useData(paths.riskFactors(ticker));
+  const [open, setOpen] = useState(false);
+  if (!data) return <Card title="Risk factors, in the company's words"><Loading error={error} /></Card>;
+  const shown = open ? data.groups : data.groups.slice(0, 2);
+  return (
+    <Card
+      title="Risk factors, in the company's words"
+      action={data.source && (
+        <a href={data.source} target="_blank" rel="noreferrer" className="small">
+          {data.count} risks from the 10-K filed {fmtDate(data.filed)}
+        </a>
+      )}
+    >
+      {!data.groups.length ? (
+        <p className="muted small">
+          Couldn't read the risk factor headings from this company's latest 10-K
+          {data.source && <> (<a href={data.source} target="_blank" rel="noreferrer">read Item 1A in the filing</a>)</>}.
+        </p>
+      ) : (
+        <>
+          <div className="rf-groups">
+            {shown.map((g, i) => (
+              <div key={`${g.group}-${i}`} className="rf-group">
+                {g.group && <h3 className="rf-h">{g.group} <span className="muted">({g.risks.length})</span></h3>}
+                <ul className="rf-list">
+                  {g.risks.map((r) => <li key={r}>{r}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+          {data.groups.length > 2 && (
+            <button className="link-btn small" onClick={() => setOpen(!open)}>
+              {open ? "Show fewer" : `Show all ${data.groups.length} groups`}
+            </button>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
 // Plain-language list of what stands out in the latest year
 function Highlights({ years, z, f }) {
   const y = years.at(-1);
@@ -348,6 +391,10 @@ export default function Financials({ ticker, theme }) {
 
       <div className="row">
         <div className="main"><Statements years={years} /></div>
+      </div>
+
+      <div className="row">
+        <div className="main"><RiskFactors ticker={ticker} /></div>
       </div>
       <p className="note">
         Source: annual 10-K XBRL data from SEC EDGAR, as filed (restated figures replace originals). Flags are rules of
