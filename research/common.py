@@ -179,12 +179,17 @@ def alpaca_daily_closes(symbols: list[str], start: str, end: str) -> pd.DataFram
     from dotenv import load_dotenv
     load_dotenv()
     headers = {"APCA-API-KEY-ID": os.environ["ALPACA_API_KEY"], "APCA-API-SECRET-KEY": os.environ["ALPACA_API_SECRET"]}
-    params = {"symbols": ",".join(symbols), "timeframe": "1Day", "start": start, "end": end,
-              "adjustment": "all", "feed": "sip", "limit": 10000}
+    # Alpaca reads a bare date as the END of that day, and the free plan refuses SIP data from the last 15 minutes
+    # (it answers 403 with no bars). So a bare date becomes midnight UTC, and any end is capped at 20 minutes ago.
+    end_ts = pd.Timestamp(end, tz="UTC") if len(end) <= 10 else pd.Timestamp(end).tz_convert("UTC")
+    end_ts = min(end_ts, pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=20))
+    params = {"symbols": ",".join(symbols), "timeframe": "1Day", "start": start,
+              "end": end_ts.strftime("%Y-%m-%dT%H:%M:%SZ"), "adjustment": "all", "feed": "sip", "limit": 10000}
     bars = {s: [] for s in symbols}
     while True:
-        js = requests.get("https://data.alpaca.markets/v2/stocks/bars", headers=headers, params=params,
-                          timeout=60).json()
+        r = requests.get("https://data.alpaca.markets/v2/stocks/bars", headers=headers, params=params, timeout=60)
+        r.raise_for_status()  # an error used to come back as an empty table
+        js = r.json()
         for s, b in js.get("bars", {}).items():
             bars[s] += b
         if not js.get("next_page_token"):
