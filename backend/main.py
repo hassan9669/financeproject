@@ -14,10 +14,13 @@ from backend.data_sources import (
     congress,
     finnhub,
     finra,
+    guidance,
     holdings13f,
     indices,
     options,
+    regulatory,
     risk_factors,
+    segments,
 )
 from backend.news import merge as news_merge
 from backend.providers.alpaca import AlpacaProvider, UpstreamError
@@ -106,6 +109,24 @@ def stats(ticker: Ticker, md: Market) -> dict:
 def business_description(ticker: Ticker) -> dict:
     """Opening paragraphs of Item 1 (Business) from the latest 10-K, verbatim."""
     return _serve(business.business, ticker)
+
+
+@app.get("/segments/{ticker}")
+def revenue_segments(ticker: Ticker) -> dict:
+    """Latest fiscal year's revenue by business segment, product and region, from the 10-K's XBRL."""
+    return _serve(segments.segments, ticker)
+
+
+@app.get("/guidance/{ticker}")
+def company_guidance(ticker: Ticker) -> dict:
+    """The outlook section of the latest earnings press release (8-K exhibit 99.1), verbatim."""
+    return _serve(guidance.guidance, ticker)
+
+
+@app.get("/regulatory/{ticker}")
+def regulatory_pressure(ticker: Ticker) -> dict:
+    """SEC enforcement, European Commission decisions, bills and hearings naming the company, last 5 years."""
+    return _serve(regulatory.regulatory, ticker)
 
 
 @app.get("/risk/{ticker}")

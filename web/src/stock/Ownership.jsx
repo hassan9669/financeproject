@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { paths, useData } from "../api.js";
-import { Card, Loading, Placeholder, Tabs, Toggle } from "../components/ui.jsx";
+import { Card, Loading, Tabs, Toggle } from "../components/ui.jsx";
+import { LegalIssues } from "./Regulatory.jsx";
 import { compactMoney, compactNumber, fmtDate, money } from "../format.js";
 import { PALETTE } from "../theme.js";
 
@@ -315,11 +316,7 @@ export default function Ownership({ ticker, theme }) {
           <Holders ticker={ticker} />
         </div>
         <div className="half">
-          <Card title="Legal issues and investigations">
-            <Placeholder height={200} needs="court dockets and agency enforcement sources (SEC, DOJ, FTC, European Commission)">
-              Active and resolved cases, open investigations, each linked to its source document
-            </Placeholder>
-          </Card>
+          <LegalIssues ticker={ticker} />
         </div>
       </div>
     </>

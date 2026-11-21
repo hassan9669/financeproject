@@ -3,6 +3,7 @@ import { paths, useData } from "../api.js";
 import { Card, Loading, Placeholder } from "../components/ui.jsx";
 import { fmtDate, pct, timeAgo } from "../format.js";
 import { PALETTE } from "../theme.js";
+import { RegulatoryPressure } from "./Regulatory.jsx";
 
 function perDay(items) {
   const by = new Map();
@@ -180,17 +181,11 @@ export default function Sentiment({ ticker, theme }) {
       </div>
       <div className="row">
         <div className="half">
-          <Card title="Regulatory and political pressure">
-            <Placeholder height={180} needs="Congress, agency and EU sources">
-              Pressure score over time, with each bill, hearing, order or proceeding linked to its source
-            </Placeholder>
-          </Card>
+          <RegulatoryPressure ticker={ticker} />
         </div>
         <div className="half">
-          <Card title="Direction">
-            <Placeholder height={180} needs="guidance and strategy extracted from filings and calls">
-              Short and medium term direction from guidance, capital allocation and business model changes
-            </Placeholder>
+          <Card title="Company guidance">
+            <Guidance ticker={ticker} />
           </Card>
         </div>
       </div>

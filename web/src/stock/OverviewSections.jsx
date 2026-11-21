@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { paths, useData } from "../api.js";
-import { Card, KV, Placeholder, Slot } from "../components/ui.jsx";
+import { Card, KV, Slot } from "../components/ui.jsx";
 import { compactMoney, fmtDate, money, pct } from "../format.js";
+import { Guidance, Segments } from "./Regulatory.jsx";
 
 // The company's own words: the opening of Item 1 (Business) in its latest 10-K
 function BusinessText({ ticker }) {
@@ -45,17 +46,15 @@ export function About({ ticker, profile, filings }) {
       ) : (
         <p className="muted">…</p>
       )}
-      <Placeholder height={64} needs="XBRL segment data">Revenue by segment</Placeholder>
+      <Segments ticker={ticker} />
     </Card>
   );
 }
 
-export function Direction() {
+export function Direction({ ticker }) {
   return (
-    <Card title="Company direction">
-      <Placeholder height={150} needs="guidance and strategy extracted from filings and calls">
-        Short term (0 to 12 months) and medium term (1 to 3 years) direction
-      </Placeholder>
+    <Card title="Company guidance">
+      <Guidance ticker={ticker} compact />
     </Card>
   );
 }

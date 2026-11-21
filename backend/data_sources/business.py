@@ -18,9 +18,17 @@ ITEM_1 = re.compile(r"^items?\s*1(\s*(and|&)\s*2)?\s*[.:\-–—]?\s*business\b[
 ITEM_1A = re.compile(r"^item\s*1a\b", re.I)
 
 
+def decode(doc: bytes) -> str:
+    """Filings are UTF-8 or Windows-1252 (older and hand-made exhibits); curly quotes break if guessed wrong."""
+    try:
+        return doc.decode("utf-8")
+    except UnicodeDecodeError:
+        return doc.decode("cp1252", errors="replace")
+
+
 def lines_of(doc: bytes) -> list[str]:
     """Visible text, one line per block element, whitespace collapsed."""
-    text = BLOCK_END.sub("\n", doc.decode("utf-8", errors="replace"))
+    text = BLOCK_END.sub("\n", decode(doc))
     text = re.sub(r"^\s*<\?xml[^>]*\?>", "", text)  # inline-XBRL 10-Ks start with an XML declaration
     body = html.fromstring(text)
     for bad in body.xpath("//script|//style|//*[local-name()='header']"):
