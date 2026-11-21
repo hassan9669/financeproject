@@ -1,5 +1,4 @@
 import { paths, useData } from "../api.js";
-import { Slot } from "../components/ui.jsx";
 import { compactMoney } from "../format.js";
 import { stockPath } from "../router.js";
 import { Link } from "../components/Link.jsx";
@@ -42,16 +41,29 @@ function CongressTile({ ticker }) {
   );
 }
 
+// SEC and European Commission actions, plus bills and hearings, naming the company (same source as the Sentiment tab)
+export function RegulatoryTile({ ticker }) {
+  const { data, error } = useData(paths.regulatory(ticker));
+  const c = data?.counts;
+  return (
+    <Link to={stockPath(ticker, "sentiment")} className="card tile" style={{ color: "inherit", textDecoration: "none" }}>
+      <h2 className="h">Regulatory pressure, 5 years</h2>
+      <strong className={c?.enforcement ? "down" : ""}>
+        {error ? "Unavailable" : c ? `${c.enforcement} enforcement action${c.enforcement === 1 ? "" : "s"}` : "…"}
+      </strong>
+      <div className="muted small">
+        {error ? error.message : c ? `${c.congress} bill${c.congress === 1 ? "" : "s"} or hearing${c.congress === 1 ? "" : "s"} in Congress` : "Reading SEC, EU and Congress sources"}
+      </div>
+    </Link>
+  );
+}
+
 export default function SummaryTiles({ ticker }) {
   return (
     <div className="grid3">
       <InsiderTile ticker={ticker} />
       <CongressTile ticker={ticker} />
-      <section className="card tile">
-        <h2 className="h">Active investigations</h2>
-        <strong><Slot>[n] open, [n] EU</Slot></strong>
-        <div className="muted small">Needs a regulatory and legal source</div>
-      </section>
+      <RegulatoryTile ticker={ticker} />
     </div>
   );
 }

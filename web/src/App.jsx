@@ -4,7 +4,7 @@ import Browse from "./pages/Browse.jsx";
 import Home from "./pages/Home.jsx";
 import { EarningsPage, TopPage } from "./pages/Top.jsx";
 import SideRail from "./components/SideRail.jsx";
-import { navigate, stockPath, useLocation } from "./router.js";
+import { navigate, stockPath, typing, useLocation } from "./router.js";
 import StockPage from "./stock/StockPage.jsx";
 import { useTheme } from "./theme.js";
 import { useWatchlist } from "./watchlist.js";
@@ -36,6 +36,20 @@ export default function App() {
     const titles = { "/browse": "Browse stocks", "/top": "Top 10 stocks", "/earnings": "Earnings this week" };
     if (!path.startsWith("/stock/")) document.title = titles[path] ?? "Stock overview";
   }, [path]);
+
+  // "/" jumps to search from anywhere, unless you are already typing somewhere
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
+      const box = document.querySelector(".search input");
+      if (!box) return;
+      e.preventDefault();
+      box.focus();
+      box.select();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const m = path.match(STOCK);
   let page;

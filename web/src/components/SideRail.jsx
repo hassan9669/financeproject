@@ -7,7 +7,7 @@ import { Link } from "./Link.jsx";
 const KEY = "recent";
 const PAGES = [
   ["/", "Home"],
-  ["/browse", "Markets by family"],
+  ["/browse", "Browse by family"],
   ["/top", "Top 10 stocks"],
   ["/earnings", "Earnings this week"],
 ];

@@ -1,6 +1,6 @@
 import { marketEvery, paths, useData, usePoll } from "../api.js";
 import SearchBox from "../components/SearchBox.jsx";
-import { Card, Loading, Move, Spark } from "../components/ui.jsx";
+import { Card, Loading, Move, SortTh, Spark, useSort } from "../components/ui.jsx";
 import { compactMoney, fmtDate, money } from "../format.js";
 import { stockPath } from "../router.js";
 import { Link } from "../components/Link.jsx";
@@ -53,24 +53,26 @@ export function EarningsWeek({ tall = false, action }) {
   );
 }
 
-export function TopTable({ rows, extra }) {
+export function TopTable({ rows: ranked, extra }) {
+  const withRank = ranked.map((r, i) => ({ ...r, rank: i + 1 }));
+  const [rows, sortBy] = useSort(withRank, { rank: (r) => r.rank, ticker: (r) => r.ticker, price: (r) => r.price, change: (r) => r.change_pct });
   return (
     <div className="scroll">
       <table>
         <thead>
           <tr>
-            <th>#</th>
-            <th>Company</th>
+            <SortTh {...sortBy} col="rank" text>#</SortTh>
+            <SortTh {...sortBy} col="ticker" text>Company</SortTh>
             {extra?.head}
-            <th className="r">Price</th>
-            <th className="r">Change</th>
+            <SortTh {...sortBy} col="price" className="r">Price</SortTh>
+            <SortTh {...sortBy} col="change" className="r">Change</SortTh>
             <th>Why it's here</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((r, i) => (
+          {rows.map((r) => (
             <tr key={r.ticker}>
-              <td className="muted num">{i + 1}</td>
+              <td className="muted num">{r.rank}</td>
               <td>
                 <Link to={stockPath(r.ticker)} className="co-link">
                   <strong>{r.ticker}</strong>
@@ -116,8 +118,8 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="hero-in">
-          <h1>Everything about a stock, in one place.</h1>
-          <p>Live prices, the expected move, earnings, insider trades, SEC filings and news, side by side, so you stop opening ten tabs.</p>
+          <h1>Look up a stock.</h1>
+          <p>Price, expected move, earnings, insiders and filings on one page.</p>
           <SearchBox big placeholder="Search a ticker or company, e.g. AAPL" button="Look it up" />
           <div className="hero-chips">
             Or browse:

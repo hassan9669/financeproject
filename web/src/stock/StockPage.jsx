@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { paths, quoteEvery, useData, usePoll } from "../api.js";
-import { stockPath } from "../router.js";
+import { navigate, stockPath, typing } from "../router.js";
 import { Link } from "../components/Link.jsx";
 import Financials from "./Financials.jsx";
 import Ownership from "./Ownership.jsx";
@@ -29,6 +29,17 @@ export default function StockPage({ ticker, tab, theme, watchlist }) {
     document.title = `${ticker}${q ? ` ${q.price.toFixed(2)}` : ""}${name ? ` · ${name}` : ""}`;
   }, [ticker, q, profile.data]);
 
+  // 1 to 4 switch between the stock's sections
+  useEffect(() => {
+    function onKey(e) {
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
+      const t = TABS[Number(e.key) - 1];
+      if (t) navigate(stockPath(ticker, t[2]));
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [ticker]);
+
   const ctx = { ticker, quote: q, bands, profile: profile.data, theme };
 
   return (
@@ -37,7 +48,8 @@ export default function StockPage({ ticker, tab, theme, watchlist }) {
 
       <nav className="tabs page-tabs" aria-label="Stock sections">
         {TABS.map(([key, label, sub]) => (
-          <Link key={key} to={stockPath(ticker, sub)} className="tab" aria-current={tab === key ? "page" : undefined}>
+          <Link key={key} to={stockPath(ticker, sub)} className="tab" aria-current={tab === key ? "page" : undefined}
+            aria-keyshortcuts={String(TABS.findIndex((t) => t[0] === key) + 1)}>
             {label}
           </Link>
         ))}

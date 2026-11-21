@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { paths, useData } from "../api.js";
-import { Card, KV, Slot } from "../components/ui.jsx";
+import { Card, KV } from "../components/ui.jsx";
 import { compactMoney, fmtDate, money, pct } from "../format.js";
 import { Guidance, Segments } from "./Regulatory.jsx";
 
@@ -107,8 +107,6 @@ export function NextEarnings({ earnings, analyst, implied }) {
       </KV>
       <KV label="Average earnings-day move, last 8" hint="Absolute close-to-close move on the first session after each release">
         {e?.avg_abs_move_8 != null ? `±${pct(e.avg_abs_move_8)}` : null}
-      </KV>
-      <KV label="Model expected move"><Slot>[pre-earnings model, not built yet]</Slot></KV>
-    </Card>
+      </KV>    </Card>
   );
 }

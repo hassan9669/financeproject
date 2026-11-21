@@ -1,5 +1,7 @@
 // Small shared pieces for every page
 
+import { useState } from "react";
+
 export function Card({ title, action, children, className = "", ...rest }) {
   return (
     <section className={`card ${className}`} {...rest}>
@@ -116,5 +118,38 @@ export function Spark({ values, width = 120, height = 32, color = "currentColor"
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" className="spark">
       <polyline points={pts} fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
     </svg>
+  );
+}
+
+// Click-to-sort tables. `get` maps a column key to a value getter; a first click sorts the natural way for the
+// column (numbers high to low, text A to Z), a second click reverses. Missing values always sink to the bottom.
+// Returns the sorted rows and the props every <SortTh> of that table shares.
+export function useSort(rows, get, initial = null) {
+  const [sort, setSort] = useState(initial);
+  let sorted = rows;
+  if (sort && get[sort.key]) {
+    const f = get[sort.key];
+    sorted = [...rows].sort((a, b) => {
+      const x = f(a);
+      const y = f(b);
+      if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
+      const c = typeof x === "string" ? x.localeCompare(y) : x - y;
+      return sort.dir === "asc" ? c : -c;
+    });
+  }
+  return [sorted, { sort, setSort }];
+}
+
+// Declared once at module level, so a re-sort never remounts the header and the focused button keeps focus
+export function SortTh({ sort, setSort, col, children, className = "", text = false }) {
+  const on = sort?.key === col;
+  const next = on ? (sort.dir === "asc" ? "desc" : "asc") : text ? "asc" : "desc";
+  return (
+    <th className={className} aria-sort={on ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
+      <button type="button" className="th-sort" onClick={() => setSort({ key: col, dir: next })}>
+        {children}
+        <span aria-hidden="true" className="th-arrow">{on ? (sort.dir === "asc" ? "▲" : "▼") : ""}</span>
+      </button>
+    </th>
   );
 }

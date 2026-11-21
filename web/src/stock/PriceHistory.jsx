@@ -101,6 +101,19 @@ function Tip({ active, payload, mode }) {
   );
 }
 
+// The previous-close label sits at the right end on a surface-coloured plate, so the price line never runs through it
+function PrevCloseLabel({ viewBox, text, fill, bg }) {
+  if (!viewBox) return null;
+  const w = text.length * 6.2 + 10;
+  const x = viewBox.x + viewBox.width - w - 4;
+  return (
+    <g>
+      <rect x={x} y={viewBox.y - 17} width={w} height={15} rx={3} fill={bg} fillOpacity={0.92} />
+      <text x={x + 5} y={viewBox.y - 6} fill={fill} fontSize={11}>{text}</text>
+    </g>
+  );
+}
+
 // ---- component -----------------------------------------------------------------------------------------
 
 export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }) {
@@ -167,7 +180,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           {todayBand && show.p68 && <ReferenceArea y1={todayBand["68"][0]} y2={todayBand["68"][1]} fill={C.band68} fillOpacity={1} />}
           {prev != null && (
             <ReferenceLine y={prev} stroke={C.muted} strokeDasharray="4 4"
-              label={{ value: `Prev close ${money(prev)}`, position: "insideBottomLeft", fill: C.muted, fontSize: 11 }} />
+              label={<PrevCloseLabel text={`Prev close ${money(prev)}`} fill={C.muted} bg={C.surface} />} />
           )}
           {shade("x")}
           {tip("1D")}
@@ -217,8 +230,11 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
   }
 
   const bandsOff = range === "5D";
+  // after the close the model already forecasts the next session, so the 1D chart has no band to draw
+  const noDayBand = range === "1D" && !!b && !!h?.sessions?.[0] && b.sessions[0] !== h.sessions[0].date;
+  const bandControlsOff = bandsOff || noDayBand;
   return (
-    <Card title="Price history" action={<span className="muted">Compare: [S&amp;P 500] [sector] [add ticker]</span>}>
+    <Card title="Price history">
       <div className="tabs" role="group" aria-label="Range">
         {RANGES.map((r) => (
           <Toggle key={r} on={range === r} onClick={() => pickRange(r)}>{r}</Toggle>
@@ -244,19 +260,21 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
 
       <div className="band-toggles" role="group" aria-label="Expected-move band">
         <span className="muted">Expected-move band:</span>
-        <Toggle on={show.d1} onClick={() => flip("d1")} disabled={bandsOff}>1 day</Toggle>
-        <Toggle on={show.d5} onClick={() => flip("d5")} disabled={bandsOff || range === "1D"}>5 day</Toggle>
-        <Toggle on={show.p68} onClick={() => flip("p68")} disabled={bandsOff}>
+        <Toggle on={show.d1 && !bandControlsOff} onClick={() => flip("d1")} disabled={bandControlsOff}>1 day</Toggle>
+        <Toggle on={show.d5 && !bandControlsOff && range !== "1D"} onClick={() => flip("d5")} disabled={bandControlsOff || range === "1D"}>5 day</Toggle>
+        <Toggle on={show.p68 && !bandControlsOff} onClick={() => flip("p68")} disabled={bandControlsOff}>
           <span className="swatch" style={{ background: C.band68 }} />68%
         </Toggle>
-        <Toggle on={show.p95} onClick={() => flip("p95")} disabled={bandsOff}>
+        <Toggle on={show.p95 && !bandControlsOff} onClick={() => flip("p95")} disabled={bandControlsOff}>
           <span className="swatch" style={{ background: C.band95, outline: `1px solid ${C.line}` }} />95%
         </Toggle>
       </div>
       <p className="muted chart-note">
         {bands.error
           ? `No expected-move band: ${bands.error.message}.`
-          : range === "1D"
+          : noDayBand
+            ? `Click, hold and drag across the chart to measure the move between two points. No band on this chart: the session has closed and the model now forecasts ${fmtDate(b.sessions[0], { month: "short", day: "numeric" })}. Switch to a daily range to see it.`
+            : range === "1D"
             ? "Click, hold and drag across the chart to measure the move between two points. Shaded: where today's close is expected to land, from the volatility model. The price closes inside the 68% band about 2 days in 3, and inside the 95% band about 19 in 20."
             : bandsOff
               ? "Bands show on the 1D and daily ranges."

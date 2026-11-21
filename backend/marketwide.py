@@ -25,6 +25,22 @@ def _get(md: CachedProvider, url: str, params: dict) -> dict:
 FUND = re.compile(r"\b(ETF|ETN|FUND|SPDR|ISHARES|PROSHARES|DIREXION|INVESCO QQQ)\b|\bTRUST,? SERIES", re.I)
 
 
+# Cboe listings in the SEC's ticker file are exchange-traded notes and funds (BMO's TPEI and TAWN, VS Trust's UVIX);
+# OTC names are too thin to be "movers"
+NOT_STOCK_EXCHANGES = {"CBOE", "OTC", None}
+SHELL = re.compile(r"\b(ACQUISITION (CORP|CORPORATION|COMPANY|CO)|SPAC|BLANK CHECK)\b", re.I)
+
+
+def _not_common_stock(sym: str, name: str, cos: dict) -> bool:
+    """SPAC shells, and the units, warrants and rights that trade beside a common share (a fifth letter U, W or R
+    on a four-letter ticker that is itself listed): they swing 30-80% on no news and crowd out real movers."""
+    if SHELL.search(name or ""):
+        return True
+    if (cos.get(sym) or (None, None))[1] in NOT_STOCK_EXCHANGES:
+        return True
+    return len(sym) == 5 and sym[-1] in "UWR" and sym[:-1] in cos
+
+
 def _companies() -> dict[str, tuple[str, str]]:
     """ticker -> (name, exchange) for SEC-registered operating companies (funds and ETFs dropped by name)."""
     return {r[2]: (r[1], r[3]) for r in sec.company_list() if not FUND.search(r[1] or "")}
@@ -132,19 +148,29 @@ def movers(md: CachedProvider, exchange: str | None = None, n: int = 5) -> dict:
     def build():
         raw = _get(md, f"{V1}/screener/stocks/movers", {"top": 50})
         cos = _companies()
-
-        def pick(side):
-            out = []
+        cands = []
+        for side in ("gainers", "losers"):
             for m in raw.get(side, []):
                 sym = m["symbol"].replace(".", "-")
                 co = cos.get(sym)
                 if not co or m["price"] < MIN_PRICE or (exchange and (co[1] or "").upper() != exchange.upper()):
                     continue
-                out.append({"ticker": sym, "name": co[0], "exchange": co[1], "price": m["price"],
-                            "change_pct": m["percent_change"]})  # fmt: skip
-            return out[:n]
-
-        return {"gainers": pick("gainers"), "losers": pick("losers")}
+                if _not_common_stock(sym, co[0], cos):
+                    continue
+                cands.append((side, m["symbol"], sym, co))
+        # The screener's percent change is unadjusted, so a reverse split shows as a huge gain. Recompute every
+        # candidate from split-adjusted bars and keep it only if it still moved the same way.
+        adj = _prices(md, [c[1] for c in cands])
+        rows = {"gainers": [], "losers": []}
+        for side, alp, sym, co in cands:
+            p = adj.get(alp)
+            if not p or (p["change_pct"] > 0) != (side == "gainers"):
+                continue
+            rows[side].append({"ticker": sym, "name": co[0], "exchange": co[1], "price": p["price"],
+                               "change_pct": p["change_pct"]})  # fmt: skip
+        rows["gainers"].sort(key=lambda r: r["change_pct"], reverse=True)
+        rows["losers"].sort(key=lambda r: r["change_pct"])
+        return {"gainers": rows["gainers"][:n], "losers": rows["losers"][:n]}
 
     return {"exchange": exchange, **_cache.get(("movers", exchange, n), build, lambda _: 60)}
 
@@ -178,9 +204,20 @@ def index_members(md: CachedProvider, index_name: str) -> list[dict]:
 def index_movers(md: CachedProvider, index_name: str, n: int = 5) -> dict:
     """Biggest gainers and losers among an index's members."""
     rows = index_members(md, index_name)
-    return {"index": index_name,
-            "gainers": [r for r in rows if r["change_pct"] > 0][:n],
-            "losers": [r for r in reversed(rows) if r["change_pct"] < 0][:n]}  # fmt: skip
+    ups = [r for r in rows if r["change_pct"] > 0][: n * 3]
+    downs = [r for r in reversed(rows) if r["change_pct"] < 0][: n * 3]
+    # snapshots compare against an unadjusted previous close: re-check the candidates on split-adjusted bars
+    adj = _prices(md, [r["ticker"] for r in ups + downs])
+
+    def checked(cands, up):
+        out = []
+        for r in cands:
+            p = adj.get(r["ticker"])
+            if p and (p["change_pct"] > 0) == up:
+                out.append(r | {"price": p["price"], "change_pct": p["change_pct"]})
+        return sorted(out, key=lambda r: r["change_pct"], reverse=up)[:n]
+
+    return {"index": index_name, "gainers": checked(ups, True), "losers": checked(downs, False)}
 
 
 def summary(md: CachedProvider) -> dict:

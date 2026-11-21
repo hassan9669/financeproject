@@ -24,3 +24,6 @@ node_modules/
 # local Claude Code config
 CLAUDE.md
 .claude/
+
+# browser automation screenshots and logs
+.playwright-mcp/

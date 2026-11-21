@@ -1,9 +1,9 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { paths, useData } from "../api.js";
-import { Card, Loading, Placeholder } from "../components/ui.jsx";
+import { Card, Loading } from "../components/ui.jsx";
 import { fmtDate, pct, timeAgo } from "../format.js";
 import { PALETTE } from "../theme.js";
-import { RegulatoryPressure } from "./Regulatory.jsx";
+import { Guidance, RegulatoryPressure } from "./Regulatory.jsx";
 
 function perDay(items) {
   const by = new Map();
@@ -62,11 +62,8 @@ function News({ ticker, theme }) {
   );
 }
 
-const GAUGES = [
-  ["News", "a sentiment model over news"],
-  ["Retail", "Reddit, X and StockTwits data"],
-  ["Regulatory pressure", "legislative and agency sources"],
-];
+// News and retail sentiment gauges come back when the sentiment model and a StockTwits feed exist: nothing unbuilt
+// is drawn on screen
 
 // Buy / hold / sell split of analyst ratings, from Finnhub's monthly recommendation trends
 const split = (r) => {
@@ -98,7 +95,10 @@ function WallStreetGauge({ analyst }) {
     return analyst.loading ? (
       <Loading height={92} />
     ) : (
-      <Placeholder height={92} needs="analyst ratings">Wall Street</Placeholder>
+      <div className="tile" style={{ minHeight: 92 }}>
+        <div className="h">Wall Street</div>
+        <span className="muted small">No analyst ratings for this stock</span>
+      </div>
     );
   }
   const s = split(r);
@@ -108,6 +108,23 @@ function WallStreetGauge({ analyst }) {
       <div className="h">Wall Street</div>
       <strong>{lean}</strong> <span className="muted small">{pct(s.buy / s.total, 0)} buy of {s.total} analysts</span>
       <div style={{ marginTop: 10 }}><RatingBar r={r} /></div>
+    </div>
+  );
+}
+
+// Enforcement actions and congressional attention over 5 years, from the same source as the card below
+function RegulatoryGauge({ ticker }) {
+  const { data, error } = useData(paths.regulatory(ticker));
+  if (!data) return error ? <div className="tile muted small" style={{ minHeight: 92 }}>Regulatory data unavailable</div> : <Loading height={92} />;
+  const { enforcement, congress } = data.counts;
+  const level = enforcement >= 3 ? "High" : enforcement > 0 || congress >= 5 ? "Elevated" : "Low";
+  return (
+    <div className="tile" style={{ minHeight: 92 }}>
+      <div className="h">Regulatory pressure</div>
+      <strong className={level === "High" ? "down" : ""}>{level}</strong>{" "}
+      <span className="muted small">
+        {enforcement} enforcement, {congress} in Congress, 5 years
+      </span>
     </div>
   );
 }
@@ -149,8 +166,6 @@ function Analysts({ analyst }) {
       ) : (
         <p className="muted">{analyst.error?.message ?? "No analyst coverage."}</p>
       )}
-      <div style={{ height: 12 }} />
-      <Placeholder height={70} needs="price targets (premium on Finnhub)">Average target and implied upside</Placeholder>
     </Card>
   );
 }
@@ -162,21 +177,13 @@ export default function Sentiment({ ticker, theme }) {
       <Card title="Sentiment at a glance">
         <div className="grid4">
           <WallStreetGauge analyst={analyst} />
-          {GAUGES.map(([name, needs]) => (
-            <Placeholder key={name} height={92} needs={needs}>{name}</Placeholder>
-          ))}
+          <RegulatoryGauge ticker={ticker} />
         </div>
       </Card>
       <div className="row">
         <div className="main"><News ticker={ticker} theme={theme} /></div>
         <div className="side">
           <Analysts analyst={analyst} />
-          <div style={{ height: 20 }} />
-          <Card title="Retail sentiment">
-            <Placeholder height={160} needs="Reddit, X, StockTwits and search-interest data">
-              Mention volume and bullish share over time
-            </Placeholder>
-          </Card>
         </div>
       </div>
       <div className="row">

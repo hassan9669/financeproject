@@ -54,11 +54,19 @@ function ExpectedRange({ q, bands }) {
   const where =
     q.price >= lo68 && q.price <= hi68 ? "inside the 68% range" : q.price >= lo95 && q.price <= hi95
       ? "inside the 95% range" : "outside the 95% range";
+  // the 68% half-width as a share of the reference price: the one-day move the model expects
+  const move = (hi68 - lo68) / 2 / ((hi68 + lo68) / 2);
   return (
     <div className="range" title="From the volatility model: the close lands inside the 68% range about 2 days in 3, and inside the 95% range about 19 in 20">
+      <div className="range-head">
+        <span className="range-move num">±{(move * 100).toFixed(1)}%</span>
+        <span className="muted small">
+          expected move {today ? "today" : dayLabel(bands.sessions[0])}, 68% range
+        </span>
+      </div>
       <div className="range-label">
-        <span>{today ? "Today's expected range" : `Expected range, ${dayLabel(bands.sessions[0])}`}</span>
-        {today && <span>Price {where}</span>}
+        <span className="num">{money(lo68)} to {money(hi68)}</span>
+        {today && <span className="muted">Price {where}</span>}
       </div>
       <div className="range-track" role="img" aria-label={`68% range ${money(lo68)} to ${money(hi68)}, 95% range ${money(lo95)} to ${money(hi95)}, price ${money(q.price)}`}>
         <div className="range-95" style={{ left: pos(lo95), right: `calc(100% - ${pos(hi95)})` }} />
@@ -67,7 +75,7 @@ function ExpectedRange({ q, bands }) {
       </div>
       <div className="range-ends num">
         <span>{money(lo95)}</span>
-        <span>68%: {money(lo68)} to {money(hi68)}</span>
+        <span>95% range</span>
         <span>{money(hi95)}</span>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { marketEvery, paths, useData, usePoll } from "../api.js";
-import { Card, Loading, Move, Tabs } from "../components/ui.jsx";
+import { Card, Loading, Move, SortTh, Tabs, useSort } from "../components/ui.jsx";
 import { fmtDate, money } from "../format.js";
 import { navigate, stockPath, useLocation } from "../router.js";
 import { Link } from "../components/Link.jsx";
@@ -134,10 +134,14 @@ function CompanyList({ exchange }) {
 function MembersList({ index }) {
   const { data, error } = usePoll(paths.members(index), marketEvery);
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState("change");
-  const rows = (data?.rows ?? [])
-    .filter((r) => !q || r.ticker.includes(q.toUpperCase()) || (r.name ?? "").toUpperCase().includes(q.toUpperCase()))
-    .sort((a, b) => (sort === "ticker" ? a.ticker.localeCompare(b.ticker) : sort === "loss" ? a.change_pct - b.change_pct : b.change_pct - a.change_pct));
+  const filtered = (data?.rows ?? []).filter(
+    (r) => !q || r.ticker.includes(q.toUpperCase()) || (r.name ?? "").toUpperCase().includes(q.toUpperCase()),
+  );
+  const [rows, sortBy] = useSort(
+    filtered,
+    { ticker: (r) => r.ticker, exchange: (r) => r.exchange, price: (r) => r.price, change: (r) => r.change_pct },
+    { key: "change", dir: "desc" },
+  );
   return (
     <Card title={`${index} members`} action={data && <span className="muted small">{data.rows.length} with prices today</span>}>
       <div className="tabs" style={{ alignItems: "center" }}>
@@ -149,12 +153,19 @@ function MembersList({ index }) {
           onChange={(e) => setQ(e.target.value)}
           aria-label={`Filter ${index} members`}
         />
-        <Tabs options={[["change", "Biggest gain"], ["loss", "Biggest loss"], ["ticker", "A to Z"]]} value={sort} onChange={setSort} label="Sort" />
+        <span className="muted small">Click a column heading to sort</span>
       </div>
       {!data ? <Loading error={error} /> : (
         <div className="scroll" style={{ maxHeight: 520, overflowY: "auto" }}>
           <table>
-            <thead><tr><th>Company</th><th>Family</th><th className="r">Price</th><th className="r">Today</th></tr></thead>
+            <thead>
+              <tr>
+                <SortTh {...sortBy} col="ticker" text>Company</SortTh>
+                <SortTh {...sortBy} col="exchange" text>Family</SortTh>
+                <SortTh {...sortBy} col="price" className="r">Price</SortTh>
+                <SortTh {...sortBy} col="change" className="r">Today</SortTh>
+              </tr>
+            </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.ticker}>

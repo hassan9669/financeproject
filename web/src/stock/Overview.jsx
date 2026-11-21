@@ -27,21 +27,22 @@ export default function Overview({ ticker, quote, bands, profile, theme }) {
             theme={theme}
           />
         </div>
+        {/* the earnings move comparison is what the site is for, so it sits in the first screen */}
         <div className="side">
-          <KeyStats ticker={ticker} quote={quote} analyst={analyst.data} />
+          <NextEarnings earnings={earnings} analyst={analyst.data} implied={implied.data} />
         </div>
-      </div>
-
-      <div className="row">
-        <div className="main"><About ticker={ticker} profile={profile} filings={filings} /></div>
-        <div className="side"><Direction ticker={ticker} /></div>
       </div>
 
       <div className="row">
         <div className="main">
           <EarningsHistory financials={financials} earnings={earnings} theme={theme} />
         </div>
-        <div className="side"><NextEarnings earnings={earnings} analyst={analyst.data} implied={implied.data} /></div>
+        <div className="side"><KeyStats ticker={ticker} quote={quote} analyst={analyst.data} /></div>
+      </div>
+
+      <div className="row">
+        <div className="main"><About ticker={ticker} profile={profile} filings={filings} /></div>
+        <div className="side"><Direction ticker={ticker} /></div>
       </div>
     </>
   );

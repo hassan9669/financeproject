@@ -25,3 +25,7 @@ export function useLocation() {
 }
 
 export const stockPath = (ticker, tab = "") => `/stock/${encodeURIComponent(ticker)}${tab ? `/${tab}` : ""}`;
+
+// True when a key press belongs to a text field, so page-level shortcuts stay out of the way
+export const typing = (el) =>
+  el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));

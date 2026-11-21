@@ -3,7 +3,7 @@ import { TICKER, getJSON, paths } from "../api.js";
 import { navigate, stockPath } from "../router.js";
 
 // Ticker or company search with suggestions from the SEC company list
-export default function SearchBox({ big = false, placeholder = "Search a ticker or company", button = "Go" }) {
+export default function SearchBox({ big = false, placeholder = "Search a ticker or company   ( / )", button = "Go" }) {
   const [value, setValue] = useState("");
   const [results, setResults] = useState([]);
   const [active, setActive] = useState(-1);
@@ -75,6 +75,7 @@ export default function SearchBox({ big = false, placeholder = "Search a ticker 
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         placeholder={placeholder}
+        aria-keyshortcuts="/"
         aria-label="Ticker or company"
         aria-invalid={!!error}
         aria-autocomplete="list"

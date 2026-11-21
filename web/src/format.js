@@ -1,5 +1,8 @@
-export const money = (v) =>
-  `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+// -0.004 would print as "$-0.00": anything that rounds to zero is zero, and the sign goes before the $
+export const money = (v) => {
+  const r = Math.abs(v) < 0.005 ? 0 : v;
+  return `${r < 0 ? "-" : ""}$${Math.abs(r).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+};
 
 // $2.95T, $478.8B, $96.3M, $12.4K
 export function compactMoney(v) {
