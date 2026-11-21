@@ -2,6 +2,31 @@
 
 import { useState } from "react";
 
+// One drawn icon set: a 12-unit grid, 1.6 stroke or solid fill, sized to the text and sitting on its baseline
+const ICONS = {
+  up: <path d="M6 2.5 10.5 9.5H1.5Z" fill="currentColor" />,
+  down: <path d="M6 9.5 1.5 2.5h9Z" fill="currentColor" />,
+  check: <path d="M2 6.4 4.8 9 10 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />,
+  cross: <path d="M3 3l6 6M9 3 3 9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />,
+  dash: <path d="M3 6h6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />,
+  plus: <path d="M6 2.5v7M2.5 6h7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />,
+  sun: (
+    <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+      <circle cx="6" cy="6" r="2.3" />
+      <path d="M6 .8v1.2M6 10v1.2M.8 6H2M10 6h1.2M2.3 2.3l.9.9M8.8 8.8l.9.9M2.3 9.7l.9-.9M8.8 3.2l.9-.9" />
+    </g>
+  ),
+  moon: <path d="M9.8 7.6A4.3 4.3 0 0 1 4.4 2.2a4.3 4.3 0 1 0 5.4 5.4Z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />,
+};
+
+export function Icon({ name, size = "0.8em", className = "" }) {
+  return (
+    <svg className={`icon ${className}`} viewBox="0 0 12 12" width={size} height={size} aria-hidden="true" focusable="false">
+      {ICONS[name]}
+    </svg>
+  );
+}
+
 export function Card({ title, action, children, className = "", ...rest }) {
   return (
     <section className={`card ${className}`} {...rest}>
@@ -46,11 +71,10 @@ export function KV({ label, children, hint }) {
 export function Change({ value, pct, suffix = "" }) {
   if (value == null) return null;
   const dir = value > 0 ? "up" : value < 0 ? "down" : "";
-  const arrow = value > 0 ? "▲ " : value < 0 ? "▼ " : "";
   const sign = value > 0 ? "+" : value < 0 ? "−" : "";
   return (
     <span className={`num ${dir}`}>
-      <span aria-hidden="true">{arrow}</span>
+      {dir && <Icon name={dir} />}
       <span className="sr-only">{dir === "up" ? "up " : dir === "down" ? "down " : ""}</span>
       {sign}
       {Math.abs(value).toFixed(2)}
@@ -67,7 +91,7 @@ export function Move({ frac, percent, digits = 1 }) {
   const dir = v > 0 ? "up" : v < 0 ? "down" : "";
   return (
     <span className={`num ${dir}`}>
-      <span aria-hidden="true">{v > 0 ? "▲ " : v < 0 ? "▼ " : ""}</span>
+      {dir && <Icon name={dir} />}
       <span className="sr-only">{dir === "up" ? "up " : dir === "down" ? "down " : ""}</span>
       {v > 0 ? "+" : v < 0 ? "−" : ""}
       {Math.abs(v).toFixed(digits)}%
@@ -99,8 +123,10 @@ export function Tabs({ options, value, onChange, label }) {
 }
 
 export function Loading({ height = 120, error, children = "Loading…" }) {
+  // still waiting (its message ends in an ellipsis): shimmer; an empty state or an error stays still
+  const busy = !error && /…$/.test(String(children));
   return (
-    <div className="loading" style={{ minHeight: height }} role={error ? "alert" : "status"}>
+    <div className={`loading${busy ? " shimmer" : ""}`} style={{ minHeight: height }} role={error ? "alert" : "status"}>
       {error ? <span className="error">{error.message}</span> : children}
     </div>
   );
@@ -148,7 +174,7 @@ export function SortTh({ sort, setSort, col, children, className = "", text = fa
     <th className={className} aria-sort={on ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
       <button type="button" className="th-sort" onClick={() => setSort({ key: col, dir: next })}>
         {children}
-        <span aria-hidden="true" className="th-arrow">{on ? (sort.dir === "asc" ? "▲" : "▼") : ""}</span>
+        <span className="th-arrow">{on && <Icon name={sort.dir === "asc" ? "up" : "down"} size={8} />}</span>
       </button>
     </th>
   );

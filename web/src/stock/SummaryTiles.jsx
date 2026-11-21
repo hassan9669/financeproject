@@ -1,4 +1,5 @@
 import { paths, useData } from "../api.js";
+import { Icon } from "../components/ui.jsx";
 import { compactMoney } from "../format.js";
 import { stockPath } from "../router.js";
 import { Link } from "../components/Link.jsx";
@@ -19,7 +20,8 @@ function InsiderTile({ ticker }) {
     <Link to={stockPath(ticker, "ownership")} className="card tile" style={{ color: "inherit", textDecoration: "none" }}>
       <h2 className="h">Insiders, last 90 days</h2>
       <strong className={data?.net_value < 0 ? "down" : data?.net_value > 0 ? "up" : ""}>
-        {data?.net_value < 0 ? "▼ " : data?.net_value > 0 ? "▲ " : ""}
+        {data?.net_value < 0 && <Icon name="down" />}
+        {data?.net_value > 0 && <Icon name="up" />}{" "}
         {main}
       </strong>
       <div className="muted small">{sub}</div>

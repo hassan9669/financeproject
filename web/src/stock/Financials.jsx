@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { paths, useData } from "../api.js";
-import { Card, KV, Loading, Tabs } from "../components/ui.jsx";
+import { Card, Icon, KV, Loading, Tabs } from "../components/ui.jsx";
 import { compactMoney, compactNumber, fmtDate, money, pct, signedPct } from "../format.js";
 import { PALETTE } from "../theme.js";
 
@@ -130,7 +130,7 @@ function PiotroskiCard({ f, classified }) {
             {f.tests.map((t) => (
               <li key={t.test} className={t.pass == null ? "muted" : ""}>
                 <span aria-hidden="true" className={t.pass ? "up" : t.pass === false ? "down" : ""}>
-                  {t.pass ? "✓" : t.pass === false ? "✗" : "–"}
+                  <Icon name={t.pass ? "check" : t.pass === false ? "cross" : "dash"} />
                 </span>{" "}
                 {t.test}
                 {t.pass == null && " (no data)"}

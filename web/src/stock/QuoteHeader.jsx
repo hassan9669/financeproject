@@ -1,6 +1,9 @@
 import { useState } from "react";
-import { Change, Slot } from "../components/ui.jsx";
+import { Change, Icon, Slot } from "../components/ui.jsx";
 import { money } from "../format.js";
+import { useRoll } from "../motion.js";
+import { paths, useData } from "../api.js";
+import AlertsPanel from "./AlertsPanel.jsx";
 import { Link } from "../components/Link.jsx";
 
 const timeET = new Intl.DateTimeFormat("en-US", {
@@ -13,16 +16,18 @@ const dayLabel = (d) =>
   new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
 
 // Flashes green or red for a moment when the price ticks up or down
+// Rolls up to the price on first show, rolls to each new trade, and flashes green or red as it ticks
 function TickingPrice({ value }) {
   const [prev, setPrev] = useState(value);
   const [dir, setDir] = useState("");
+  const shown = useRoll(value);
   if (value !== prev) {
     setDir(value > prev ? "tick-up" : "tick-down");
     setPrev(value);
   }
   return (
-    <span key={value} className={`num ${dir}`}>
-      {money(value)}
+    <span key={value} className={`num ${dir}`} aria-label={money(value)}>
+      <span aria-hidden="true">{money(shown)}</span>
     </span>
   );
 }
@@ -42,99 +47,157 @@ function Status({ q }) {
   );
 }
 
-// Where the price sits inside the volatility model's 68% and 95% ranges for the session being forecast
-function ExpectedRange({ q, bands }) {
+const weekday = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long" });
+const pct1 = (x) => (x * 100).toFixed(1);
+const fullDate = (d) =>
+  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" });
+// "Apple Inc." reads better in a headline as "Apple"
+const shortName = (n) => n.replace(/,?\s+(Inc\.?|Corp(oration)?\.?|Co\.?|Ltd\.?|plc|N\.V\.|S\.A\.|Holdings?|Group|Company)$/i, "");
+
+// The model's one-day forecast for the session it covers: the 68% half-width as a share of the range's middle
+function forecast(q, bands) {
   const b = bands["1d"];
-  const today = bands.sessions[0] === q.session;
-  const [lo95, hi95] = b["95"];
   const [lo68, hi68] = b["68"];
-  const lo = Math.min(lo95, q.price);
-  const hi = Math.max(hi95, q.price);
-  const pos = (x) => `${((x - lo) / (hi - lo)) * 100}%`;
-  const where =
-    q.price >= lo68 && q.price <= hi68 ? "inside the 68% range" : q.price >= lo95 && q.price <= hi95
-      ? "inside the 95% range" : "outside the 95% range";
-  // the 68% half-width as a share of the reference price: the one-day move the model expects
-  const move = (hi68 - lo68) / 2 / ((hi68 + lo68) / 2);
+  const [lo95, hi95] = b["95"];
+  const session = bands.sessions[0];
+  return { lo68, hi68, lo95, hi95, session, today: session === q.session, move: (hi68 - lo68) / 2 / ((hi68 + lo68) / 2) };
+}
+
+// Where the price sits inside the 68% and 95% ranges, each band labelled at its own ends
+function RangeStrip({ q, f }) {
+  const lo = Math.min(f.lo95, q.price);
+  const hi = Math.max(f.hi95, q.price);
+  const at = (x) => ((x - lo) / (hi - lo)) * 100;
+  const pos = (x) => `${at(x)}%`;
   return (
     <div className="range" title="From the volatility model: the close lands inside the 68% range about 2 days in 3, and inside the 95% range about 19 in 20">
-      <div className="range-head">
-        <span className="range-move num">±{(move * 100).toFixed(1)}%</span>
-        <span className="muted small">
-          expected move {today ? "today" : dayLabel(bands.sessions[0])}, 68% range
-        </span>
+      <div className="range-labels num" aria-hidden="true">
+        <span style={{ left: pos(f.lo68) }}>68% {money(f.lo68)}</span>
+        <span style={{ left: pos(f.hi68) }}>{money(f.hi68)}</span>
       </div>
-      <div className="range-label">
-        <span className="num">{money(lo68)} to {money(hi68)}</span>
-        {today && <span className="muted">Price {where}</span>}
-      </div>
-      <div className="range-track" role="img" aria-label={`68% range ${money(lo68)} to ${money(hi68)}, 95% range ${money(lo95)} to ${money(hi95)}, price ${money(q.price)}`}>
-        <div className="range-95" style={{ left: pos(lo95), right: `calc(100% - ${pos(hi95)})` }} />
-        <div className="range-68" style={{ left: pos(lo68), width: `calc(${pos(hi68)} - ${pos(lo68)})` }} />
+      <div className="range-track" role="img" aria-label={`68% range ${money(f.lo68)} to ${money(f.hi68)}, 95% range ${money(f.lo95)} to ${money(f.hi95)}, price ${money(q.price)}`}>
+        <div className="range-95" style={{ left: pos(f.lo95), right: `calc(100% - ${pos(f.hi95)})` }} />
+        <div className="range-68" style={{ left: pos(f.lo68), width: `calc(${pos(f.hi68)} - ${pos(f.lo68)})` }} />
         <div className="range-mark" style={{ left: pos(q.price) }} />
       </div>
-      <div className="range-ends num">
-        <span>{money(lo95)}</span>
-        <span>95% range</span>
-        <span>{money(hi95)}</span>
+      <div className="range-ends num" aria-hidden="true">
+        <span>95% {money(f.lo95)}</span>
+        <span>{money(f.hi95)}</span>
       </div>
     </div>
   );
 }
 
-export default function QuoteHeader({ ticker, quote, bands, profile, indices, watchlist }) {
+// Next earnings for the figures row: the confirmed Finnhub date first, else our estimate from last year's dates
+function nextEarnings(earnings, analyst) {
+  const confirmed = analyst?.next?.date;
+  const guess = earnings?.next?.date;
+  return confirmed ? { date: confirmed, est: false } : guess ? { date: guess, est: true } : null;
+}
+
+// A split in the last 30 days changes the price scale overnight; say so, or the new price looks like an error
+function SplitNote({ ticker, q }) {
+  const { data } = useData(paths.splits(ticker));
+  const s = data?.splits?.[0];
+  if (!s || !q || (Date.parse(q.session) - Date.parse(s.date)) / 86_400_000 > 30) return null;
+  const factor = s.new / s.old;
+  const before = s.date === q.session && q.prev_close ? q.prev_close * factor : null;
+  return (
+    <p className="split-note">
+      <strong>{s.ratio} {s.kind === "reverse" ? "reverse split" : "split"} on {dayLabel(s.date)}.</strong>{" "}
+      Every earlier price on this page is {factor > 1 ? `divided by ${factor}` : `multiplied by ${1 / factor}`} to
+      match today&apos;s shares{before ? `, so the stock traded near ${money(before)} before the split` : ""}.
+    </p>
+  );
+}
+
+export default function QuoteHeader({ ticker, quote, bands, profile, indices, watchlist, earnings, analyst }) {
   const q = quote.data;
   const p = profile.data;
   const saved = watchlist.has(ticker);
+  const f = q && bands ? forecast(q, bands) : null;
+  const who = p ? shortName(p.name) : ticker;
+  const when = f ? (f.today ? "today" : `on ${weekday(f.session)}`) : "";
+  const fell = q && q.change < 0;
+  const ne = nextEarnings(earnings?.data, analyst?.data);
 
   return (
-    <section className="card quote">
-      <div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "baseline" }}>
-          <h1 className="big" style={{ margin: 0 }}>{ticker}</h1>
-          <span style={{ fontSize: 18 }}>{p ? p.name : profile.error ? <Slot>[Company name]</Slot> : "…"}</span>
-        </div>
-        <div style={{ marginTop: 8 }}>
-          {p?.exchange && (
-            <Link className="chip" to={`/browse?family=${encodeURIComponent(p.exchange)}`}>{p.exchange}</Link>
-          )}
-          {indices?.map((name) => (
-            <span key={name} className="chip">{name}</span>
-          ))}
-          {p?.industry && <span className="muted small">{p.industry}</span>}
-        </div>
-      </div>
+    <section className="quote">
+      {/* keyed so the headline settles in again when the forecast sentence replaces the ticker */}
+      <h1 className="quote-headline" key={f ? "story" : "plain"}>
+        {f ? `${who} expected to move ${pct1(f.move)}% ${when}` : p ? p.name : ticker}
+      </h1>
 
-      {q && bands && <ExpectedRange q={q} bands={bands} />}
+      {q && f && (
+        <p className="quote-dek">
+          The volatility model puts {f.today ? "today's" : `${weekday(f.session)}'s`} close between{" "}
+          <strong>{money(f.lo68)} and {money(f.hi68)}</strong> about two days in three. The stock{" "}
+          {fell ? "fell" : "rose"} <strong>{Math.abs(q.change_pct).toFixed(2)}%</strong> to{" "}
+          <strong>{money(q.price)}</strong> {q.status === "open" ? "so far today" : `on ${weekday(q.session)}`}.
+        </p>
+      )}
 
-      <div className="quote-price">
-        {q ? (
-          <>
-            <div className="big"><TickingPrice value={q.price} /></div>
-            <div>
-              <Change value={q.change} pct={q.change_pct} /> <span className="muted">today</span>
-            </div>
-            {q.extended && (
-              <div className="muted small">
-                {q.extended.label} <span className="num">{money(q.extended.price)}</span>{" "}
-                <Change value={q.extended.change} pct={q.extended.change_pct} />
-              </div>
-            )}
-            <Status q={q} />
-          </>
-        ) : quote.error ? (
-          <div className="error" role="alert">
-            {quote.error.status === 404 ? `No market data for ${ticker}. Check the ticker.` : quote.error.message}
-          </div>
-        ) : (
-          <div className="big muted">…</div>
+      <SplitNote ticker={ticker} q={q} />
+
+      <div className="byline">
+        <span className="tk">{ticker}</span>
+        <span className="name">{p ? p.name : profile.error ? <Slot>[Company name]</Slot> : "…"}</span>
+        {p?.exchange && (
+          <Link className="chip" to={`/browse?family=${encodeURIComponent(p.exchange)}`}>{p.exchange}</Link>
         )}
-        {q && quote.error && <div className="error small">Update failed, retrying</div>}
+        {indices?.map((name) => (
+          <span key={name} className="chip">{name}</span>
+        ))}
+        {p?.industry && <span className="muted">{p.industry}</span>}
+        <span className="byline-actions">
+          <AlertsPanel ticker={ticker} price={q?.price} />
+          <button className="btn btn-small" aria-pressed={saved} onClick={() => watchlist.toggle(ticker)}>
+            <Icon name={saved ? "check" : "plus"} /> {saved ? "On watchlist" : "Watchlist"}
+          </button>
+        </span>
       </div>
 
-      <button className="btn" aria-pressed={saved} onClick={() => watchlist.toggle(ticker)}>
-        {saved ? "✓ On watchlist" : "+ Watchlist"}
-      </button>
+      {q ? (
+        <div className="figures">
+          <div>
+            <div className="fig-label">Price</div>
+            <span className="fig"><TickingPrice value={q.price} /></span>
+            <span className="fig-sub"><Status q={q} /></span>
+          </div>
+          <div>
+            <div className="fig-label">{q.status === "open" ? "Today" : `${dayLabel(q.session)} close`}</div>
+            <span className="fig"><Change value={q.change} pct={q.change_pct} /></span>
+            {q.extended && (
+              <span className="fig-sub">
+                {q.extended.label} <span className="num">{money(q.extended.price)}</span>
+              </span>
+            )}
+          </div>
+          <div>
+            <div className="fig-label">Expected move{f && !f.today ? `, ${dayLabel(f.session)}` : ""}</div>
+            <span className="fig num">{f ? `±${pct1(f.move)}%` : "…"}</span>
+            <span className="fig-sub">68% of closes land inside it</span>
+          </div>
+          <div>
+            <div className="fig-label">Next earnings</div>
+            <span className="fig">{ne ? dayLabel(ne.date) : earnings?.data || earnings?.error ? "n/a" : "…"}</span>
+            {ne && (
+              <span className="fig-sub">
+                {fullDate(ne.date)} · {ne.est ? "estimated from last year" : "Finnhub calendar"}
+              </span>
+            )}
+          </div>
+        </div>
+      ) : quote.error ? (
+        <div className="error" role="alert" style={{ marginTop: 12 }}>
+          {quote.error.status === 404 ? `No market data for ${ticker}. Check the ticker.` : quote.error.message}
+        </div>
+      ) : (
+        <div className="big muted" style={{ marginTop: 12 }}>…</div>
+      )}
+
+      {q && f && <RangeStrip q={q} f={f} />}
+      {q && quote.error && <div className="error small">Update failed, retrying</div>}
     </section>
   );
 }

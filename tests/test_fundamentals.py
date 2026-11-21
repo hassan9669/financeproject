@@ -120,3 +120,22 @@ def test_form4_rejects_entity_expansion():
 )
 def test_fund_filter(name, fund):
     assert bool(FUND.search(name)) is fund
+
+
+def test_search_matches_words_and_ignores_suffix_spelling(monkeypatch):
+    from backend import fundamentals
+
+    companies = [
+        [1, "Sandisk Corp", "SNDK", "Nasdaq"],
+        [2, "Apple Inc.", "AAPL", "Nasdaq"],
+        [3, "Apple Hospitality REIT, Inc.", "APLE", "NYSE"],
+        [4, "JPMORGAN CHASE & CO", "JPM", "NYSE"],
+    ]
+    monkeypatch.setattr(fundamentals.sec, "company_list", lambda: companies)
+    tickers = lambda q: [r["ticker"] for r in fundamentals.search(q)]  # noqa: E731
+    assert tickers("SanDisk Corporation") == ["SNDK"]
+    assert tickers("sandisk") == ["SNDK"]
+    assert tickers("AAPL")[0] == "AAPL"
+    assert tickers("apple inc") == ["AAPL", "APLE"]
+    assert tickers("J.P. Morgan") == ["JPM"]
+    assert tickers("zzzz nothing") == []

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import AlertWatcher from "./components/AlertWatcher.jsx";
 import NavBar from "./components/NavBar.jsx";
 import Browse from "./pages/Browse.jsx";
 import Home from "./pages/Home.jsx";
@@ -56,7 +57,7 @@ export default function App() {
   if (m) {
     const ticker = decodeURIComponent(m[1]).toUpperCase();
     page = <StockPage key={ticker} ticker={ticker} tab={m[2] ?? "overview"} theme={theme} watchlist={watchlist} />;
-  } else if (path === "/") page = <Home theme={theme} />;
+  } else if (path === "/") page = <Home theme={theme} watchlist={watchlist} />;
   else if (path === "/browse") page = <Browse theme={theme} />;
   else if (path === "/top") page = <TopPage />;
   else if (path === "/earnings") page = <EarningsPage />;
@@ -69,6 +70,7 @@ export default function App() {
         <SideRail watchlist={watchlist} />
         <div className="layout-main">{page}</div>
       </div>
+      <AlertWatcher />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import lru_cache
@@ -6,7 +7,7 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, HTTPException, Path, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend import db, fundamentals, insiders, market, marketwide, risk
+from backend import db, fundamentals, insiders, market, marketwide, risk, watchlist
 from backend.config import cors_origins
 from backend.data_sources import (
     business,
@@ -85,6 +86,23 @@ def bands(ticker: Ticker, md: Market) -> dict:
 @app.get("/quote/{ticker}", response_model=Quote)
 def quote(ticker: Ticker, md: Market) -> dict:
     return _serve(market.quote, md, ticker)
+
+
+@app.get("/splits/{ticker}")
+def recent_splits(ticker: Ticker, md: Market) -> dict:
+    """Stock splits in the last 90 days, so the page can say why the price scale changed."""
+    return {"ticker": ticker.upper(), "splits": _serve(marketwide.splits, md, ticker)}
+
+
+@app.get("/watchlist")
+def watchlist_rows(md: Market, tickers: Annotated[str, Query(max_length=400)] = "") -> dict:
+    """Price, today's move, expected move and next earnings for each comma-separated ticker (up to 25)."""
+    asked = []
+    for t in tickers.split(","):
+        t = t.strip().upper()
+        if t and re.fullmatch(TICKER_PATTERN, t) and t not in asked:
+            asked.append(t)
+    return {"rows": watchlist.rows(md, asked)}
 
 
 # ---- company data (SEC EDGAR) -------------------------------------------------------------------------

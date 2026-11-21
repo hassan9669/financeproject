@@ -5,18 +5,16 @@ import { About, Direction, NextEarnings } from "./OverviewSections.jsx";
 import PriceHistory from "./PriceHistory.jsx";
 import SummaryTiles from "./SummaryTiles.jsx";
 
-export default function Overview({ ticker, quote, bands, profile, theme }) {
-  const earnings = useData(paths.earnings(ticker));
+// earnings and analyst come from StockPage, which shares them with the header's figures row
+export default function Overview({ ticker, quote, bands, profile, theme, earnings, analyst }) {
   const financials = useData(paths.financials(ticker));
   const filings = useData(paths.filings(ticker));
-  const analyst = useData(paths.analyst(ticker));
   const implied = useData(paths.impliedMove(ticker));
 
   return (
     <>
-      <SummaryTiles ticker={ticker} />
-
-      <div className="row">
+      {/* the chart and the earnings move comparison are the page's evidence, so they open the section */}
+      <div className="row ruled" style={{ marginTop: 0 }}>
         <div className="main">
           <PriceHistory
             ticker={ticker}
@@ -27,20 +25,23 @@ export default function Overview({ ticker, quote, bands, profile, theme }) {
             theme={theme}
           />
         </div>
-        {/* the earnings move comparison is what the site is for, so it sits in the first screen */}
         <div className="side">
           <NextEarnings earnings={earnings} analyst={analyst.data} implied={implied.data} />
         </div>
       </div>
 
-      <div className="row">
+      <div style={{ marginTop: 32 }}>
+        <SummaryTiles ticker={ticker} />
+      </div>
+
+      <div className="row ruled">
         <div className="main">
           <EarningsHistory financials={financials} earnings={earnings} theme={theme} />
         </div>
         <div className="side"><KeyStats ticker={ticker} quote={quote} analyst={analyst.data} /></div>
       </div>
 
-      <div className="row">
+      <div className="row ruled">
         <div className="main"><About ticker={ticker} profile={profile} filings={filings} /></div>
         <div className="side"><Direction ticker={ticker} /></div>
       </div>

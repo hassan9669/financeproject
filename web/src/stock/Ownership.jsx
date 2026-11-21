@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { paths, useData } from "../api.js";
-import { Card, Loading, Tabs, Toggle } from "../components/ui.jsx";
+import { Card, Icon, Loading, Tabs, Toggle } from "../components/ui.jsx";
 import { LegalIssues } from "./Regulatory.jsx";
 import { compactMoney, compactNumber, fmtDate, money } from "../format.js";
 import { PALETTE } from "../theme.js";
@@ -70,7 +70,7 @@ function Insiders({ ticker, theme }) {
         <p className="note">
           Open-market trades by month: buys above the line, sells below. Net:{" "}
           <strong className={net > 0 ? "up" : net < 0 ? "down" : ""}>
-            {net > 0 ? `▲ buying, ${compactMoney(net)}` : net < 0 ? `▼ selling, ${compactMoney(-net)}` : "no open-market trades"}
+            {net > 0 ? <><Icon name="up" /> buying, {compactMoney(net)}</> : net < 0 ? <><Icon name="down" /> selling, {compactMoney(-net)}</> : "no open-market trades"}
           </strong>{" "}
           across {data.filings} filing{data.filings === 1 ? "" : "s"}.
           {data.truncated && " Showing the most recent 250 filings."}
@@ -168,7 +168,12 @@ function Filings({ ticker }) {
   );
 }
 
-const TX_LABEL = { buy: "▲ Buy", sell: "▼ Sell", sell_partial: "▼ Partial sale", exchange: "Exchange" };
+const TX_LABEL = {
+  buy: <><Icon name="up" /> Buy</>,
+  sell: <><Icon name="down" /> Sell</>,
+  sell_partial: <><Icon name="down" /> Partial sale</>,
+  exchange: "Exchange",
+};
 const PARTY = { Democrat: "D", Republican: "R", Independent: "I" };
 
 function amount(t) {
@@ -254,7 +259,7 @@ function Holders({ ticker }) {
     if (d === 0) return <span className="muted">no change</span>;
     return (
       <span className={d > 0 ? "up" : "down"}>
-        {d > 0 ? "▲ +" : "▼ −"}
+        <Icon name={d > 0 ? "up" : "down"} /> {d > 0 ? "+" : "−"}
         {compactNumber(Math.abs(d))}
       </span>
     );

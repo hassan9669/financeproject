@@ -232,3 +232,29 @@ def summary(md: CachedProvider) -> dict:
             "change_pct": q["change_pct"], "status": q["status"], "spark": [p["close"] for p in pts],
         })  # fmt: skip
     return {"rows": rows}
+
+
+# ---- corporate actions ----------------------------------------------------------------------------------
+
+
+def splits(md: CachedProvider, ticker: str, days: int = 90) -> list[dict]:
+    """Forward and reverse splits in the last `days` days, newest first. Prices on the site are split-adjusted, so
+    without this a split (SNDK went 8-for-1 on 2026-11-20, from about $755 to $94) looks like a broken price."""
+
+    def build():
+        today = pd.Timestamp.now(tz="America/New_York").date()
+        raw = _get(md, "https://data.alpaca.markets/v1/corporate-actions", {
+            "symbols": alpaca_symbol(ticker), "types": "forward_split,reverse_split",
+            "start": (today - pd.Timedelta(days=days)).isoformat(), "end": today.isoformat(),
+        }).get("corporate_actions", {})  # fmt: skip
+        out = []
+        for kind in ("forward_splits", "reverse_splits"):
+            for a in raw.get(kind, []):
+                new, old = a.get("new_rate"), a.get("old_rate")
+                if not new or not old:
+                    continue
+                out.append({"date": a["ex_date"], "kind": "reverse" if kind == "reverse_splits" else "forward",
+                            "new": new, "old": old, "ratio": f"{new:g}-for-{old:g}"})  # fmt: skip
+        return sorted(out, key=lambda s: s["date"], reverse=True)
+
+    return _cache.get(("splits", ticker.upper(), days), build, lambda _: 3600)

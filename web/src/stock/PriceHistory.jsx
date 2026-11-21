@@ -16,6 +16,8 @@ import { Card, Placeholder, Toggle } from "../components/ui.jsx";
 import { money } from "../format.js";
 import { MeasureLabel, hasSpan, spanColor, useMeasure } from "../components/measure.jsx";
 import { PALETTE } from "../theme.js";
+import { useIntro } from "../motion.js";
+import CompareChart, { BENCHMARKS, benchName } from "./CompareChart.jsx";
 
 const RANGES = ["1D", "5D", "1M", "6M", "1Y", "5Y"];
 const INTRADAY = new Set(["1D", "5D"]);
@@ -117,14 +119,25 @@ function PrevCloseLabel({ viewBox, text, fill, bg }) {
 // ---- component -----------------------------------------------------------------------------------------
 
 export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }) {
-  const [range, setRange] = useState("1D");
+  // outside market hours the 1D chart has no band to draw, so open on a daily range that shows the forecast fan
+  const [range, setRange] = useState(live ? "1D" : "1M");
   const [show, setShow] = useState({ d1: true, d5: true, p68: true, p95: true });
   const [sel, setSel, measure] = useMeasure();
+  const intro = useIntro(1600); // the forecast fan unfolds on first show only, never on a range switch
   const pickRange = (r) => {
     setRange(r);
     setSel(null);
   };
   const flip = (k) => setShow((s) => ({ ...s, [k]: !s[k] }));
+  const [cmp, setCmp] = useState(null); // ticker drawn against this one, or null
+  const [cmpText, setCmpText] = useState("");
+  const pickCompare = (t) => setCmp((c) => (c === t ? null : t));
+  const submitCompare = (e) => {
+    e.preventDefault();
+    const t = cmpText.trim().toUpperCase();
+    if (/^[A-Z][A-Z0-9.-]{0,9}$/.test(t) && t !== ticker) setCmp(t);
+    setCmpText("");
+  };
   const C = PALETTE[theme];
 
   const intraday = INTRADAY.has(range);
@@ -141,13 +154,8 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
     const axis = { tick: { fill: C.muted, fontSize: 12 }, tickLine: false };
     const grid = <CartesianGrid vertical={false} stroke={C.grid} />;
     const tip = (mode) => <Tooltip content={<Tip mode={mode} />} cursor={{ stroke: C.muted, strokeDasharray: "3 3" }} />;
-    // the line is green when the price is up over the window shown (1D: against yesterday's close), red when down
-    const trend = (rows, base) => {
-      const closes = rows.filter((r) => r.close != null);
-      const from = base ?? closes[0]?.close;
-      return closes.at(-1)?.close >= from ? C.up : C.down;
-    };
-    const line = (stroke) => <Line dataKey="close" stroke={stroke} dot={false} strokeWidth={2} isAnimationActive={false} />;
+    // the price is always teal, as the paper prints it; up and down live in the change figures, not the line
+    const line = () => <Line dataKey="close" stroke={C.accent} dot={false} strokeWidth={2} isAnimationActive={false} />;
     const shade = (key) => {
       if (!hasSpan(sel)) return null;
       const c = spanColor(sel, key, C);
@@ -184,7 +192,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           )}
           {shade("x")}
           {tip("1D")}
-          {line(trend(rows, prev))}
+          {line()}
         </ComposedChart>
       );
     } else if (range === "5D") {
@@ -200,7 +208,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           <YAxis domain={yDomain(rows.map((r) => r.close))} width={64} tickFormatter={yTick} axisLine={false} {...axis} />
           {shade("i")}
           {tip("5D")}
-          {line(trend(rows))}
+          {line()}
         </ComposedChart>
       );
     } else {
@@ -223,7 +231,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           {show.p68 && area("lo68", "b", "transparent")}
           {show.p68 && area("w68", "b", C.band68)}
           {shade("t")}
-          {line(trend(rows))}
+          {line()}
         </ComposedChart>
       );
     }
@@ -241,7 +249,22 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
         ))}
       </div>
 
-      <div className="chart-wrap" style={{ height: HEIGHT }}>
+      <form className="compare-row" onSubmit={submitCompare} role="group" aria-label="Compare with">
+        <span className="muted small">Compare with</span>
+        {BENCHMARKS.map(([t, name]) => (
+          <Toggle key={t} on={cmp === t} onClick={() => pickCompare(t)}>{name}</Toggle>
+        ))}
+        {cmp && !BENCHMARKS.some(([t]) => t === cmp) && <Toggle on onClick={() => setCmp(null)}>{cmp}</Toggle>}
+        <input className="tab" value={cmpText} onChange={(e) => setCmpText(e.target.value)} placeholder="Any ticker"
+          aria-label="Compare with another ticker" style={{ width: 110, cursor: "text" }} />
+      </form>
+
+      {cmp ? (
+        <div className="chart-wrap" style={{ minHeight: HEIGHT }}>
+          <CompareChart ticker={ticker} other={cmp} range={range} asOf={asOf} theme={theme} height={HEIGHT} />
+        </div>
+      ) : (
+      <div className={`chart-wrap${intro ? " intro" : ""}`} style={{ height: HEIGHT }}>
         {chart && hasSpan(sel) && <MeasureLabel sel={sel} xKey={xKey} label={label} />}
         {chart ? (
           <ResponsiveContainer width="100%" height="100%">{chart}</ResponsiveContainer>
@@ -257,7 +280,15 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           </Placeholder>
         )}
       </div>
+      )}
 
+      {cmp ? (
+        <p className="muted chart-note">
+          Both lines start at 0% on the first day they share; the gap between them is how far {ticker} has run ahead of or
+          behind {benchName(cmp)}. Expected-move bands are hidden while comparing.
+        </p>
+      ) : (
+      <>
       <div className="band-toggles" role="group" aria-label="Expected-move band">
         <span className="muted">Expected-move band:</span>
         <Toggle on={show.d1 && !bandControlsOff} onClick={() => flip("d1")} disabled={bandControlsOff}>1 day</Toggle>
@@ -280,6 +311,8 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
               ? "Bands show on the 1D and daily ranges."
               : "Click, hold and drag across the chart to measure the move between two points. Shaded fan: expected range over the next session and the next 5 sessions. It shows how big a move is likely, not which direction."}
       </p>
+      </>
+      )}
     </Card>
   );
 }

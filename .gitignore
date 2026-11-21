@@ -27,3 +27,7 @@ CLAUDE.md
 
 # browser automation screenshots and logs
 .playwright-mcp/
+
+# news archive for the sentiment model
+news_archive/
+sec_8k/

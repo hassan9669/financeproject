@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Icon } from "./ui.jsx";
 import { money, signedPct } from "../format.js";
 
 // Click, hold and drag across a recharts chart to measure the move between two points.
@@ -53,7 +54,7 @@ export function MeasureLabel({ sel, xKey, label, fmt = money, left = 72 }) {
   return (
     <div className="chart-tip measure" style={{ left }}>
       <strong className={`num ${dir}`}>
-        {diff > 0 ? "▲ " : diff < 0 ? "▼ " : ""}
+        {dir && <Icon name={dir} />}
         {signedPct(pct, 2)} ({diff >= 0 ? "+" : "−"}
         {fmt(Math.abs(diff))})
       </strong>

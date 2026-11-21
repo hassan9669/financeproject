@@ -48,7 +48,7 @@ function News({ ticker, theme }) {
               <Tooltip cursor={{ fill: C.grid }} content={({ active, payload }) => active && payload?.length ? (
                 <div className="chart-tip">{fmtDate(payload[0].payload.day)}: {payload[0].value} article{payload[0].value === 1 ? "" : "s"}</div>
               ) : null} />
-              <Bar dataKey="count" fill={C.accent} radius={[2, 2, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="count" fill={C.bar} radius={[1, 1, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>

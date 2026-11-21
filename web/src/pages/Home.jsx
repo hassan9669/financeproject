@@ -111,7 +111,84 @@ export function IndexCards() {
   );
 }
 
-export default function Home() {
+const DAY = 86_400_000;
+const daysUntil = (d) => Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(new Date().toISOString().slice(0, 10))) / DAY);
+
+// Your saved stocks with what the site is for: today's move, the model's expected move and the next earnings
+function WatchlistTable({ watchlist }) {
+  const { data, error } = usePoll(paths.watchlist(watchlist.list), marketEvery);
+  const rows = (data?.rows ?? []).map((r) => ({ ...r, days: r.next_earnings ? daysUntil(r.next_earnings) : null }));
+  const [sorted, sortBy] = useSort(rows, {
+    ticker: (r) => r.ticker,
+    price: (r) => r.price,
+    change: (r) => r.change_pct,
+    move: (r) => r.expected_move,
+    earnings: (r) => (r.days != null && r.days >= 0 ? -r.days : null), // first click: soonest first
+    avg: (r) => r.avg_earnings_move,
+  });
+  if (!watchlist.list.length) {
+    return (
+      <Card title="Your watchlist">
+        <p className="muted" style={{ margin: 0 }}>
+          Save stocks with the Watchlist button on any stock page. They show up here with today&apos;s expected move
+          and their next earnings date.
+        </p>
+      </Card>
+    );
+  }
+  return (
+    <Card title="Your watchlist" action={<span className="muted small">Expected move: the model&apos;s 68% range for the next close</span>}>
+      {!data ? (
+        <Loading height={60 + watchlist.list.length * 40} error={error} />
+      ) : (
+        <div className="scroll">
+          <table className="tight">
+            <thead>
+              <tr>
+                <SortTh {...sortBy} col="ticker" text>Stock</SortTh>
+                <SortTh {...sortBy} col="price" className="r">Price</SortTh>
+                <SortTh {...sortBy} col="change" className="r">Today</SortTh>
+                <SortTh {...sortBy} col="move" className="r">Expected move</SortTh>
+                <SortTh {...sortBy} col="earnings" className="r">Next earnings</SortTh>
+                <SortTh {...sortBy} col="avg" className="r hide-sm">Avg earnings move</SortTh>
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map((r) => (
+                <tr key={r.ticker}>
+                  <td><Link to={stockPath(r.ticker)} className="co-link"><strong>{r.ticker}</strong></Link></td>
+                  {r.error ? (
+                    <td colSpan={5} className="muted small">{r.error}</td>
+                  ) : (
+                    <>
+                      <td className="r num">{money(r.price)}</td>
+                      <td className="r"><Move percent={r.change_pct} digits={2} /></td>
+                      <td className="r num" style={{ fontWeight: 700 }}>{r.expected_move != null ? `±${(r.expected_move * 100).toFixed(1)}%` : "n/a"}</td>
+                      <td className="r num">
+                        {r.next_earnings ? (
+                          <>
+                            {fmtDate(r.next_earnings, { month: "short", day: "numeric" })}
+                            {r.earnings_estimated && <span className="muted"> est.</span>}
+                            {r.days != null && r.days >= 0 && r.days <= 7 && (
+                              <span className="tag" style={{ marginLeft: 6 }}>{r.days === 0 ? "today" : `in ${r.days}d`}</span>
+                            )}
+                          </>
+                        ) : <span className="muted">n/a</span>}
+                      </td>
+                      <td className="r num hide-sm">{r.avg_earnings_move != null ? `±${(r.avg_earnings_move * 100).toFixed(1)}%` : "n/a"}</td>
+                    </>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export default function Home({ watchlist }) {
   const top = usePoll(paths.marketTop, marketEvery);
   const news = useData(paths.marketNews);
   return (
@@ -134,6 +211,10 @@ export default function Home() {
       </section>
 
       <main className="wrap" style={{ paddingTop: 0 }}>
+        <div style={{ marginTop: 28 }}>
+          <WatchlistTable watchlist={watchlist} />
+        </div>
+
         <h2 className="sec">Markets today</h2>
         <IndexCards />
         <p className="note">

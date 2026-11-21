@@ -32,7 +32,7 @@ export function About({ ticker, profile, filings }) {
     <Card title="What the company does">
       <BusinessText ticker={ticker} />
       {profile ? (
-        <p style={{ margin: "0 0 14px", maxWidth: "70ch" }}>
+        <p style={{ margin: "0 0 14px" }}>
           {profile.name} is classified by the SEC as <strong>{profile.industry ?? "unclassified"}</strong>
           {profile.state ? `, incorporated in ${profile.state}` : ""}
           {profile.fiscal_year_end ? `, with a fiscal year ending ${profile.fiscal_year_end}` : ""}.{" "}

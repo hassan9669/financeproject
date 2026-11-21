@@ -20,6 +20,9 @@ export default function StockPage({ ticker, tab, theme, watchlist }) {
   const quote = usePoll(paths.quote(ticker), quoteEvery);
   const profile = useData(paths.profile(ticker));
   const indices = useData(paths.indices(ticker));
+  // shared by the header's figures row and the Overview's earnings sections
+  const earnings = useData(paths.earnings(ticker));
+  const analyst = useData(paths.analyst(ticker));
   const q = quote.data;
   // bands change once per session: re-request when the last finished session (as_of) moves
   const bands = useData(q ? `${paths.bands(ticker)}?as_of=${q.as_of}` : null);
@@ -40,11 +43,12 @@ export default function StockPage({ ticker, tab, theme, watchlist }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [ticker]);
 
-  const ctx = { ticker, quote: q, bands, profile: profile.data, theme };
+  const ctx = { ticker, quote: q, bands, profile: profile.data, theme, earnings, analyst };
 
   return (
     <main className="wrap">
-      <QuoteHeader ticker={ticker} quote={quote} bands={bands.data} profile={profile} indices={indices.data} watchlist={watchlist} />
+      <QuoteHeader ticker={ticker} quote={quote} bands={bands.data} profile={profile} indices={indices.data} watchlist={watchlist}
+        earnings={earnings} analyst={analyst} />
 
       <nav className="tabs page-tabs" aria-label="Stock sections">
         {TABS.map(([key, label, sub]) => (

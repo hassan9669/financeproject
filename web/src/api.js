@@ -42,6 +42,8 @@ export const paths = {
   search: (q) => `/search?q=${enc(q)}`,
   marketSummary: "/market/summary",
   marketTop: "/market/top",
+  splits: (t) => `/splits/${enc(t)}`,
+  watchlist: (tickers) => (tickers.length ? `/watchlist?tickers=${tickers.map(enc).join(",")}` : null),
   marketEarnings: "/market/earnings",
   marketNews: "/market/news",
   movers: (exchange) => `/market/movers?exchange=${enc(exchange)}`,

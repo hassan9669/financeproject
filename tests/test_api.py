@@ -65,3 +65,34 @@ def test_malformed_tickers_are_rejected_before_any_lookup(make_client, ticker):
 
 def test_unknown_range_is_rejected(make_client):
     assert make_client().get("/history/AAPL?range=10Y").status_code == 422
+
+
+def test_watchlist_rows(make_client, monkeypatch):
+    from backend import watchlist
+
+    calendar = {"AAPL": {"date": "2027-01-27"}}
+    monkeypatch.setattr(watchlist.finnhub, "analyst", lambda t: {"next": calendar.get(t)})
+    monkeypatch.setattr(
+        watchlist.fundamentals, "earnings", lambda t, md: {"avg_abs_move_8": 0.025, "next": {"date": "2027-02-02"}}
+    )
+    body = make_client().get("/watchlist?tickers=aapl, MSFT,AAPL,bad ticker!").json()
+    rows = body["rows"]
+    assert [r["ticker"] for r in rows] == ["AAPL", "MSFT"]  # upper-cased, de-duplicated, invalid dropped
+    aapl, msft = rows
+    assert aapl["price"] > 0 and 0 < aapl["expected_move"] < 0.2
+    lo68, hi68 = aapl["range68"]
+    lo95, hi95 = aapl["range95"]
+    assert lo95 < lo68 < hi68 < hi95
+    assert aapl["next_earnings"] == "2027-01-27" and aapl["earnings_estimated"] is False
+    assert msft["next_earnings"] == "2027-02-02" and msft["earnings_estimated"] is True
+    assert aapl["avg_earnings_move"] == 0.025
+
+
+def test_watchlist_unknown_ticker_is_a_row_not_an_error(make_client, monkeypatch):
+    from backend import watchlist
+
+    monkeypatch.setattr(watchlist.finnhub, "analyst", lambda t: {"next": None})
+    monkeypatch.setattr(watchlist.fundamentals, "earnings", lambda t, md: {})
+    resp = make_client(known=False).get("/watchlist?tickers=ZZZZ")
+    assert resp.status_code == 200
+    assert "error" in resp.json()["rows"][0]

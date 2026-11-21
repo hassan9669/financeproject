@@ -1,5 +1,6 @@
 """Company data derived from SEC EDGAR: profile, filings, financial statements, earnings dates and key stats."""
 
+import re
 from datetime import date, timedelta
 
 import numpy as np
@@ -29,16 +30,41 @@ def names() -> dict[str, str]:
     return {tick: name for _, name, tick, _ in sec.company_list()}
 
 
+_SUFFIX = {"CORPORATION": "CORP", "INCORPORATED": "INC", "COMPANY": "CO", "LIMITED": "LTD", "HOLDINGS": "HOLDING"}
+
+
+def _words(text: str) -> list[str]:
+    """Upper-case words with punctuation dropped and company suffixes in one spelling ("Corporation" -> "CORP")."""
+    words = re.sub(r"[^A-Z0-9 ]", " ", text.upper().replace("&", " AND ")).split()
+    return [_SUFFIX.get(w, w) for w in words]
+
+
 def search(q: str, limit: int = 6) -> list[dict]:
+    """Ticker matches first, then names that start with the query, then names containing every query word.
+    "SanDisk Corporation", "sandisk corp" and "Sandisk" all find Sandisk Corp; suffixes like Inc or Corp are
+    optional, since the SEC's spelling ("Sandisk Corp", "Apple Inc.") rarely matches what people type."""
     q = q.strip().upper()
     if not q:
         return []
     rows = sec.company_list()
+    qw = [w for w in _words(q) if w not in {"INC", "CORP", "CO", "LTD", "PLC", "THE", "AND"}] or _words(q)
     exact = [r for r in rows if r[2] == q]
-    prefix = [r for r in rows if r[2].startswith(q) and r[2] != q]
-    named = [r for r in rows if q in r[1].upper() and not r[2].startswith(q)]
-    prefix.sort(key=lambda r: len(r[2]))
-    return [{"ticker": r[2], "name": r[1], "exchange": r[3]} for r in (exact + prefix + named)[:limit]]
+    prefix = sorted((r for r in rows if r[2].startswith(q) and r[2] != q), key=lambda r: len(r[2]))
+    seen = {r[2] for r in exact + prefix}
+    starts, contains = [], []
+    for r in rows:
+        if r[2] in seen:
+            continue
+        nw = _words(r[1] or "")
+        if not all(any(w.startswith(x) for w in nw) for x in qw):
+            continue
+        (starts if nw and nw[0].startswith(qw[0]) else contains).append(r)
+    if not (exact or prefix or starts or contains):
+        # "J.P. Morgan" -> "JPMORGAN": compare with spaces and punctuation gone
+        squashed = re.sub(r"[^A-Z0-9]", "", q)
+        if len(squashed) >= 3:
+            contains = [r for r in rows if squashed in re.sub(r"[^A-Z0-9]", "", (r[1] or "").upper())]
+    return [{"ticker": r[2], "name": r[1], "exchange": r[3]} for r in (exact + prefix + starts + contains)[:limit]]
 
 
 def family(exchange: str, q: str = "", page: int = 1, size: int = 50) -> dict:

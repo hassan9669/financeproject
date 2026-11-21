@@ -77,7 +77,7 @@ export default function EarningsHistory({ financials, earnings, theme }) {
               <XAxis dataKey="label" {...axis} axisLine={{ stroke: C.line }} minTickGap={16} />
               <YAxis tickFormatter={(v) => (metric === "eps" ? `$${v}` : compactMoney(v))} width={56} axisLine={false} {...axis} />
               <Tooltip content={<Tip metric={metric} />} cursor={{ fill: C.grid }} />
-              <Bar dataKey={metric} fill={C.accent} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey={metric} fill={C.bar} radius={[1, 1, 0, 0]} isAnimationActive={false} />
             </BarChart>
           )}
         </ResponsiveContainer>
@@ -109,13 +109,13 @@ export default function EarningsHistory({ financials, earnings, theme }) {
 
       {reports.length > 0 && (
         <div className="scroll" style={{ marginTop: 16 }}>
-          <table>
+          <table className="tight">
             <thead>
               <tr>
                 <th>Released</th>
-                <th>Quarter</th>
+                <th className="hide-sm">Quarter</th>
                 <th className="r">EPS</th>
-                <th className="r">Revenue</th>
+                <th className="r hide-sm">Revenue</th>
                 <th className="r">Next-session move</th>
               </tr>
             </thead>
@@ -126,9 +126,9 @@ export default function EarningsHistory({ financials, earnings, theme }) {
                     {fmtDate(r.released.slice(0, 10))}
                     <div className="muted small">{r.timing === "during market hours" ? "filed during market hours" : r.timing}</div>
                   </td>
-                  <td>{r.quarter ?? "n/a"}</td>
+                  <td className="hide-sm">{r.quarter ?? "n/a"}</td>
                   <td className="r num">{r.eps != null ? money(r.eps) : "n/a"}</td>
-                  <td className="r num">{compactMoney(r.revenue) ?? "n/a"}</td>
+                  <td className="r num hide-sm">{compactMoney(r.revenue) ?? "n/a"}</td>
                   <td className="r">{r.reaction ? <Move frac={r.reaction.move} /> : <span className="muted">n/a</span>}</td>
                 </tr>
               ))}

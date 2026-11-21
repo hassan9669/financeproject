@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
+import { withTransition } from "./motion.js";
 
 // A tiny client-side router: the URL is the state, history.pushState changes it, popstate brings it back.
 
@@ -13,9 +15,12 @@ function subscribe(l) {
 
 export function navigate(to) {
   if (to === window.location.pathname + window.location.search + window.location.hash) return;
-  window.history.pushState(null, "", to);
-  window.scrollTo({ top: 0 });
-  notify();
+  // the new page renders inside the transition callback, so the browser can crossfade old and new
+  withTransition(() => {
+    window.history.pushState(null, "", to);
+    window.scrollTo({ top: 0 });
+    flushSync(notify);
+  });
 }
 
 export function useLocation() {
