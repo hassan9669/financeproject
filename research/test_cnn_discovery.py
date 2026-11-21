@@ -258,16 +258,17 @@ def main():
           f"{meta['date'].nunique()} days, {meta['date'].min().date()} to {meta['date'].max().date()}, device {DEVICE}")
     years = sorted(y_ for y_ in meta["year"].unique() if y_ >= FIRST_TEST)
     scores = {m: np.full(len(meta), np.nan) for m in ["cnn", "gbm", "shuffled"]}
-    for yr in years:
-        tr = np.where(meta["year"].to_numpy() < yr)[0]
-        te = np.where(meta["year"].to_numpy() == yr)[0]
+    yr_arr = meta["year"].to_numpy()              # samples are sorted by date, so each split is a contiguous block:
+    for yr in years:                              # slices are views, not copies of the ~400 MB window array
+        tr = slice(0, int(np.searchsorted(yr_arr, yr)))
+        te = slice(tr.stop, int(np.searchsorted(yr_arr, yr, side="right")))
         cnn, ep = train_cnn(X[tr], y[tr], SEED + yr)
         scores["cnn"][te] = predict(cnn, X[te])
         y_shuf = np.random.default_rng(SEED + yr).permutation(y[tr])
         shuf, ep_s = train_cnn(X[tr], y_shuf, SEED + yr + 1)
         scores["shuffled"][te] = predict(shuf, X[te])
         scores["gbm"][te] = train_gbm(Hf[tr], y[tr]).predict_proba(Hf[te])[:, 1]
-        print(f"  {yr}: train {len(tr):,} test {len(te):,}, CNN epochs {ep}, shuffled epochs {ep_s}, "
+        print(f"  {yr}: train {tr.stop:,} test {te.stop - te.start:,}, CNN epochs {ep}, shuffled epochs {ep_s}, "
               f"{time.time() - t0:.0f}s")
 
     test = meta["year"].to_numpy() >= FIRST_TEST

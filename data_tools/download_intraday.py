@@ -18,7 +18,7 @@ Needs ALPACA_API_KEY and ALPACA_API_SECRET in .env.
 import argparse
 import os
 import time
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -83,12 +83,14 @@ def regular_hours(rows: list) -> pd.DataFrame:
 
 
 def fetch_year(session: requests.Session, symbols: list, year: int) -> dict:
-    end = min(date(year + 1, 1, 1), date.today())  # midnight UTC = 19:00/20:00 ET the day before
+    # the free plan refuses SIP data from the last 15 minutes, so the current year stops 20 minutes ago
+    year_end = datetime(year + 1, 1, 1, tzinfo=UTC)  # midnight UTC = 19:00/20:00 ET the day before
+    end = min(year_end, datetime.now(UTC) - timedelta(minutes=20)).strftime("%Y-%m-%dT%H:%M:%SZ")
     params = dict(
         symbols=",".join(symbols),
         timeframe="5Min",
         start=date(year, 1, 1).isoformat(),
-        end=end.isoformat(),
+        end=end,
         feed="sip",
         adjustment="split",
         limit=10000,
@@ -130,9 +132,9 @@ def summary() -> None:
     if not files:
         print("no files")
         return
-    per_day = pd.concat([pd.read_parquet(f, columns=["instrument", "date"]) for f in files])
-    n = per_day.groupby(["instrument", "date"]).size()
-    print(f"\n{len(files)} instrument-year files, {len(per_day):,} bars, {len(n):,} instrument-days")
+    # one file at a time: the whole set is ~30M bars, too much to hold at once on a 16 GB machine
+    n = pd.concat([pd.read_parquet(f, columns=["date"]).groupby("date").size() for f in files], ignore_index=True)
+    print(f"\n{len(files)} instrument-year files, {n.sum():,} bars, {len(n):,} instrument-days")
     print(f"bars per day: median {n.median():.0f}, share of days under 70 bars {(n < 70).mean() * 100:.2f}%")
 
 

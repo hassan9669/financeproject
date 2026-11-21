@@ -8,7 +8,8 @@ Written 2026-11-21, before any earnings event data was built or looked at.
   (`universe.csv`, 296 distinct names from 2017 to 2026, 19 of them since delisted). An event counts if the stock is in
   that year's universe. If power is too low, the universe may grow to the top 500 by the same rule. That decision is
   made on event counts alone, before any results.
-- Events: earnings 8-Ks (item 2.02) from SEC EDGAR, with acceptance timestamps (`common.sec_earnings_releases`).
+- Events: earnings 8-Ks (item 2.02) from SEC EDGAR, with acceptance timestamps (`research/earnings/events.py`;
+  timestamps are UTC and converted to Eastern).
   Timing classes: before the open (released before 9:30 ET, so the reaction runs from the previous close to the same
   day's close) and after the close (released after 16:00, so the reaction runs from the same day's close to the next
   day's close). Releases during market hours are a separate class and are reported but not modelled.

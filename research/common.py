@@ -166,9 +166,10 @@ def sec_earnings_releases(cik: int) -> tuple[str, pd.Series]:
         frames.append(pd.DataFrame(get("https://data.sec.gov/submissions/" + extra["name"])))
     fl = pd.concat(frames, ignore_index=True)
     fl = fl[(fl["form"] == "8-K") & fl["items"].fillna("").str.contains("2.02")]
+    # acceptanceDateTime is always UTC (JPM's 6:30am ET releases read 10:30Z, Apple's 4:30pm ET ones 20:30Z). An earlier
+    # version converted only when the median hour was after 18:00, which left pre-market reporters in UTC.
     ts = pd.to_datetime(fl["acceptanceDateTime"].str[:19])
-    if (ts.dt.hour + ts.dt.minute / 60).median() > 18:                # stored as UTC: convert to Eastern
-        ts = ts.dt.tz_localize("UTC").dt.tz_convert("America/New_York").dt.tz_localize(None)
+    ts = ts.dt.tz_localize("UTC").dt.tz_convert("America/New_York").dt.tz_localize(None)
     return js.get("name", ""), ts
 
 
