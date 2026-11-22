@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { paths, useData } from "../api.js";
 import { Card, Icon, KV, Loading, Tabs } from "../components/ui.jsx";
-import { compactMoney, compactNumber, fmtDate, money, pct, signedPct } from "../format.js";
+import { compactMoney, compactNumber, fmtDate, money, pct, signedPct, companyName } from "../format.js";
 import { PALETTE } from "../theme.js";
 
 // Financial health and risk: the deep version of the Overview's key stats.
@@ -353,7 +353,7 @@ export default function Financials({ ticker, theme }) {
     <>
       {!data.classified && (
         <p className="note" style={{ marginTop: 0 }}>
-          {data.name} reports like a bank or insurer (no current assets or liabilities), so liquidity ratios, the Altman Z
+          {companyName(data.name)} reports like a bank or insurer (no current assets or liabilities), so liquidity ratios, the Altman Z
           and Piotroski scores don't apply, and cash-flow figures move with deposits and loans rather than operations.
         </p>
       )}

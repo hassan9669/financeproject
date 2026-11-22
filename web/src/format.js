@@ -43,3 +43,20 @@ export function timeAgo(iso) {
   if (s < 7 * 86400) return `${Math.floor(s / 86400)} d ago`;
   return fmtDate(iso);
 }
+
+// SEC names arrive as filed: "KOHLS Corp", "ABERCROMBIE & FITCH CO /DE/". Drop the state-of-incorporation tag and
+// set all-caps names in title case, keeping short acronyms (IBM, AMD, AT&T) and suffixes like Inc., Corp. readable.
+const KEEP_CAPS = /^(?:[A-Z]{1,3}|[A-Z]+&[A-Z]+|[A-Z]\.[A-Z.]+|(?=\w*\d)\w+)$/;
+const SMALL = new Set(["INC", "INC.", "CO", "CO.", "CORP", "CORP.", "LTD", "LTD.", "THE", "AND", "OF", "FOR", "NEW", "ONE", "TWO", "BIG", "WEB"]);
+export function companyName(name) {
+  if (!name) return name;
+  const n = name.replace(/\s*\/[A-Z]{2,3}\/?\s*$/, "").trim();
+  if (/[a-z]/.test(n.replace(/\b(Inc|Corp|Co|Ltd|Holdings|Group|Company)\b\.?/g, ""))) return n;
+  return n
+    .split(/(\s+)/)
+    .map((w) => {
+      if (/^\s+$/.test(w) || (KEEP_CAPS.test(w.replace(/[,.]$/, "")) && !SMALL.has(w.replace(/,$/, "")))) return w;
+      return w.charAt(0) + w.slice(1).toLowerCase();
+    })
+    .join("");
+}

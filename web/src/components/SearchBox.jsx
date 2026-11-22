@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { companyName } from "../format.js";
 import { TICKER, getJSON, paths } from "../api.js";
 import { navigate, stockPath } from "../router.js";
 
@@ -99,7 +100,7 @@ export default function SearchBox({ big = false, placeholder = "Search a ticker 
               onMouseEnter={() => setActive(i)}
             >
               <span className="t">{r.ticker}</span>
-              <span className="n">{r.name}</span>
+              <span className="n">{companyName(r.name)}</span>
               <span className="muted small">{r.exchange}</span>
             </li>
           ))}

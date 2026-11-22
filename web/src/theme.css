@@ -304,6 +304,7 @@ tr:last-child td { border-bottom: 0; }
 .co-link .co-name { display: block; }
 
 .page-h { margin: 4px 0 20px; font: 700 40px/1.1 var(--serif); letter-spacing: -.015em; padding-bottom: 10px; border-bottom: 4px solid var(--rule); }
+.page-h + .card { border-top: 0; padding-top: 0; }  /* the heading's heavy rule already opens it */
 
 /* side rail: the paper's index down the left edge on wide screens */
 .layout { max-width: 1600px; margin: 0 auto; }

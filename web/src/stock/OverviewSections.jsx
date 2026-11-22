@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { paths, useData } from "../api.js";
 import { Card, KV } from "../components/ui.jsx";
-import { compactMoney, fmtDate, money, pct } from "../format.js";
+import { compactMoney, fmtDate, money, pct, companyName } from "../format.js";
 import { Guidance, Segments } from "./Regulatory.jsx";
 
 // The company's own words: the opening of Item 1 (Business) in its latest 10-K
@@ -33,7 +33,7 @@ export function About({ ticker, profile, filings }) {
       <BusinessText ticker={ticker} />
       {profile ? (
         <p style={{ margin: "0 0 14px" }}>
-          {profile.name} is classified by the SEC as <strong>{profile.industry ?? "unclassified"}</strong>
+          {companyName(profile.name)} is classified by the SEC as <strong>{profile.industry ?? "unclassified"}</strong>
           {profile.state ? `, incorporated in ${profile.state}` : ""}
           {profile.fiscal_year_end ? `, with a fiscal year ending ${profile.fiscal_year_end}` : ""}.{" "}
           {annual && (

@@ -53,7 +53,7 @@ export function EarningsPage() {
   return (
     <main className="wrap">
       <h1 className="page-h">Earnings this week</h1>
-      <EarningsWeek tall />
+      <EarningsWeek tall title={null} />
     </main>
   );
 }

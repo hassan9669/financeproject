@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { marketEvery, paths, useData, usePoll } from "../api.js";
 import { Card, Loading, Move, SortTh, Tabs, useSort } from "../components/ui.jsx";
-import { fmtDate, money } from "../format.js";
+import { fmtDate, money, companyName } from "../format.js";
 import { navigate, stockPath, useLocation } from "../router.js";
 import { Link } from "../components/Link.jsx";
 import { PALETTE } from "../theme.js";
@@ -81,7 +81,7 @@ function MoversTable({ exchange, index }) {
         <tbody>
           {rows.map((r) => (
             <tr key={r.ticker}>
-              <td><Link to={stockPath(r.ticker)} className="co-link"><strong>{r.ticker}</strong> <span className="muted small">{r.name}</span></Link></td>
+              <td><Link to={stockPath(r.ticker)} className="co-link"><strong>{r.ticker}</strong> <span className="muted small">{companyName(r.name)}</span></Link></td>
               <td className="r num">{money(r.price)}</td>
               <td className="r"><Move percent={r.change_pct} /></td>
             </tr>
@@ -113,7 +113,7 @@ function CompanyList({ exchange }) {
             {data.companies.map((c) => (
               <Link key={c.ticker} to={stockPath(c.ticker)} style={{ display: "flex", gap: 8, minWidth: 0, padding: "4px 0" }}>
                 <strong style={{ minWidth: 52 }}>{c.ticker}</strong>
-                <span className="muted" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</span>
+                <span className="muted" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{companyName(c.name)}</span>
               </Link>
             ))}
           </div>
@@ -169,7 +169,7 @@ function MembersList({ index }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.ticker}>
-                  <td><Link to={stockPath(r.ticker)} className="co-link"><strong>{r.ticker}</strong> <span className="muted small">{r.name}</span></Link></td>
+                  <td><Link to={stockPath(r.ticker)} className="co-link"><strong>{r.ticker}</strong> <span className="muted small">{companyName(r.name)}</span></Link></td>
                   <td className="small muted">{r.exchange}</td>
                   <td className="r num">{money(r.price)}</td>
                   <td className="r"><Move percent={r.change_pct} digits={2} /></td>

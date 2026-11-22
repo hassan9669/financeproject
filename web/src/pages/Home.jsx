@@ -1,7 +1,7 @@
 import { marketEvery, paths, useData, usePoll } from "../api.js";
 import SearchBox from "../components/SearchBox.jsx";
 import { Card, Loading, Move, SortTh, Spark, useSort } from "../components/ui.jsx";
-import { compactMoney, fmtDate, money } from "../format.js";
+import { compactMoney, fmtDate, money, companyName } from "../format.js";
 import { stockPath } from "../router.js";
 import { Link } from "../components/Link.jsx";
 import { NewsList } from "../stock/Sentiment.jsx";
@@ -9,10 +9,10 @@ import { NewsList } from "../stock/Sentiment.jsx";
 const HOUR = { "before open": "BMO", "after close": "AMC", "during market hours": "DMH" };
 
 // The week's biggest reporters by expected revenue, from the Finnhub earnings calendar
-export function EarningsWeek({ tall = false, action }) {
+export function EarningsWeek({ tall = false, action, title = "Earnings this week" }) {
   const { data, error } = useData(paths.marketEarnings);
   return (
-    <Card title="Earnings this week" action={action}>
+    <Card title={title} action={action}>
       {!data ? (
         <Loading height={210} error={error} />
       ) : data.rows.length ? (
@@ -36,7 +36,7 @@ export function EarningsWeek({ tall = false, action }) {
                   <td>
                     <Link to={stockPath(r.ticker)} className="co-link">
                       <strong>{r.ticker}</strong>
-                      {r.name && <span className="muted small co-name">{r.name}</span>}
+                      {r.name && <span className="muted small co-name">{companyName(r.name)}</span>}
                     </Link>
                   </td>
                   <td className="r num">{r.eps_estimate != null ? money(r.eps_estimate) : "n/a"}</td>
@@ -76,7 +76,7 @@ export function TopTable({ rows: ranked, extra }) {
               <td>
                 <Link to={stockPath(r.ticker)} className="co-link">
                   <strong>{r.ticker}</strong>
-                  <span className="muted small co-name">{r.name}</span>
+                  <span className="muted small co-name">{companyName(r.name)}</span>
                 </Link>
               </td>
               {extra?.cell(r)}

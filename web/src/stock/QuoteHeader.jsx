@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Change, Icon, Slot } from "../components/ui.jsx";
-import { money } from "../format.js";
+import { money, companyName } from "../format.js";
 import { useRoll } from "../motion.js";
 import { paths, useData } from "../api.js";
 import AlertsPanel from "./AlertsPanel.jsx";
@@ -146,7 +146,7 @@ export default function QuoteHeader({ ticker, quote, bands, profile, indices, wa
   const p = profile.data;
   const saved = watchlist.has(ticker);
   const f = q && bands ? earningsForecast(forecast(q, bands), q, earnings?.data, analyst?.data, bands.sessions) : null;
-  const who = p ? shortName(p.name) : ticker;
+  const who = p ? shortName(companyName(p.name)) : ticker;
   const when = f ? (f.today ? "today" : `on ${weekday(f.session)}`) : "";
   const fell = q && q.change < 0;
   const ne = nextEarnings(earnings?.data, analyst?.data);
@@ -155,7 +155,7 @@ export default function QuoteHeader({ ticker, quote, bands, profile, indices, wa
     <section className="quote">
       {/* keyed so the headline settles in again when the forecast sentence replaces the ticker */}
       <h1 className="quote-headline" key={f ? "story" : "plain"}>
-        {f ? `${who} expected to move ${pct1(f.move)}% ${when}${f.earnings ? " on earnings" : ""}` : p ? p.name : ticker}
+        {f ? `${who} expected to move ${pct1(f.move)}% ${when}${f.earnings ? " on earnings" : ""}` : p ? companyName(p.name) : ticker}
       </h1>
 
       {q && f && (
@@ -182,7 +182,7 @@ export default function QuoteHeader({ ticker, quote, bands, profile, indices, wa
 
       <div className="byline">
         <span className="tk">{ticker}</span>
-        <span className="name">{p ? p.name : profile.error ? <Slot>[Company name]</Slot> : "…"}</span>
+        <span className="name">{p ? companyName(p.name) : profile.error ? <Slot>[Company name]</Slot> : "…"}</span>
         {p?.exchange && (
           <Link className="chip" to={`/browse?family=${encodeURIComponent(p.exchange)}`}>{p.exchange}</Link>
         )}
