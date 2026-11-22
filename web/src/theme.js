@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 // Mirrors theme.css for recharts, which takes colours as SVG attributes
 export const PALETTE = {
   light: {
-    ink: "#18181B", muted: "#5D5D66", line: "#E1E1DD", accent: "#2E5FD9", accent2: "#B45F06", surface: "#FFFFFF",
-    band68: "#D6E0F7", band95: "#ECF0FA", grid: "#EBEBE7", up: "#087350", down: "#C8303A", bar: "#8A8A93",
+    ink: "#0F1B2D", muted: "#4E5A70", line: "#D9DFEA", accent: "#5B3DF0", accent2: "#A85A00", surface: "#FFFFFF",
+    band68: "#D4CCFF", band95: "#EAE6FF", grid: "#E3E8F0", up: "#08704D", down: "#C42B45", bar: "#7D889C",
   },
   dark: {
-    ink: "#EDEDF0", muted: "#A0A0AB", line: "#2E2E33", accent: "#7AA2FF", accent2: "#E9A04B", surface: "#1A1A1D",
-    band68: "#24345C", band95: "#1A2238", grid: "#202024", up: "#3CC48F", down: "#F2646C", bar: "#8A8A93",
+    ink: "#E8EDF7", muted: "#9AA6BD", line: "#253049", accent: "#A594FF", accent2: "#F2A84B", surface: "#131B2E",
+    band68: "#3A2F7A", band95: "#211C49", grid: "#18213A", up: "#3DD39C", down: "#FF6B7F", bar: "#7D889C",
   },
 };
 

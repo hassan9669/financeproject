@@ -155,7 +155,16 @@ export default function QuoteHeader({ ticker, quote, bands, profile, indices, wa
     <section className="quote">
       {/* keyed so the headline settles in again when the forecast sentence replaces the ticker */}
       <h1 className="quote-headline" key={f ? "story" : "plain"}>
-        {f ? `${who} expected to move ${pct1(f.move)}% ${when}${f.earnings ? " on earnings" : ""}` : p ? companyName(p.name) : ticker}
+        {f ? (
+          <>
+            {who} expected to move <span className="signal">{pct1(f.move)}%</span> {when}
+            {f.earnings ? " on earnings" : ""}
+          </>
+        ) : p ? (
+          companyName(p.name)
+        ) : (
+          ticker
+        )}
       </h1>
 
       {q && f && (
@@ -216,7 +225,7 @@ export default function QuoteHeader({ ticker, quote, bands, profile, indices, wa
           </div>
           <div>
             <div className="fig-label">{f?.earnings ? "Earnings-day move" : "Expected move"}{f && !f.today ? `, ${dayLabel(f.session)}` : ""}</div>
-            <span className="fig num">{f ? `±${pct1(f.move)}%` : "…"}</span>
+            <span className="fig num signal">{f ? `±${pct1(f.move)}%` : "…"}</span>
             <span className="fig-sub">68% of closes land inside it</span>
           </div>
           <div>

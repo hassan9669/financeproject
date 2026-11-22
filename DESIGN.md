@@ -1,32 +1,32 @@
 ---
 name: Expected Move
-description: Each stock page reads like tomorrow's market report, set on a neutral near-white page with ruled columns.
+description: Each stock page reads like tomorrow's market report, printed in blue-black ink on cool paper under an ink masthead, with violet reserved for the forecast.
 colors:
-  page: "#F8F8F6"
+  page: "#F2F4F8"
   sheet: "#FFFFFF"
-  tinted-panel: "#EEEEEB"
-  hairline: "#E1E1DD"
-  ink: "#18181B"
-  muted-ink: "#5D5D66"
-  green-rise: "#087350"
-  red-fall: "#C8303A"
-  amber: "#B45F06"
-  band-68: "#D6E0F7"
-  band-95: "#ECF0FA"
-  chart-blue: "#2E5FD9"
-  evening-paper: "#111113"
-  evening-sheet: "#1A1A1D"
-  evening-tint: "#212125"
-  evening-hairline: "#2E2E33"
-  evening-ink: "#EDEDF0"
-  evening-rule: "#EDEDF0"
-  evening-muted: "#A0A0AB"
-  evening-green: "#3CC48F"
-  evening-red: "#F2646C"
-  evening-amber: "#E9A04B"
-  evening-band-68: "#24345C"
-  evening-band-95: "#1A2238"
-  evening-chart-blue: "#7AA2FF"
+  tinted-panel: "#E6EAF2"
+  hairline: "#D9DFEA"
+  ink: "#0F1B2D"
+  muted-ink: "#4E5A70"
+  green-rise: "#08704D"
+  red-fall: "#C42B45"
+  amber: "#A85A00"
+  band-68: "#D4CCFF"
+  band-95: "#EAE6FF"
+  signal-violet: "#5B3DF0"
+  evening-paper: "#0B1120"
+  evening-sheet: "#131B2E"
+  evening-tint: "#1A2338"
+  evening-hairline: "#253049"
+  evening-ink: "#E8EDF7"
+  evening-rule: "#E8EDF7"
+  evening-muted: "#9AA6BD"
+  evening-green: "#3DD39C"
+  evening-red: "#FF6B7F"
+  evening-amber: "#F2A84B"
+  evening-band-68: "#3A2F7A"
+  evening-band-95: "#211C49"
+  evening-signal-violet: "#A594FF"
 typography:
   display:
     fontFamily: "Source Serif 4, Georgia, Times New Roman, serif"
@@ -155,14 +155,16 @@ components:
 
 **Creative North Star: "Tomorrow's Market Report"**
 
-Every stock page is set as a financial newspaper's report on that stock: the expected move is the headline sentence, a serif dek explains it in plain words, a byline names the company, and the evidence follows in dense, ruled columns. The paper is neutral near-white; ink, green and red do all the talking. Structure comes from rules, not boxes: a heavy ink line opens every section, hairlines separate rows, and a thin column rule divides the main column from the side column on wide screens.
+Every stock page is set as a financial newspaper's report on that stock: the expected move is the headline sentence, a serif dek explains it in plain words, a byline names the company, and the evidence follows in dense, ruled columns. The paper is cool white and the ink is blue-black; a solid ink masthead edged in violet frames every page; ink, green and red do all the talking. Structure comes from rules, not boxes: a heavy ink line opens every section, hairlines separate rows, and a thin column rule divides the main column from the side column on wide screens.
 
 Density is a newspaper's density. Tables are agate-small with uppercase grotesk headings, figures are big serif numerals in a ruled row, and white space is spent on rhythm between sections rather than padding inside cards. The world rejects the category's grid of identical white rounded cards with a single blue accent.
 
-Dark mode is the evening edition: neutral near-black, the same roles, green, red and blue lifted so they hold contrast.
+Dark mode is the evening edition: a navy night with the masthead one step darker; the same roles, green, red and violet lifted so they hold contrast.
 
 **Key Characteristics:**
-- Neutral near-white ground with ink text; green for rises, red for falls, blue for the price line.
+- Cool paper, blue-black ink, an ink masthead edged with a 3px violet rule.
+- Violet (the signal) belongs to the forecast alone: the expected-move figure, the bands, the price line, focus and selection.
+- Green for rises, coral-red for falls.
 - Serif (Source Serif 4) for headlines, deks and big figures; grotesk (Libre Franklin) for labels, tables, controls.
 - Heavy ink rules open sections; hairlines between rows; no card boxes.
 - Corners are square or barely softened (2px); shadows only on floating layers.
@@ -170,31 +172,31 @@ Dark mode is the evening edition: neutral near-black, the same roles, green, red
 
 ## Colors
 
-Neutral greys with ink for type and furniture, green and red reserved for direction, one blue for the price line.
+"Signal Violet": blue-black ink for type and furniture, violet for the forecast, green and coral-red for direction.
 
 ### Primary
-- **Press Ink** (ink): body type, every heavy rule, and the fill of every pressed or active control. Controls are ink, like the paper's furniture, never a brand hue.
+- **Press Ink** (ink): blue-black. Body type, the masthead bar, every heavy rule, and the fill of every pressed or active control. Controls are ink, like the paper's furniture, never a brand hue.
 
 ### Secondary
 - **Rise Green** (green-rise): rises and the live dot. Nothing else, so green always means up.
-- **Chart Blue** (chart-blue): the price line, the forecast bands' hue, the focus ring and text selection tint. Blue because the price line must not read as up or down.
+- **Signal Violet** (signal-violet): the forecast and only the forecast. The expected-move figure in the headline and its tile, the 68/95 bands, the price line, the focus ring, text selection and the masthead's search button and bottom rule. Violet because no finance site owns it and it can never read as up or down.
 - **Fall Red** (red-fall): falls, errors, invalid inputs, the bad end of score zones.
 
 ### Tertiary
 - **Amber** (amber): the second chart series only (comparison lines, Congress bars). Never text, never a control.
 
 ### Neutral
-- **Page** (page): the page itself, including the masthead.
+- **Cool Paper** (page): the page itself. The masthead is not paper: it is a solid ink bar (light text, violet current-page underline) with a violet rule beneath.
 - **Light Sheet** (sheet): a lighter sheet laid on the page for inputs, menus, suggestion lists and tooltips.
 - **Shaded Panel** (tinted-panel): table group rows, hover and current-row fills, split-bar tracks, the rail's current link.
 - **Hairline** (hairline): rules between rows, column rules, chip and toggle borders.
-- **Faded Ink** (muted-ink): secondary text, labels, table headings, deks (6.1:1 on the page).
+- **Faded Ink** (muted-ink): secondary text, labels, table headings, deks (6.3:1 on the paper).
 - **Forecast Bands** (band-68, band-95): the 68% and 95% ranges in the range strip and the chart's forecast fan; band-68 also marks the watch zone.
 
 ### Named Rules
-**The Direction Rule.** Ink carries text and controls, green carries rises, red carries falls, blue carries the price line and focus. No other hue appears outside a chart series.
+**The Signal Rule.** Ink carries text and controls, green carries rises, red carries falls, violet carries the forecast. Violet on anything that is not the forecast dilutes the one thing the page is for. No other hue appears outside a chart series.
 
-**Why not the newsprint.** The site used to sit on salmon newsprint with teal and claret: the Financial Times' own house colours, so it read as borrowed branding rather than its own product. The editorial structure (serif headlines, ruled columns, no cards) stays; only the paper changed (2026-11-22).
+**Why not the newsprint.** The site used to sit on salmon newsprint with teal and claret: the Financial Times' own house colours, so it read as borrowed branding rather than its own product. A neutral grey pass followed and read as generic (warm off-white plus serif is the default AI-product look), so the palette became Signal Violet the same day (2026-11-22). The editorial structure (serif headlines, ruled columns, no cards) stayed throughout.
 
 **The Arrow Rule.** Green or red never stands alone: every direction carries the drawn up or down triangle and a sign, with screen-reader text.
 
@@ -234,7 +236,7 @@ Content sits in a 1280px column (24px gutters, 16px under 600px). On screens 120
 The page is flat. Depth comes from rules and tinted panels, not shadow. Only floating layers that sit above the page (search suggestions, the watchlist menu, chart and bar tooltips) lift, each on the light sheet with a 1px ink border and one soft shadow.
 
 ### Shadow Vocabulary
-- **Floating layer** (`box-shadow: 0 6px 20px rgba(51, 48, 46, .16)`; evening `0 6px 20px rgba(0, 0, 0, .5)`): popovers, menus, tooltips only.
+- **Floating layer** (`box-shadow: 0 6px 20px rgba(15, 27, 45, .14)`; evening `0 6px 20px rgba(0, 0, 0, .5)`): popovers, menus, tooltips only.
 
 ### Named Rules
 **The Rules Not Boxes Rule.** A section is a heavy rule and a heading, never a bordered or shadowed card. If it lies on the page, it is flat.
