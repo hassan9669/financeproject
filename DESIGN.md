@@ -1,30 +1,32 @@
 ---
 name: Expected Move
-description: Each stock page reads like tomorrow's market report, set on salmon newsprint with ruled columns.
+description: Each stock page reads like tomorrow's market report, set on a neutral near-white page with ruled columns.
 colors:
-  newsprint: "#FFF1E5"
-  sheet: "#FFF8F1"
-  tinted-panel: "#F2DFCE"
-  hairline: "#DCCBBB"
-  ink: "#33302E"
-  muted-ink: "#66605B"
-  teal-rise: "#0D7680"
-  claret-fall: "#990F3D"
-  ochre: "#C4762B"
-  band-68: "#EFC7AA"
-  band-95: "#F8DFCB"
-  evening-paper: "#1C1917"
-  evening-sheet: "#26221F"
-  evening-tint: "#2C2622"
-  evening-hairline: "#433A33"
-  evening-ink: "#F3E9DF"
-  evening-rule: "#E9DDD1"
-  evening-muted: "#BCAE9F"
-  evening-teal: "#4DB6BC"
-  evening-claret: "#DB5874"
-  evening-ochre: "#E3A35F"
-  evening-band-68: "#7D5B43"
-  evening-band-95: "#45362B"
+  page: "#F8F8F6"
+  sheet: "#FFFFFF"
+  tinted-panel: "#EEEEEB"
+  hairline: "#E1E1DD"
+  ink: "#18181B"
+  muted-ink: "#5D5D66"
+  green-rise: "#087350"
+  red-fall: "#C8303A"
+  amber: "#B45F06"
+  band-68: "#D6E0F7"
+  band-95: "#ECF0FA"
+  chart-blue: "#2E5FD9"
+  evening-paper: "#111113"
+  evening-sheet: "#1A1A1D"
+  evening-tint: "#212125"
+  evening-hairline: "#2E2E33"
+  evening-ink: "#EDEDF0"
+  evening-rule: "#EDEDF0"
+  evening-muted: "#A0A0AB"
+  evening-green: "#3CC48F"
+  evening-red: "#F2646C"
+  evening-amber: "#E9A04B"
+  evening-band-68: "#24345C"
+  evening-band-95: "#1A2238"
+  evening-chart-blue: "#7AA2FF"
 typography:
   display:
     fontFamily: "Source Serif 4, Georgia, Times New Roman, serif"
@@ -110,7 +112,7 @@ components:
     backgroundColor: "{colors.tinted-panel}"
   button-pressed:
     backgroundColor: "{colors.ink}"
-    textColor: "{colors.newsprint}"
+    textColor: "{colors.page}"
   toggle:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
@@ -118,7 +120,7 @@ components:
     padding: "4px 11px"
   toggle-on:
     backgroundColor: "{colors.ink}"
-    textColor: "{colors.newsprint}"
+    textColor: "{colors.page}"
   section-tab:
     backgroundColor: "transparent"
     textColor: "{colors.muted-ink}"
@@ -139,7 +141,7 @@ components:
     padding: "8px 12px"
   search-submit:
     backgroundColor: "{colors.ink}"
-    textColor: "{colors.newsprint}"
+    textColor: "{colors.page}"
     padding: "8px 16px"
   figure-cell:
     textColor: "{colors.ink}"
@@ -153,14 +155,14 @@ components:
 
 **Creative North Star: "Tomorrow's Market Report"**
 
-Every stock page is set as a financial newspaper's report on that stock: the expected move is the headline sentence, a serif dek explains it in plain words, a byline names the company, and the evidence follows in dense, ruled columns. The paper is salmon newsprint; ink, teal and claret do all the talking. Structure comes from rules, not boxes: a heavy ink line opens every section, hairlines separate rows, and a thin column rule divides the main column from the side column on wide screens.
+Every stock page is set as a financial newspaper's report on that stock: the expected move is the headline sentence, a serif dek explains it in plain words, a byline names the company, and the evidence follows in dense, ruled columns. The paper is neutral near-white; ink, green and red do all the talking. Structure comes from rules, not boxes: a heavy ink line opens every section, hairlines separate rows, and a thin column rule divides the main column from the side column on wide screens.
 
 Density is a newspaper's density. Tables are agate-small with uppercase grotesk headings, figures are big serif numerals in a ruled row, and white space is spent on rhythm between sections rather than padding inside cards. The world rejects the category's grid of identical white rounded cards with a single blue accent.
 
-Dark mode is the evening edition: warm near-black paper, the same roles, teal and claret lifted so they hold contrast.
+Dark mode is the evening edition: neutral near-black, the same roles, green, red and blue lifted so they hold contrast.
 
 **Key Characteristics:**
-- Salmon newsprint ground with ink text; teal for rises, claret for falls.
+- Neutral near-white ground with ink text; green for rises, red for falls, blue for the price line.
 - Serif (Source Serif 4) for headlines, deks and big figures; grotesk (Libre Franklin) for labels, tables, controls.
 - Heavy ink rules open sections; hairlines between rows; no card boxes.
 - Corners are square or barely softened (2px); shadows only on floating layers.
@@ -168,30 +170,33 @@ Dark mode is the evening edition: warm near-black paper, the same roles, teal an
 
 ## Colors
 
-A three-ink palette on newsprint: ink for type and furniture, teal and claret reserved for direction.
+Neutral greys with ink for type and furniture, green and red reserved for direction, one blue for the price line.
 
 ### Primary
 - **Press Ink** (ink): body type, every heavy rule, and the fill of every pressed or active control. Controls are ink, like the paper's furniture, never a brand hue.
 
 ### Secondary
-- **Market Teal** (teal-rise): rises, the price line, the live dot, the focus ring and text selection tint.
-- **Claret** (claret-fall): falls, errors, invalid inputs, the bad end of score zones.
+- **Rise Green** (green-rise): rises and the live dot. Nothing else, so green always means up.
+- **Chart Blue** (chart-blue): the price line, the forecast bands' hue, the focus ring and text selection tint. Blue because the price line must not read as up or down.
+- **Fall Red** (red-fall): falls, errors, invalid inputs, the bad end of score zones.
 
 ### Tertiary
-- **Ochre** (ochre): the second chart series only (comparison lines, Congress bars). Never text, never a control.
+- **Amber** (amber): the second chart series only (comparison lines, Congress bars). Never text, never a control.
 
 ### Neutral
-- **Salmon Newsprint** (newsprint): the page itself, including the masthead.
+- **Page** (page): the page itself, including the masthead.
 - **Light Sheet** (sheet): a lighter sheet laid on the page for inputs, menus, suggestion lists and tooltips.
 - **Shaded Panel** (tinted-panel): table group rows, hover and current-row fills, split-bar tracks, the rail's current link.
 - **Hairline** (hairline): rules between rows, column rules, chip and toggle borders.
-- **Faded Ink** (muted-ink): secondary text, labels, table headings, deks (5.7:1 on newsprint).
+- **Faded Ink** (muted-ink): secondary text, labels, table headings, deks (6.1:1 on the page).
 - **Forecast Bands** (band-68, band-95): the 68% and 95% ranges in the range strip and the chart's forecast fan; band-68 also marks the watch zone.
 
 ### Named Rules
-**The Three Inks Rule.** Ink carries text and controls, teal carries rises, claret carries falls. No other hue appears outside a chart series.
+**The Direction Rule.** Ink carries text and controls, green carries rises, red carries falls, blue carries the price line and focus. No other hue appears outside a chart series.
 
-**The Arrow Rule.** Teal or claret never stands alone: every direction carries the drawn up or down triangle and a sign, with screen-reader text.
+**Why not the newsprint.** The site used to sit on salmon newsprint with teal and claret: the Financial Times' own house colours, so it read as borrowed branding rather than its own product. The editorial structure (serif headlines, ruled columns, no cards) stays; only the paper changed (2026-11-22).
+
+**The Arrow Rule.** Green or red never stands alone: every direction carries the drawn up or down triangle and a sign, with screen-reader text.
 
 **The Evening Edition Rule.** Dark mode swaps every role for its evening-* token, never reinvents roles. Bands deepen so they still read apart on the dark paper.
 
@@ -245,30 +250,30 @@ Ruled and plain, filled with ink only when on.
 - **Shape:** 2px corner, 1px ink border.
 - **Default:** transparent with ink text, 600 weight, 14px, 7px by 14px (small variant 3px by 10px, 13px).
 - **Hover / Active:** shaded panel fill on hover; scales to 0.97 on press over 150ms with a quick ease-out.
-- **Pressed (aria-pressed):** ink fill with newsprint text.
+- **Pressed (aria-pressed):** ink fill with page text.
 
 ### Toggles
-Value toggles (ranges, periods, chart bands) are hairline-bordered boxes, 4px by 11px, 13px 600. Hover darkens the border to ink; on fills with ink and newsprint text. Disabled drops to 40% opacity.
+Value toggles (ranges, periods, chart bands) are hairline-bordered boxes, 4px by 11px, 13px 600. Hover darkens the border to ink; on fills with ink and page text. Disabled drops to 40% opacity.
 
 ### Chips
-Hairline-bordered, 2px corner, 11.5px 600 uppercase with 0.04em tracking. Linked chips darken their border to ink on hover; the on state fills with ink. Flags in tables are the same shape coloured teal, faded ink or claret, with a half-strength border of their own hue.
+Hairline-bordered, 2px corner, 11.5px 600 uppercase with 0.04em tracking. Linked chips darken their border to ink on hover; the on state fills with ink. Flags in tables are the same shape coloured green, faded ink or red, with a half-strength border of their own hue.
 
 ### Section Tabs
 The paper's section names: uppercase grotesk, faded ink, no box, 28px apart over a 1px ink rule. The current section turns ink with a 3px ink underline; hover shows a hairline underline. On narrow screens the row scrolls sideways and fades at the right edge.
 
 ### Inputs / Fields
 - **Style:** light sheet fill, 1px ink border, 2px corner, joined flush to an ink submit button.
-- **Focus:** 2px teal outline inset by 2px.
-- **Error:** claret border, claret 12px message below.
+- **Focus:** 2px green outline inset by 2px.
+- **Error:** red border, red 12px message below.
 
 ### Navigation
-The masthead is the paper's nameplate: newsprint ground, a 700 23px serif wordmark, uppercase grotesk links in faded ink that turn ink with a 2px ink underline when current, ruled off from the page by a 4px ink line. Utility buttons (Watchlist, theme) are ink-bordered ghost buttons. Under 600px the links become a sideways-scrolling row and search drops to its own full-width line.
+The masthead is the paper's nameplate: page ground, a 700 23px serif wordmark, uppercase grotesk links in faded ink that turn ink with a 2px ink underline when current, ruled off from the page by a 4px ink line. Utility buttons (Watchlist, theme) are ink-bordered ghost buttons. Under 600px the links become a sideways-scrolling row and search drops to its own full-width line.
 
 ### Tables
 Newspaper agate: uppercase 11px label headings over a 1px ink rule, hairlines between rows, no last-row rule, right-aligned numbers. Sortable headings are bare buttons with a small drawn triangle; the sorted heading turns ink. Group rows are uppercase labels on the shaded panel.
 
 ### Headline Block (signature)
-The stock page opens like a story: a serif display headline stating the expected move, a muted serif dek with the key figures set in ink-bold, a byline (bold ticker, company name, exchange and index chips, industry, and the watchlist button pushed right), then the figures row: four cells (price, close change, expected move, next earnings) under a 1px ink rule, each an uppercase label, a 30px serif figure and a 13px muted note. A live price flashes a teal or claret wash for 0.6s when it ticks.
+The stock page opens like a story: a serif display headline stating the expected move, a muted serif dek with the key figures set in ink-bold, a byline (bold ticker, company name, exchange and index chips, industry, and the watchlist button pushed right), then the figures row: four cells (price, close change, expected move, next earnings) under a 1px ink rule, each an uppercase label, a 30px serif figure and a 13px muted note. A live price flashes a green or red wash for 0.6s when it ticks.
 
 ### Range Strip (signature)
 A 16px track under the figures: the 95% band, the 68% band inside it, and a 3px ink mark for the price that slides over 250ms. The 68% ends are labelled above in 12px 600, the 95% ends below in muted 12px.
@@ -278,7 +283,7 @@ A 16px track under the figures: the 95% band, the 68% band inside it, and a 3px 
 ### Do:
 - **Do** open every section with a 2px ink rule and a 20px serif title, and page-level breaks with a 4px ink rule.
 - **Do** separate rows with 1px hairlines and remove the rule on the last row.
-- **Do** fill active and pressed controls with ink and newsprint text; keep teal and claret for direction.
+- **Do** fill active and pressed controls with ink and page text; keep green and red for direction.
 - **Do** pair every rise or fall with the drawn triangle icon, a sign and screen-reader text.
 - **Do** draw icons from the shared 12-unit SVG set (1.6 stroke or solid fill, 0.8em, sitting on the baseline).
 - **Do** use the light sheet, a 1px ink border and the floating-layer shadow for anything that floats.

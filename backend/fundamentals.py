@@ -414,6 +414,9 @@ def reaction(ts: pd.Timestamp, closes: pd.Series) -> dict | None:
     return {"date": idx[pos].date().isoformat(), "move": round(float(closes.iloc[pos] / closes.iloc[pos - 1] - 1), 6)}
 
 
+EARN_K68, EARN_K95 = 1.12, 2.42  # earnings-band multipliers of the RMS move, see earnings() below
+
+
 def earnings(ticker: str, md: CachedProvider) -> dict:
     co = lookup(ticker)
     sub = sec.submissions(co["cik"])
@@ -440,15 +443,18 @@ def earnings(ticker: str, md: CachedProvider) -> dict:
             "reaction": reaction(ts, closes) if not closes.empty else None,
         })  # fmt: skip
     moves = [abs(r["reaction"]["move"]) for r in reports[-8:] if r["reaction"]]
-    # The earnings-day band: the ordinary volatility band covers only about half of earnings days, while one built from
-    # the stock's own last 8 earnings moves (RMS, at least 4) covered 97% at 1.96x out of sample
-    # (research/volatility/validate_on_stocks.py). 68% uses 1x, 95% uses 1.96x, as fractions of the price.
+    # The earnings-day band: the ordinary volatility band covers only about half of earnings days, so this one is built
+    # from the stock's own last 8 earnings moves (RMS, at least 4). Earnings moves are fat-tailed: 1x / 1.96x covered
+    # only 63% / 89% across the top-150 universe in 2022-2026. The multipliers below were fitted on 2017-2021 and
+    # covered 67% / 94% in 2022-2026 (research/earnings/band_calibration.py). Fractions of the price.
     sd = float(np.sqrt(np.mean(np.square(moves)))) if len(moves) >= 4 else None
     return {
         "ticker": ticker.upper(),
         "reports": reports,
         "avg_abs_move_8": round(float(np.mean(moves)), 6) if len(moves) >= 4 else None,
-        "earnings_band": {"68": round(sd, 6), "95": round(1.96 * sd, 6), "events": len(moves)} if sd else None,
+        "earnings_band": (
+            {"68": round(EARN_K68 * sd, 6), "95": round(EARN_K95 * sd, 6), "events": len(moves)} if sd else None
+        ),
         "next": next_report([pd.Timestamp(r["released"]) for r in reports]),
     }
 

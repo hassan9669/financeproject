@@ -4,29 +4,29 @@
   "title": "Design System: Expected Move",
   "extensions": {
     "colorMeta": {
-      "newsprint": { "role": "neutral", "displayName": "Salmon Newsprint", "canonical": "#FFF1E5", "cssVar": "--bg", "tonalRamp": ["#3A2C22", "#5E4636", "#866550", "#AE876D", "#D2AC91", "#EBCDB5", "#F8E3D1", "#FFF1E5"] },
-      "sheet": { "role": "neutral", "displayName": "Light Sheet", "canonical": "#FFF8F1", "cssVar": "--surface", "tonalRamp": ["#3B322B", "#5F5248", "#857468", "#AC998B", "#CFBDAF", "#E9DACE", "#F7EDE3", "#FFF8F1"] },
-      "tinted-panel": { "role": "neutral", "displayName": "Shaded Panel", "canonical": "#F2DFCE", "cssVar": "--tint", "tonalRamp": ["#362A20", "#584536", "#7E644F", "#A5846C", "#C8A68C", "#E0C4AC", "#F2DFCE", "#FAEEE3"] },
-      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#DCCBBB", "cssVar": "--line", "tonalRamp": ["#33291F", "#544537", "#776352", "#9C8470", "#BEA592", "#DCCBBB", "#EDE1D6", "#F8F1EA"] },
-      "ink": { "role": "primary", "displayName": "Press Ink", "canonical": "#33302E", "cssVar": "--ink / --rule / --accent", "tonalRamp": ["#1A1817", "#33302E", "#4D4946", "#66605B", "#8A837D", "#AFA8A1", "#D4CEC8", "#F0ECE8"] },
-      "muted-ink": { "role": "neutral", "displayName": "Faded Ink", "canonical": "#66605B", "cssVar": "--muted", "tonalRamp": ["#1F1C1A", "#36322F", "#4E4945", "#66605B", "#857E78", "#A69F99", "#C9C3BE", "#EAE6E2"] },
-      "teal-rise": { "role": "secondary", "displayName": "Market Teal", "canonical": "#0D7680", "cssVar": "--up / --chart-a", "tonalRamp": ["#062F33", "#09474D", "#0D7680", "#2E8F98", "#5CAAB1", "#8DC6CB", "#BEE0E3", "#E6F4F5"] },
-      "claret-fall": { "role": "secondary", "displayName": "Claret", "canonical": "#990F3D", "cssVar": "--down", "tonalRamp": ["#3A0617", "#640A29", "#990F3D", "#B53A5F", "#CC6986", "#E098AD", "#F0C6D2", "#FAEAEF"] },
-      "ochre": { "role": "tertiary", "displayName": "Ochre", "canonical": "#C4762B", "cssVar": "--chart-b", "tonalRamp": ["#3D230B", "#673C13", "#93561C", "#C4762B", "#D69A5E", "#E5BB91", "#F1D9C2", "#FAF0E6"] },
-      "band-68": { "role": "neutral", "displayName": "Inner Band", "canonical": "#EFC7AA", "cssVar": "--band68" },
-      "band-95": { "role": "neutral", "displayName": "Outer Band", "canonical": "#F8DFCB", "cssVar": "--band95" },
-      "evening-paper": { "role": "neutral", "displayName": "Evening Paper", "canonical": "#1C1917", "cssVar": "--bg (dark)" },
-      "evening-sheet": { "role": "neutral", "displayName": "Evening Sheet", "canonical": "#26221F", "cssVar": "--surface (dark)" },
-      "evening-tint": { "role": "neutral", "displayName": "Evening Panel", "canonical": "#2C2622", "cssVar": "--tint (dark)" },
-      "evening-hairline": { "role": "neutral", "displayName": "Evening Hairline", "canonical": "#433A33", "cssVar": "--line (dark)" },
-      "evening-ink": { "role": "primary", "displayName": "Evening Ink", "canonical": "#F3E9DF", "cssVar": "--ink / --accent (dark)" },
-      "evening-rule": { "role": "neutral", "displayName": "Evening Rule", "canonical": "#E9DDD1", "cssVar": "--rule (dark)" },
-      "evening-muted": { "role": "neutral", "displayName": "Evening Faded Ink", "canonical": "#BCAE9F", "cssVar": "--muted (dark)" },
-      "evening-teal": { "role": "secondary", "displayName": "Evening Teal", "canonical": "#4DB6BC", "cssVar": "--up (dark)" },
-      "evening-claret": { "role": "secondary", "displayName": "Evening Claret", "canonical": "#DB5874", "cssVar": "--down (dark)" },
-      "evening-ochre": { "role": "tertiary", "displayName": "Evening Ochre", "canonical": "#E3A35F", "cssVar": "--chart-b (dark)" },
-      "evening-band-68": { "role": "neutral", "displayName": "Evening Inner Band", "canonical": "#7D5B43", "cssVar": "--band68 (dark)" },
-      "evening-band-95": { "role": "neutral", "displayName": "Evening Outer Band", "canonical": "#45362B", "cssVar": "--band95 (dark)" }
+      "page": { "role": "neutral", "displayName": "Page", "canonical": "#F8F8F6", "cssVar": "--bg", "tonalRamp": ["#3A2C22", "#5E4636", "#866550", "#AE876D", "#D2AC91", "#EBCDB5", "#F8E3D1", "#F8F8F6"] },
+      "sheet": { "role": "neutral", "displayName": "Light Sheet", "canonical": "#FFFFFF", "cssVar": "--surface", "tonalRamp": ["#3B322B", "#5F5248", "#857468", "#AC998B", "#CFBDAF", "#E9DACE", "#F7EDE3", "#FFFFFF"] },
+      "tinted-panel": { "role": "neutral", "displayName": "Shaded Panel", "canonical": "#EEEEEB", "cssVar": "--tint", "tonalRamp": ["#362A20", "#584536", "#7E644F", "#A5846C", "#C8A68C", "#E0C4AC", "#EEEEEB", "#FAEEE3"] },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#E1E1DD", "cssVar": "--line", "tonalRamp": ["#33291F", "#544537", "#776352", "#9C8470", "#BEA592", "#E1E1DD", "#EDE1D6", "#F8F1EA"] },
+      "ink": { "role": "primary", "displayName": "Press Ink", "canonical": "#18181B", "cssVar": "--ink / --rule / --accent", "tonalRamp": ["#1A1817", "#18181B", "#4D4946", "#5D5D66", "#8A837D", "#AFA8A1", "#D4CEC8", "#F0ECE8"] },
+      "muted-ink": { "role": "neutral", "displayName": "Faded Ink", "canonical": "#5D5D66", "cssVar": "--muted", "tonalRamp": ["#1F1C1A", "#36322F", "#4E4945", "#5D5D66", "#857E78", "#A69F99", "#C9C3BE", "#EAE6E2"] },
+      "green-rise": { "role": "secondary", "displayName": "Rise Green", "canonical": "#087350", "cssVar": "--up / --chart-a", "tonalRamp": ["#062F33", "#09474D", "#087350", "#2E8F98", "#5CAAB1", "#8DC6CB", "#BEE0E3", "#E6F4F5"] },
+      "red-fall": { "role": "secondary", "displayName": "Fall Red", "canonical": "#C8303A", "cssVar": "--down", "tonalRamp": ["#3A0617", "#640A29", "#C8303A", "#B53A5F", "#CC6986", "#E098AD", "#F0C6D2", "#FAEAEF"] },
+      "amber": { "role": "tertiary", "displayName": "Amber", "canonical": "#B45F06", "cssVar": "--chart-b", "tonalRamp": ["#3D230B", "#673C13", "#93561C", "#B45F06", "#D69A5E", "#E5BB91", "#F1D9C2", "#FAF0E6"] },
+      "band-68": { "role": "neutral", "displayName": "Inner Band", "canonical": "#D6E0F7", "cssVar": "--band68" },
+      "band-95": { "role": "neutral", "displayName": "Outer Band", "canonical": "#ECF0FA", "cssVar": "--band95" },
+      "evening-paper": { "role": "neutral", "displayName": "Evening Paper", "canonical": "#111113", "cssVar": "--bg (dark)" },
+      "evening-sheet": { "role": "neutral", "displayName": "Evening Sheet", "canonical": "#1A1A1D", "cssVar": "--surface (dark)" },
+      "evening-tint": { "role": "neutral", "displayName": "Evening Panel", "canonical": "#212125", "cssVar": "--tint (dark)" },
+      "evening-hairline": { "role": "neutral", "displayName": "Evening Hairline", "canonical": "#2E2E33", "cssVar": "--line (dark)" },
+      "evening-ink": { "role": "primary", "displayName": "Evening Ink", "canonical": "#EDEDF0", "cssVar": "--ink / --accent (dark)" },
+      "evening-rule": { "role": "neutral", "displayName": "Evening Rule", "canonical": "#EDEDF0", "cssVar": "--rule (dark)" },
+      "evening-muted": { "role": "neutral", "displayName": "Evening Faded Ink", "canonical": "#A0A0AB", "cssVar": "--muted (dark)" },
+      "evening-green": { "role": "secondary", "displayName": "Evening Green", "canonical": "#3CC48F", "cssVar": "--up (dark)" },
+      "evening-red": { "role": "secondary", "displayName": "Evening Fall Red", "canonical": "#F2646C", "cssVar": "--down (dark)" },
+      "evening-amber": { "role": "tertiary", "displayName": "Evening Amber", "canonical": "#E9A04B", "cssVar": "--chart-b (dark)" },
+      "evening-band-68": { "role": "neutral", "displayName": "Evening Inner Band", "canonical": "#24345C", "cssVar": "--band68 (dark)" },
+      "evening-band-95": { "role": "neutral", "displayName": "Evening Outer Band", "canonical": "#1A2238", "cssVar": "--band95 (dark)" }
     },
     "typographyMeta": {
       "display": { "displayName": "Display", "purpose": "The stock headline stating the expected move; home hero. Max 24ch." },
@@ -47,7 +47,7 @@
     "motion": [
       { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Press scale, popover entry, range mark slide, tick flash." },
       { "name": "fast", "value": "150ms", "purpose": "Hover colour changes, press scale (0.97), popover pop-in." },
-      { "name": "tick-flash", "value": "600ms", "purpose": "22% teal or claret wash behind a live price when it ticks." },
+      { "name": "tick-flash", "value": "600ms", "purpose": "22% green or red wash behind a live price when it ticks." },
       { "name": "range-slide", "value": "250ms", "purpose": "Price mark moving along the range strip." },
       { "name": "reduced-motion", "value": "none", "purpose": "All animation and transition disabled under prefers-reduced-motion." }
     ],
@@ -65,7 +65,7 @@
       "refersTo": "button",
       "description": "Ink-bordered ghost button; fills with ink when pressed.",
       "html": "<button class=\"ds-btn\">Compare</button> <button class=\"ds-btn\" aria-pressed=\"true\">On watchlist</button>",
-      "css": ".ds-btn { font-family: 'Libre Franklin', system-ui, sans-serif; border: 1px solid var(--rule, #33302E); color: var(--ink, #33302E); background: transparent; border-radius: 2px; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 14px; transition: background-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn:hover:not([aria-pressed=\"true\"]) { background: var(--tint, #F2DFCE); } .ds-btn:active { transform: scale(.97); } .ds-btn:focus-visible { outline: 2px solid var(--up, #0D7680); outline-offset: 2px; } .ds-btn[aria-pressed=\"true\"] { background: var(--accent, #33302E); color: var(--on-accent, #FFF1E5); }"
+      "css": ".ds-btn { font-family: 'Libre Franklin', system-ui, sans-serif; border: 1px solid var(--rule, #18181B); color: var(--ink, #18181B); background: transparent; border-radius: 2px; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 14px; transition: background-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn:hover:not([aria-pressed=\"true\"]) { background: var(--tint, #EEEEEB); } .ds-btn:active { transform: scale(.97); } .ds-btn:focus-visible { outline: 2px solid var(--up, #087350); outline-offset: 2px; } .ds-btn[aria-pressed=\"true\"] { background: var(--accent, #18181B); color: var(--on-accent, #F8F8F6); }"
     },
     {
       "name": "Value Toggles",
@@ -73,7 +73,7 @@
       "refersTo": "toggle",
       "description": "Hairline boxes for picking a value; the chosen one fills with ink.",
       "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" aria-pressed=\"false\">1M</button><button class=\"ds-tab\" aria-pressed=\"true\">6M</button><button class=\"ds-tab\" aria-pressed=\"false\">1Y</button></div>",
-      "css": ".ds-tabs { display: flex; gap: 6px; } .ds-tab { font-family: 'Libre Franklin', system-ui, sans-serif; border: 1px solid var(--line, #DCCBBB); background: transparent; color: var(--ink, #33302E); padding: 4px 11px; border-radius: 2px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-tab:hover:not([aria-pressed=\"true\"]) { border-color: var(--rule, #33302E); } .ds-tab:active { transform: scale(.97); } .ds-tab:focus-visible { outline: 2px solid var(--up, #0D7680); outline-offset: 2px; } .ds-tab[aria-pressed=\"true\"] { background: var(--accent, #33302E); border-color: var(--accent, #33302E); color: var(--on-accent, #FFF1E5); }"
+      "css": ".ds-tabs { display: flex; gap: 6px; } .ds-tab { font-family: 'Libre Franklin', system-ui, sans-serif; border: 1px solid var(--line, #E1E1DD); background: transparent; color: var(--ink, #18181B); padding: 4px 11px; border-radius: 2px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-tab:hover:not([aria-pressed=\"true\"]) { border-color: var(--rule, #18181B); } .ds-tab:active { transform: scale(.97); } .ds-tab:focus-visible { outline: 2px solid var(--up, #087350); outline-offset: 2px; } .ds-tab[aria-pressed=\"true\"] { background: var(--accent, #18181B); border-color: var(--accent, #18181B); color: var(--on-accent, #F8F8F6); }"
     },
     {
       "name": "Section Tabs",
@@ -81,7 +81,7 @@
       "refersTo": "section-tab",
       "description": "The stock page's section names over an ink rule; current one underlined in ink.",
       "html": "<nav class=\"ds-page-tabs\"><a class=\"ds-ptab\" aria-current=\"page\" href=\"#\">Overview</a><a class=\"ds-ptab\" href=\"#\">Financials &amp; risk</a><a class=\"ds-ptab\" href=\"#\">Ownership &amp; filings</a></nav>",
-      "css": ".ds-page-tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--rule, #33302E); } .ds-ptab { font-family: 'Libre Franklin', system-ui, sans-serif; padding: 10px 0; margin-bottom: -1px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted, #66605B); text-decoration: none; box-shadow: inset 0 -3px 0 transparent; } .ds-ptab:hover:not([aria-current=\"page\"]) { color: var(--ink, #33302E); box-shadow: inset 0 -3px 0 var(--line, #DCCBBB); } .ds-ptab:focus-visible { outline: 2px solid var(--up, #0D7680); outline-offset: 2px; } .ds-ptab[aria-current=\"page\"] { color: var(--ink, #33302E); box-shadow: inset 0 -3px 0 var(--rule, #33302E); }"
+      "css": ".ds-page-tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--rule, #18181B); } .ds-ptab { font-family: 'Libre Franklin', system-ui, sans-serif; padding: 10px 0; margin-bottom: -1px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted, #5D5D66); text-decoration: none; box-shadow: inset 0 -3px 0 transparent; } .ds-ptab:hover:not([aria-current=\"page\"]) { color: var(--ink, #18181B); box-shadow: inset 0 -3px 0 var(--line, #E1E1DD); } .ds-ptab:focus-visible { outline: 2px solid var(--up, #087350); outline-offset: 2px; } .ds-ptab[aria-current=\"page\"] { color: var(--ink, #18181B); box-shadow: inset 0 -3px 0 var(--rule, #18181B); }"
     },
     {
       "name": "Masthead",
@@ -89,7 +89,7 @@
       "refersTo": "nav",
       "description": "Serif nameplate and uppercase links, ruled off by a 4px ink line.",
       "html": "<header class=\"ds-nav\"><a class=\"ds-logo\" href=\"#\">Expected Move</a><a class=\"ds-nav-link\" aria-current=\"page\" href=\"#\">Home</a><a class=\"ds-nav-link\" href=\"#\">Browse by family</a><a class=\"ds-nav-link\" href=\"#\">Earnings</a></header>",
-      "css": ".ds-nav { display: flex; align-items: center; gap: 22px; padding: 12px 24px; background: var(--nav-bg, #FFF1E5); border-bottom: 4px solid var(--rule, #33302E); font-family: 'Libre Franklin', system-ui, sans-serif; } .ds-logo { font: 700 23px/1 'Source Serif 4', Georgia, serif; letter-spacing: -.01em; color: var(--nav-ink, #33302E); text-decoration: none; margin-right: 6px; } .ds-nav-link { color: var(--nav-muted, #66605B); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 6px 0 4px; border-bottom: 2px solid transparent; text-decoration: none; transition: color 150ms ease; } .ds-nav-link:hover { color: var(--nav-ink, #33302E); } .ds-nav-link:focus-visible { outline: 2px solid var(--up, #0D7680); outline-offset: 2px; } .ds-nav-link[aria-current=\"page\"] { color: var(--nav-ink, #33302E); border-bottom-color: var(--rule, #33302E); }"
+      "css": ".ds-nav { display: flex; align-items: center; gap: 22px; padding: 12px 24px; background: var(--nav-bg, #F8F8F6); border-bottom: 4px solid var(--rule, #18181B); font-family: 'Libre Franklin', system-ui, sans-serif; } .ds-logo { font: 700 23px/1 'Source Serif 4', Georgia, serif; letter-spacing: -.01em; color: var(--nav-ink, #18181B); text-decoration: none; margin-right: 6px; } .ds-nav-link { color: var(--nav-muted, #5D5D66); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 6px 0 4px; border-bottom: 2px solid transparent; text-decoration: none; transition: color 150ms ease; } .ds-nav-link:hover { color: var(--nav-ink, #18181B); } .ds-nav-link:focus-visible { outline: 2px solid var(--up, #087350); outline-offset: 2px; } .ds-nav-link[aria-current=\"page\"] { color: var(--nav-ink, #18181B); border-bottom-color: var(--rule, #18181B); }"
     },
     {
       "name": "Search Field",
@@ -97,7 +97,7 @@
       "refersTo": "input-search",
       "description": "Light-sheet input joined flush to an ink submit button.",
       "html": "<form class=\"ds-search\"><input class=\"ds-search-input\" placeholder=\"Ticker or company\" /><button class=\"ds-search-go\">Go</button></form>",
-      "css": ".ds-search { display: flex; max-width: 420px; font-family: 'Libre Franklin', system-ui, sans-serif; } .ds-search-input { flex: 1; min-width: 0; font: inherit; padding: 8px 12px; border: 1px solid var(--rule, #33302E); border-right: 0; border-radius: 2px 0 0 2px; background: var(--surface, #FFF8F1); color: var(--ink, #33302E); } .ds-search-input::placeholder { color: var(--muted, #66605B); } .ds-search-input:focus-visible { outline: 2px solid var(--up, #0D7680); outline-offset: -2px; } .ds-search-input[aria-invalid=\"true\"] { border-color: var(--down, #990F3D); } .ds-search-go { font: inherit; font-weight: 600; padding: 8px 16px; border: 1px solid var(--rule, #33302E); border-radius: 0 2px 2px 0; background: var(--accent, #33302E); color: var(--on-accent, #FFF1E5); cursor: pointer; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-search-go:active { transform: scale(.97); } .ds-search-go:focus-visible { outline: 2px solid var(--up, #0D7680); outline-offset: 2px; }"
+      "css": ".ds-search { display: flex; max-width: 420px; font-family: 'Libre Franklin', system-ui, sans-serif; } .ds-search-input { flex: 1; min-width: 0; font: inherit; padding: 8px 12px; border: 1px solid var(--rule, #18181B); border-right: 0; border-radius: 2px 0 0 2px; background: var(--surface, #FFFFFF); color: var(--ink, #18181B); } .ds-search-input::placeholder { color: var(--muted, #5D5D66); } .ds-search-input:focus-visible { outline: 2px solid var(--up, #087350); outline-offset: -2px; } .ds-search-input[aria-invalid=\"true\"] { border-color: var(--down, #C8303A); } .ds-search-go { font: inherit; font-weight: 600; padding: 8px 16px; border: 1px solid var(--rule, #18181B); border-radius: 0 2px 2px 0; background: var(--accent, #18181B); color: var(--on-accent, #F8F8F6); cursor: pointer; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-search-go:active { transform: scale(.97); } .ds-search-go:focus-visible { outline: 2px solid var(--up, #087350); outline-offset: 2px; }"
     },
     {
       "name": "Chips",
@@ -105,7 +105,7 @@
       "refersTo": "chip",
       "description": "Hairline-bordered uppercase tags for exchange and index membership.",
       "html": "<a class=\"ds-chip\" href=\"#\">NASDAQ</a><span class=\"ds-chip\">S&amp;P 500</span><span class=\"ds-chip ds-chip-on\">Dow 30</span>",
-      "css": ".ds-chip { display: inline-block; font-family: 'Libre Franklin', system-ui, sans-serif; border: 1px solid var(--line, #DCCBBB); color: var(--ink, #33302E); padding: 1px 8px; border-radius: 2px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin: 0 6px 4px 0; text-decoration: none; transition: border-color 150ms ease; } a.ds-chip:hover { border-color: var(--rule, #33302E); } a.ds-chip:focus-visible { outline: 2px solid var(--up, #0D7680); outline-offset: 2px; } .ds-chip-on { background: var(--accent, #33302E); border-color: var(--accent, #33302E); color: var(--on-accent, #FFF1E5); }"
+      "css": ".ds-chip { display: inline-block; font-family: 'Libre Franklin', system-ui, sans-serif; border: 1px solid var(--line, #E1E1DD); color: var(--ink, #18181B); padding: 1px 8px; border-radius: 2px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin: 0 6px 4px 0; text-decoration: none; transition: border-color 150ms ease; } a.ds-chip:hover { border-color: var(--rule, #18181B); } a.ds-chip:focus-visible { outline: 2px solid var(--up, #087350); outline-offset: 2px; } .ds-chip-on { background: var(--accent, #18181B); border-color: var(--accent, #18181B); color: var(--on-accent, #F8F8F6); }"
     },
     {
       "name": "Ruled Section",
@@ -113,7 +113,7 @@
       "refersTo": "card",
       "description": "A section is a 2px ink rule and a serif title, never a box; rows split by hairlines.",
       "html": "<section class=\"ds-section\"><h2 class=\"ds-h\">Key statistics</h2><div class=\"ds-kv\"><span>Market cap</span><span>$3.41T</span></div><div class=\"ds-kv\"><span>P/E</span><span>33.8</span></div><div class=\"ds-kv\"><span>Beta</span><span>1.21</span></div></section>",
-      "css": ".ds-section { border-top: 2px solid var(--rule, #33302E); padding-top: 10px; font: 15px/1.5 'Libre Franklin', system-ui, sans-serif; color: var(--ink, #33302E); } .ds-h { font: 700 20px/1.2 'Source Serif 4', Georgia, serif; letter-spacing: -.005em; margin: 0 0 12px; } .ds-kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line, #DCCBBB); } .ds-kv:last-child { border-bottom: 0; } .ds-kv > span:first-child { color: var(--muted, #66605B); } .ds-kv > span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }"
+      "css": ".ds-section { border-top: 2px solid var(--rule, #18181B); padding-top: 10px; font: 15px/1.5 'Libre Franklin', system-ui, sans-serif; color: var(--ink, #18181B); } .ds-h { font: 700 20px/1.2 'Source Serif 4', Georgia, serif; letter-spacing: -.005em; margin: 0 0 12px; } .ds-kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line, #E1E1DD); } .ds-kv:last-child { border-bottom: 0; } .ds-kv > span:first-child { color: var(--muted, #5D5D66); } .ds-kv > span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }"
     },
     {
       "name": "Figures Row",
@@ -121,7 +121,7 @@
       "refersTo": "figure-cell",
       "description": "Four ruled cells under the headline: uppercase label, big serif figure, muted note. Direction carries a drawn triangle.",
       "html": "<div class=\"ds-figures\"><div><div class=\"ds-fig-label\">Price</div><span class=\"ds-fig\">$227.48</span><span class=\"ds-fig-sub\">Market closed</span></div><div><div class=\"ds-fig-label\">Nov 21 close</div><span class=\"ds-fig ds-down\"><svg viewBox=\"0 0 12 12\" width=\"0.8em\" height=\"0.8em\" aria-hidden=\"true\"><path d=\"M6 9.5 1.5 2.5h9Z\" fill=\"currentColor\"/></svg>−1.92 (−0.84%)</span></div><div><div class=\"ds-fig-label\">Expected move</div><span class=\"ds-fig\">±1.4%</span><span class=\"ds-fig-sub\">68% of closes land inside it</span></div><div><div class=\"ds-fig-label\">Next earnings</div><span class=\"ds-fig\">Jan 29</span><span class=\"ds-fig-sub\">Thursday, 2027</span></div></div>",
-      "css": ".ds-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule, #33302E); font-family: 'Libre Franklin', system-ui, sans-serif; color: var(--ink, #33302E); } .ds-figures > div { padding: 8px 16px 0 16px; border-right: 1px solid var(--line, #DCCBBB); min-width: 0; } .ds-figures > div:first-child { padding-left: 0; } .ds-figures > div:last-child { border-right: 0; } .ds-fig-label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted, #66605B); font-weight: 700; } .ds-fig { display: block; font: 700 30px/1.15 'Source Serif 4', Georgia, serif; letter-spacing: -.01em; margin-top: 2px; font-variant-numeric: tabular-nums lining-nums; } .ds-fig svg { vertical-align: -0.06em; } .ds-fig-sub { font-size: 13px; color: var(--muted, #66605B); } .ds-down { color: var(--down, #990F3D); } .ds-up { color: var(--up, #0D7680); }"
+      "css": ".ds-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule, #18181B); font-family: 'Libre Franklin', system-ui, sans-serif; color: var(--ink, #18181B); } .ds-figures > div { padding: 8px 16px 0 16px; border-right: 1px solid var(--line, #E1E1DD); min-width: 0; } .ds-figures > div:first-child { padding-left: 0; } .ds-figures > div:last-child { border-right: 0; } .ds-fig-label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted, #5D5D66); font-weight: 700; } .ds-fig { display: block; font: 700 30px/1.15 'Source Serif 4', Georgia, serif; letter-spacing: -.01em; margin-top: 2px; font-variant-numeric: tabular-nums lining-nums; } .ds-fig svg { vertical-align: -0.06em; } .ds-fig-sub { font-size: 13px; color: var(--muted, #5D5D66); } .ds-down { color: var(--down, #C8303A); } .ds-up { color: var(--up, #087350); }"
     },
     {
       "name": "Range Strip",
@@ -129,22 +129,22 @@
       "refersTo": "range-strip",
       "description": "Where the price sits inside the 68% and 95% bands, each labelled at its ends.",
       "html": "<div class=\"ds-range\"><div class=\"ds-range-track\"><div class=\"ds-r95\"></div><div class=\"ds-r68\"></div><div class=\"ds-rmark\"></div></div><div class=\"ds-range-ends\"><span>95% $221.10</span><span>$233.90</span></div></div>",
-      "css": ".ds-range { font: 12px 'Libre Franklin', system-ui, sans-serif; color: var(--muted, #66605B); font-variant-numeric: tabular-nums; } .ds-range-track { position: relative; height: 16px; margin: 3px 0 4px; } .ds-r95 { position: absolute; top: 2px; bottom: 2px; left: 0; right: 0; background: var(--band95, #F8DFCB); } .ds-r68 { position: absolute; top: 2px; bottom: 2px; left: 25%; width: 50%; background: var(--band68, #EFC7AA); } .ds-rmark { position: absolute; top: -2px; bottom: -2px; left: 46%; width: 3px; margin-left: -1.5px; background: var(--ink, #33302E); transition: left 250ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-range-ends { display: flex; justify-content: space-between; }"
+      "css": ".ds-range { font: 12px 'Libre Franklin', system-ui, sans-serif; color: var(--muted, #5D5D66); font-variant-numeric: tabular-nums; } .ds-range-track { position: relative; height: 16px; margin: 3px 0 4px; } .ds-r95 { position: absolute; top: 2px; bottom: 2px; left: 0; right: 0; background: var(--band95, #ECF0FA); } .ds-r68 { position: absolute; top: 2px; bottom: 2px; left: 25%; width: 50%; background: var(--band68, #D6E0F7); } .ds-rmark { position: absolute; top: -2px; bottom: -2px; left: 46%; width: 3px; margin-left: -1.5px; background: var(--ink, #18181B); transition: left 250ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-range-ends { display: flex; justify-content: space-between; }"
     }
   ],
   "narrative": {
     "northStar": "Tomorrow's Market Report",
-    "overview": "Every stock page is set as a financial newspaper's report on that stock: the expected move is the headline sentence, a serif dek explains it in plain words, a byline names the company, and the evidence follows in dense, ruled columns. The paper is salmon newsprint; ink, teal and claret do all the talking. Structure comes from rules, not boxes: a heavy ink line opens every section, hairlines separate rows, and a thin column rule divides the main column from the side column on wide screens.\n\nDensity is a newspaper's density. Tables are agate-small with uppercase grotesk headings, figures are big serif numerals in a ruled row, and white space is spent on rhythm between sections rather than padding inside cards. The world rejects the category's grid of identical white rounded cards with a single blue accent.\n\nDark mode is the evening edition: warm near-black paper, the same roles, teal and claret lifted so they hold contrast.",
+    "overview": "Every stock page is set as a financial newspaper's report on that stock: the expected move is the headline sentence, a serif dek explains it in plain words, a byline names the company, and the evidence follows in dense, ruled columns. The paper is a neutral near-white page; ink, green and red do all the talking. Structure comes from rules, not boxes: a heavy ink line opens every section, hairlines separate rows, and a thin column rule divides the main column from the side column on wide screens.\n\nDensity is a newspaper's density. Tables are agate-small with uppercase grotesk headings, figures are big serif numerals in a ruled row, and white space is spent on rhythm between sections rather than padding inside cards. The world rejects the category's grid of identical white rounded cards with a single blue accent.\n\nDark mode is the evening edition: warm near-black paper, the same roles, green and red lifted so they hold contrast.",
     "keyCharacteristics": [
-      "Salmon newsprint ground with ink text; teal for rises, claret for falls.",
+      "Salmon page ground with ink text; green for rises, red for falls.",
       "Serif (Source Serif 4) for headlines, deks and big figures; grotesk (Libre Franklin) for labels, tables, controls.",
       "Heavy ink rules open sections; hairlines between rows; no card boxes.",
       "Corners are square or barely softened (2px); shadows only on floating layers.",
       "Up and down always carry a drawn triangle, never colour alone."
     ],
     "rules": [
-      { "name": "The Three Inks Rule", "body": "Ink carries text and controls, teal carries rises, claret carries falls. No other hue appears outside a chart series.", "section": "colors" },
-      { "name": "The Arrow Rule", "body": "Teal or claret never stands alone: every direction carries the drawn up or down triangle and a sign, with screen-reader text.", "section": "colors" },
+      { "name": "The Three Inks Rule", "body": "Ink carries text and controls, green carries rises, red carries falls. No other hue appears outside a chart series.", "section": "colors" },
+      { "name": "The Arrow Rule", "body": "Green or red never stands alone: every direction carries the drawn up or down triangle and a sign, with screen-reader text.", "section": "colors" },
       { "name": "The Evening Edition Rule", "body": "Dark mode swaps every role for its evening-* token, never reinvents roles. Bands deepen so they still read apart on the dark paper.", "section": "colors" },
       { "name": "The Serif Carries the Story Rule", "body": "Headlines, deks, section heads and the big figures are serif. Labels, tables, controls and navigation are grotesk. A number that is the point of a block is serif; a number in a table is grotesk with tabular figures.", "section": "typography" },
       { "name": "The Tabular Numbers Rule", "body": "Every figure, table and key-value uses tabular lining numerals so columns align.", "section": "typography" },
@@ -153,7 +153,7 @@
     "dos": [
       "**Do** open every section with a 2px ink rule and a 20px serif title, and page-level breaks with a 4px ink rule.",
       "**Do** separate rows with 1px hairlines and remove the rule on the last row.",
-      "**Do** fill active and pressed controls with ink and newsprint text; keep teal and claret for direction.",
+      "**Do** fill active and pressed controls with ink and page text; keep green and red for direction.",
       "**Do** pair every rise or fall with the drawn triangle icon, a sign and screen-reader text.",
       "**Do** draw icons from the shared 12-unit SVG set (1.6 stroke or solid fill, 0.8em, sitting on the baseline).",
       "**Do** use the light sheet, a 1px ink border and the floating-layer shadow for anything that floats.",

@@ -23,7 +23,7 @@ from research.earnings.events import cik_map, sec_json
 OUT = Path("sec_8k")
 SINCE = "2016-06-01"
 MAX_CHARS = 40_000
-MIN_GAP = 0.2  # 5 a second: leaves room under the SEC's 10 for the website's own SEC calls on the same IP
+MIN_GAP = 0.125  # 8 a second: leaves room under the SEC's 10 for the website's own SEC calls on the same IP
 
 
 class Sec:

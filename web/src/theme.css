@@ -1,32 +1,33 @@
-/* Market Pages: the stock page set as tomorrow's market report. Salmon newsprint, serif headlines, dense ruled
-   columns. Teal carries rises, claret carries falls, ink carries every control. Dark mode is the evening edition. */
+/* Market Pages: the stock page set as tomorrow's market report, on a neutral modern ground. Serif headlines, dense
+   ruled columns. Green carries rises, red carries falls, a single blue carries the price line, ink carries every
+   control. Dark mode is near-black, not brown. */
 :root {
-  --bg: #FFF1E5;        /* salmon newsprint */
-  --surface: #FFF8F1;   /* menus, tooltips, inputs: a lighter sheet laid on the page */
-  --tint: #F2DFCE;      /* shaded panels and table stripes */
-  --line: #DCCBBB;      /* hairlines between rows */
-  --rule: #33302E;      /* the heavy rule above every section */
-  --ink: #33302E;
-  --muted: #66605B;     /* 5.7:1 on the paper */
-  --accent: #33302E;    /* controls are ink, like the paper's furniture */
-  --accent-soft: #F2DFCE;
-  --on-accent: #FFF1E5;
-  --up: #0D7680;
-  --down: #990F3D;
-  --nav-bg: #FFF1E5;
-  --nav-ink: #33302E;
-  --nav-muted: #66605B;
-  --nav-accent: #33302E;
-  --ph-line: #B8A796;
-  --ph-a: #FBE8D8;
-  --ph-b: #F7DFCC;
-  --seg-2: #1F5C99;
-  --seg-3: #C9B6A4;
-  --chart-a: #0D7680;
-  --chart-b: #C4762B;
-  --band68: #EFC7AA;
-  --band95: #F8DFCB;
-  --raise: 0 6px 20px rgba(51, 48, 46, .16);
+  --bg: #F8F8F6;        /* near-white page, a hair warm so serif type doesn't look clinical */
+  --surface: #FFFFFF;   /* menus, tooltips, inputs */
+  --tint: #EEEEEB;      /* shaded panels and table stripes */
+  --line: #E1E1DD;      /* hairlines between rows */
+  --rule: #18181B;      /* the heavy rule above every section */
+  --ink: #18181B;
+  --muted: #5D5D66;     /* 6.1:1 on the page */
+  --accent: #18181B;    /* controls are ink */
+  --accent-soft: #EEEEEB;
+  --on-accent: #F8F8F6;
+  --up: #087350;        /* 4.8:1 even on the shaded panel */
+  --down: #C8303A;
+  --nav-bg: #F8F8F6;
+  --nav-ink: #18181B;
+  --nav-muted: #5D5D66;
+  --nav-accent: #18181B;
+  --ph-line: #C4C4BF;
+  --ph-a: #F0F0ED;
+  --ph-b: #E8E8E4;
+  --seg-2: #2E5FD9;
+  --seg-3: #C9C9C4;
+  --chart-a: #2E5FD9;   /* the price line: blue, so it never reads as up or down */
+  --chart-b: #B45F06;
+  --band68: #D6E0F7;
+  --band95: #ECF0FA;
+  --raise: 0 6px 20px rgba(24, 24, 27, .12);
   --radius: 2px;
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --sans: "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -35,45 +36,45 @@
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #1C1917;
-  --surface: #26221F;
-  --tint: #2C2622;
-  --line: #433A33;
-  --rule: #E9DDD1;
-  --ink: #F3E9DF;
-  --muted: #BCAE9F;
-  --accent: #F3E9DF;
-  --accent-soft: #352E29;
-  --on-accent: #1C1917;
-  --up: #4DB6BC;
-  --down: #DB5874;     /* claret lifted for the dark paper: 4.9:1, not candy pink */
-  --nav-bg: #1C1917;
-  --nav-ink: #F3E9DF;
-  --nav-muted: #BCAE9F;
-  --nav-accent: #F3E9DF;
-  --ph-line: #5A4E45;
-  --ph-a: #241F1C;
-  --ph-b: #2A2420;
-  --seg-2: #7AA7D6;
-  --seg-3: #6B5D52;
-  --chart-a: #4DB6BC;
-  --chart-b: #E3A35F;
-  --band68: #7D5B43;   /* bands have to read apart on the dark paper */
-  --band95: #45362B;
-  --raise: 0 6px 20px rgba(0, 0, 0, .5);
+  --bg: #111113;
+  --surface: #1A1A1D;
+  --tint: #212125;
+  --line: #2E2E33;
+  --rule: #EDEDF0;
+  --ink: #EDEDF0;
+  --muted: #A0A0AB;
+  --accent: #EDEDF0;
+  --accent-soft: #26262B;
+  --on-accent: #111113;
+  --up: #3CC48F;
+  --down: #F2646C;
+  --nav-bg: #111113;
+  --nav-ink: #EDEDF0;
+  --nav-muted: #A0A0AB;
+  --nav-accent: #EDEDF0;
+  --ph-line: #45454C;
+  --ph-a: #18181B;
+  --ph-b: #1F1F23;
+  --seg-2: #7AA2FF;
+  --seg-3: #4A4A52;
+  --chart-a: #7AA2FF;
+  --chart-b: #E9A04B;
+  --band68: #24345C;   /* bands have to read apart on the dark page */
+  --band95: #1A2238;
+  --raise: 0 6px 20px rgba(0, 0, 0, .55);
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html { scrollbar-color: var(--ph-line) transparent; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); }
-::selection { background: color-mix(in srgb, var(--up) 28%, transparent); color: var(--ink); }
+::selection { background: color-mix(in srgb, var(--chart-a) 24%, transparent); color: var(--ink); }
 ::placeholder { color: var(--muted); opacity: 1; }
 p, li { text-wrap: pretty; }
 h1, h2, h3 { text-wrap: balance; }
 button, input { font: inherit; }
 a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--up); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--chart-a); outline-offset: 2px; }
 .num { font-variant-numeric: tabular-nums lining-nums; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -91,6 +92,14 @@ a { color: var(--ink); text-decoration: underline; text-decoration-color: color-
 .nav-link[aria-current="page"] { color: var(--nav-ink) !important; border-bottom-color: var(--rule); }
 .nav-btn { background: transparent; color: var(--nav-ink); border: 1px solid var(--rule); border-radius: var(--radius); padding: 6px 12px; cursor: pointer; font-size: 13px; font-weight: 600; transition: background-color var(--fast) ease, transform var(--fast) var(--ease-out); }
 .spacer { flex: 1; }
+.nav-tools { display: flex; align-items: center; gap: 10px; }
+/* mid widths: tighten the masthead so links, search and tools stay on one line, theme toggle shows its icon only */
+@media (min-width: 601px) and (max-width: 1199px) {
+  .nav-in { gap: 10px 20px; }
+  .nav-links { gap: 6px 16px; }
+  .nav-in > .search { flex-basis: 140px; min-width: 0; }
+  .nav-btn-label { display: none; }
+}
 @media (max-width: 600px) {
   .nav-in { padding: 10px 16px; gap: 8px 12px; }
   .logo { font-size: 20px; }
@@ -102,7 +111,7 @@ a { color: var(--ink); text-decoration: underline; text-decoration-color: color-
 .search { position: relative; display: flex; flex: 1 1 240px; max-width: 420px; }
 .search-field { position: relative; flex: 1; min-width: 0; display: flex; }
 .search input { flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid var(--rule); border-right: 0; border-radius: var(--radius) 0 0 var(--radius); background: var(--surface); color: var(--ink); }
-.search input:focus, .search input:focus-visible { outline: 2px solid var(--up); outline-offset: -2px; }
+.search input:focus, .search input:focus-visible { outline: 2px solid var(--chart-a); outline-offset: -2px; }
 .search input[aria-invalid="true"] { border-color: var(--down); }
 .search > button { padding: 8px 16px; border: 1px solid var(--rule); border-radius: 0 var(--radius) var(--radius) 0; background: var(--accent); color: var(--on-accent); cursor: pointer; font-weight: 600; transition: transform var(--fast) var(--ease-out); }
 .search > button:focus-visible { outline-offset: 2px; }

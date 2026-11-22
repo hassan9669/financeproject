@@ -77,7 +77,7 @@ function earningsSession(earnings, analyst, sessions) {
 }
 
 // On an earnings reaction day the ordinary band covers about half of moves; the band from the stock's own last 8
-// earnings moves covered 97% at 1.96x in this project's research, so that is the forecast shown instead
+// earnings moves (multipliers calibrated in research/earnings/band_calibration.py) is the forecast shown instead
 function earningsForecast(f, q, earnings, analyst, sessions) {
   const band = earnings?.earnings_band;
   if (!f || !band || earningsSession(earnings, analyst, sessions) !== f.session) return f;

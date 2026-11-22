@@ -114,16 +114,19 @@ export default function NavBar({ theme, onToggleTheme, watchlist }) {
         </nav>
         <span className="spacer" />
         {path !== "/" && <SearchBox />}
-        <AlertsMenu />
-        <WatchlistMenu watchlist={watchlist} />
-        <button
-          className="nav-btn"
-          onClick={onToggleTheme}
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-        >
-          <Icon name={theme === "dark" ? "sun" : "moon"} size={13} /> {theme === "dark" ? "Light" : "Dark"}
-        </button>
+        <div className="nav-tools">
+          <AlertsMenu />
+          <WatchlistMenu watchlist={watchlist} />
+          <button
+            className="nav-btn"
+            onClick={onToggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          >
+            <Icon name={theme === "dark" ? "sun" : "moon"} size={13} />
+            <span className="nav-btn-label"> {theme === "dark" ? "Light" : "Dark"}</span>
+          </button>
+        </div>
       </div>
     </header>
   );
