@@ -184,6 +184,7 @@ function amount(t) {
 // House members' trades from their Periodic Transaction Reports
 function Congress({ ticker }) {
   const { data, error } = useData(paths.congress(ticker));
+  const [limit, setLimit] = useState(10);
   if (!data) return <Card title="Congress trades"><Loading height={220} error={error} /></Card>;
   const cov = data.coverage;
   return (
@@ -205,7 +206,7 @@ function Congress({ ticker }) {
                 </tr>
               </thead>
               <tbody>
-                {data.trades.map((t, i) => (
+                {data.trades.slice(0, limit).map((t, i) => (
                   <tr key={`${t.doc_id}-${i}`}>
                     <td>
                       {t.member}
@@ -225,6 +226,11 @@ function Congress({ ticker }) {
               </tbody>
             </table>
           </div>
+          {data.trades.length > limit && (
+            <button className="btn btn-small" style={{ marginTop: 12 }} onClick={() => setLimit(limit + 20)}>
+              Show more ({data.trades.length - limit} left)
+            </button>
+          )}
         </>
       ) : (
         <p className="muted">No House member reported trading {ticker} in the last 12 months.</p>

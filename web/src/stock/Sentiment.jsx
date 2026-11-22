@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { paths, useData } from "../api.js";
-import { Card, Loading } from "../components/ui.jsx";
+import { Card, Loading, Toggle } from "../components/ui.jsx";
 import { fmtDate, pct, timeAgo } from "../format.js";
 import { PALETTE } from "../theme.js";
 import { Guidance, RegulatoryPressure } from "./Regulatory.jsx";
@@ -32,8 +33,28 @@ export function NewsList({ items, limit = 50 }) {
   );
 }
 
+// The stock's recent stories: 15 at a time, filterable by outlet, instead of one 50-story wall
+function SourceFilter({ items, source, onPick }) {
+  const counts = new Map();
+  for (const n of items) if (n.source) counts.set(n.source, (counts.get(n.source) ?? 0) + 1);
+  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  if (top.length < 2) return null;
+  return (
+    <div className="tabs" role="group" aria-label="Filter by outlet" style={{ marginTop: 12 }}>
+      <Toggle on={!source} onClick={() => onPick(null)}>All {items.length}</Toggle>
+      {top.map(([s, n]) => (
+        <Toggle key={s} on={source === s} onClick={() => onPick(source === s ? null : s)}>
+          <span style={{ textTransform: "capitalize" }}>{s}</span> {n}
+        </Toggle>
+      ))}
+    </div>
+  );
+}
+
 function News({ ticker, theme }) {
   const { data, error } = useData(paths.news(ticker));
+  const [source, setSource] = useState(null);
+  const [limit, setLimit] = useState(15);
   const C = PALETTE[theme];
   if (!data) return <Card title="News coverage"><Loading error={error} /></Card>;
   const days = perDay(data.items);
@@ -57,7 +78,19 @@ function News({ ticker, theme }) {
         Articles per day for the latest {data.items.length} stories mentioning {ticker}. Scoring each story as positive,
         negative or neutral needs a sentiment model.
       </p>
-      {data.items.length ? <NewsList items={data.items} /> : <p className="muted">No recent stories mention {ticker}.</p>}
+      {data.items.length ? (
+        <>
+          <SourceFilter items={data.items} source={source} onPick={(s) => { setSource(s); setLimit(15); }} />
+          <NewsList items={source ? data.items.filter((n) => n.source === source) : data.items} limit={limit} />
+          {(source ? data.items.filter((n) => n.source === source) : data.items).length > limit && (
+            <button className="btn btn-small" style={{ marginTop: 12 }} onClick={() => setLimit(limit + 15)}>
+              Show more stories
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="muted">No recent stories mention {ticker}.</p>
+      )}
     </Card>
   );
 }
@@ -78,7 +111,7 @@ function RatingBar({ r }) {
   const seg = (n, color) => n > 0 && <div style={{ flex: n, background: color }} />;
   return (
     <div
-      style={{ display: "flex", height: 10, borderRadius: 99, overflow: "hidden", border: "1px solid var(--line)" }}
+      style={{ display: "flex", height: 10, overflow: "hidden", border: "1px solid var(--line)" }}
       role="img"
       aria-label={`${s.buy} buy, ${s.hold} hold, ${s.sell} sell`}
     >

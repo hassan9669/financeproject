@@ -35,7 +35,18 @@ function Tip({ active, payload, metric }) {
   );
 }
 
-export default function EarningsHistory({ financials, earnings, theme }) {
+// Finnhub's free tier has EPS against consensus for the last 4 quarters, keyed by quarter end. A release belongs to the
+// quarter that ended 10 to 110 days before it.
+function surpriseFor(released, quarters) {
+  const day = Date.parse(released.slice(0, 10));
+  return quarters?.find((q) => {
+    const gap = (day - Date.parse(q.period)) / 86_400_000;
+    return gap >= 10 && gap <= 110;
+  });
+}
+
+export default function EarningsHistory({ financials, earnings, analyst, theme }) {
+  const quarters = analyst?.beat?.quarters;
   const [metric, setMetric] = useState("eps");
   const [period, setPeriod] = useState("quarterly");
   const [full, setFull] = useState(false);
@@ -103,8 +114,8 @@ export default function EarningsHistory({ financials, earnings, theme }) {
       </div>
       {body}
       <p className="note">
-        Reported figures from SEC filings. Q4 is the annual figure minus the first three quarters. Analyst estimates and
-        beat or miss labels need an estimates data source.
+        Reported figures from SEC filings. Q4 is the annual figure minus the first three quarters. Beat or miss against
+        the consensus EPS estimate covers the last 4 quarters, the history Finnhub&apos;s free tier keeps.
       </p>
 
       {reports.length > 0 && (
@@ -115,6 +126,7 @@ export default function EarningsHistory({ financials, earnings, theme }) {
                 <th>Released</th>
                 <th className="hide-sm">Quarter</th>
                 <th className="r">EPS</th>
+                <th className="r">vs consensus</th>
                 <th className="r hide-sm">Revenue</th>
                 <th className="r">Next-session move</th>
               </tr>
@@ -128,6 +140,17 @@ export default function EarningsHistory({ financials, earnings, theme }) {
                   </td>
                   <td className="hide-sm">{r.quarter ?? "n/a"}</td>
                   <td className="r num">{r.eps != null ? money(r.eps) : "n/a"}</td>
+                  <td className="r small">
+                    {(() => {
+                      const s = surpriseFor(r.released, quarters);
+                      if (!s) return <span className="muted">n/a</span>;
+                      return (
+                        <span className={s.beat ? "up" : "down"} title={`Adjusted EPS ${money(s.actual)} vs consensus ${money(s.estimate)}`}>
+                          {s.beat ? "Beat" : "Miss"} <span className="muted num">{money(s.estimate)}</span>
+                        </span>
+                      );
+                    })()}
+                  </td>
                   <td className="r num hide-sm">{compactMoney(r.revenue) ?? "n/a"}</td>
                   <td className="r">{r.reaction ? <Move frac={r.reaction.move} /> : <span className="muted">n/a</span>}</td>
                 </tr>

@@ -36,7 +36,7 @@ export default function Overview({ ticker, quote, bands, profile, theme, earning
 
       <div className="row ruled">
         <div className="main">
-          <EarningsHistory financials={financials} earnings={earnings} theme={theme} />
+          <EarningsHistory financials={financials} earnings={earnings} analyst={analyst.data} theme={theme} />
         </div>
         <div className="side"><KeyStats ticker={ticker} quote={quote} analyst={analyst.data} /></div>
       </div>

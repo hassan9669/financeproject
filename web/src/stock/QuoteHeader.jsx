@@ -63,6 +63,36 @@ function forecast(q, bands) {
   return { lo68, hi68, lo95, hi95, session, today: session === q.session, move: (hi68 - lo68) / 2 / ((hi68 + lo68) / 2) };
 }
 
+// The session that first trades on the next earnings release: the release day itself before the open, the session
+// after it after the close. Finnhub writes the time as bmo/amc/dmh; our estimate writes it out in words.
+function earningsSession(earnings, analyst, sessions) {
+  const cal = analyst?.next;
+  const est = earnings?.next;
+  const date = cal?.date ?? est?.date;
+  if (!date) return null;
+  const hour = cal?.date ? cal.hour : est?.timing === "after close" ? "amc" : est?.timing === "before open" ? "bmo" : null;
+  const i = sessions.findIndex((s) => s >= date);
+  if (i < 0) return null;
+  return hour === "amc" ? (sessions[i] === date ? sessions[i + 1] ?? null : sessions[i]) : sessions[i];
+}
+
+// On an earnings reaction day the ordinary band covers about half of moves; the band from the stock's own last 8
+// earnings moves covered 97% at 1.96x in this project's research, so that is the forecast shown instead
+function earningsForecast(f, q, earnings, analyst, sessions) {
+  const band = earnings?.earnings_band;
+  if (!f || !band || earningsSession(earnings, analyst, sessions) !== f.session) return f;
+  const mid = (f.lo68 + f.hi68) / 2;
+  return {
+    ...f,
+    earnings: true,
+    events: band.events,
+    move: band["68"],
+    lo68: mid * (1 - band["68"]), hi68: mid * (1 + band["68"]),
+    lo95: mid * (1 - band["95"]), hi95: mid * (1 + band["95"]),
+    ordinary: f.move,
+  };
+}
+
 // Where the price sits inside the 68% and 95% ranges, each band labelled at its own ends
 function RangeStrip({ q, f }) {
   const lo = Math.min(f.lo95, q.price);
@@ -115,7 +145,7 @@ export default function QuoteHeader({ ticker, quote, bands, profile, indices, wa
   const q = quote.data;
   const p = profile.data;
   const saved = watchlist.has(ticker);
-  const f = q && bands ? forecast(q, bands) : null;
+  const f = q && bands ? earningsForecast(forecast(q, bands), q, earnings?.data, analyst?.data, bands.sessions) : null;
   const who = p ? shortName(p.name) : ticker;
   const when = f ? (f.today ? "today" : `on ${weekday(f.session)}`) : "";
   const fell = q && q.change < 0;
@@ -125,13 +155,24 @@ export default function QuoteHeader({ ticker, quote, bands, profile, indices, wa
     <section className="quote">
       {/* keyed so the headline settles in again when the forecast sentence replaces the ticker */}
       <h1 className="quote-headline" key={f ? "story" : "plain"}>
-        {f ? `${who} expected to move ${pct1(f.move)}% ${when}` : p ? p.name : ticker}
+        {f ? `${who} expected to move ${pct1(f.move)}% ${when}${f.earnings ? " on earnings" : ""}` : p ? p.name : ticker}
       </h1>
 
       {q && f && (
         <p className="quote-dek">
-          The volatility model puts {f.today ? "today's" : `${weekday(f.session)}'s`} close between{" "}
-          <strong>{money(f.lo68)} and {money(f.hi68)}</strong> about two days in three. The stock{" "}
+          {f.earnings ? (
+            <>
+              {weekday(f.session)} is the first session after earnings, so the range comes from the stock&apos;s last{" "}
+              {f.events} earnings-day moves, not the ordinary ±{pct1(f.ordinary)}%: the close lands between{" "}
+              <strong>{money(f.lo68)} and {money(f.hi68)}</strong> about two times in three.
+            </>
+          ) : (
+            <>
+              The volatility model puts {f.today ? "today's" : `${weekday(f.session)}'s`} close between{" "}
+              <strong>{money(f.lo68)} and {money(f.hi68)}</strong> about two days in three.
+            </>
+          )}{" "}
+          The stock{" "}
           {fell ? "fell" : "rose"} <strong>{Math.abs(q.change_pct).toFixed(2)}%</strong> to{" "}
           <strong>{money(q.price)}</strong> {q.status === "open" ? "so far today" : `on ${weekday(q.session)}`}.
         </p>
@@ -174,7 +215,7 @@ export default function QuoteHeader({ ticker, quote, bands, profile, indices, wa
             )}
           </div>
           <div>
-            <div className="fig-label">Expected move{f && !f.today ? `, ${dayLabel(f.session)}` : ""}</div>
+            <div className="fig-label">{f?.earnings ? "Earnings-day move" : "Expected move"}{f && !f.today ? `, ${dayLabel(f.session)}` : ""}</div>
             <span className="fig num">{f ? `±${pct1(f.move)}%` : "…"}</span>
             <span className="fig-sub">68% of closes land inside it</span>
           </div>

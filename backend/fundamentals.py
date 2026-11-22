@@ -391,9 +391,9 @@ def release_times(filings_list: list[dict]) -> list[pd.Timestamp]:
           if f["form"] == "8-K" and "2.02" in (f.get("items") or "")]  # fmt: skip
     if not ts:
         return []
-    s = pd.Series(ts)
-    if (s.dt.hour + s.dt.minute / 60).median() > 18:  # EDGAR sometimes stores UTC: convert to Eastern
-        s = s.dt.tz_localize("UTC").dt.tz_convert("America/New_York").dt.tz_localize(None)
+    # acceptanceDateTime is always UTC (JPM's 6:30am ET releases read 10:30Z). The old rule converted only when the
+    # median hour was after 18:00, which left every pre-market reporter labelled "during market hours".
+    s = pd.Series(ts).dt.tz_localize("UTC").dt.tz_convert("America/New_York").dt.tz_localize(None)
     return sorted(s)
 
 
@@ -440,10 +440,15 @@ def earnings(ticker: str, md: CachedProvider) -> dict:
             "reaction": reaction(ts, closes) if not closes.empty else None,
         })  # fmt: skip
     moves = [abs(r["reaction"]["move"]) for r in reports[-8:] if r["reaction"]]
+    # The earnings-day band: the ordinary volatility band covers only about half of earnings days, while one built from
+    # the stock's own last 8 earnings moves (RMS, at least 4) covered 97% at 1.96x out of sample
+    # (research/volatility/validate_on_stocks.py). 68% uses 1x, 95% uses 1.96x, as fractions of the price.
+    sd = float(np.sqrt(np.mean(np.square(moves)))) if len(moves) >= 4 else None
     return {
         "ticker": ticker.upper(),
         "reports": reports,
         "avg_abs_move_8": round(float(np.mean(moves)), 6) if len(moves) >= 4 else None,
+        "earnings_band": {"68": round(sd, 6), "95": round(1.96 * sd, 6), "events": len(moves)} if sd else None,
         "next": next_report([pd.Timestamp(r["released"]) for r in reports]),
     }
 

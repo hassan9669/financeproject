@@ -139,3 +139,13 @@ def test_search_matches_words_and_ignores_suffix_spelling(monkeypatch):
     assert tickers("apple inc") == ["AAPL", "APLE"]
     assert tickers("J.P. Morgan") == ["JPM"]
     assert tickers("zzzz nothing") == []
+
+
+def test_release_times_are_utc_for_every_reporter():
+    from backend.fundamentals import release_times, timing
+
+    pre_market = [{"form": "8-K", "items": "2.02,9.01", "acceptanceDateTime": "2026-10-13T10:30:38.000Z"}]  # JPM
+    after_close = [{"form": "8-K", "items": "2.02", "acceptanceDateTime": "2026-11-02T21:30:23.000Z"}]  # AAPL
+    assert [timing(t) for t in release_times(pre_market)] == ["before open"]
+    assert [timing(t) for t in release_times(after_close)] == ["after close"]
+    assert release_times(pre_market)[0].hour == 6
