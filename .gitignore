@@ -32,3 +32,7 @@ CLAUDE.md
 news_archive/
 sec_8k/
 finnhub_news/
+
+sec_8k_download.log*
+sentiment_8k.joblib
+backend_server.log*

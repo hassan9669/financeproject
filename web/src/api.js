@@ -25,6 +25,7 @@ export const paths = {
   segments: (t) => `/segments/${enc(t)}`,
   guidance: (t) => `/guidance/${enc(t)}`,
   regulatory: (t) => `/regulatory/${enc(t)}`,
+  filingTone: (t) => `/filing-tone/${enc(t)}`,
   indices: (t) => `/indices/${enc(t)}`,
   stats: (t) => `/stats/${enc(t)}`,
   short: (t) => `/short/${enc(t)}`,

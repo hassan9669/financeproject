@@ -5,6 +5,7 @@ import Browse from "./pages/Browse.jsx";
 import Home from "./pages/Home.jsx";
 import { EarningsPage, TopPage } from "./pages/Top.jsx";
 import SideRail from "./components/SideRail.jsx";
+import { Link } from "./components/Link.jsx";
 import { navigate, stockPath, typing, useLocation } from "./router.js";
 import StockPage from "./stock/StockPage.jsx";
 import { useTheme } from "./theme.js";
@@ -15,8 +16,10 @@ const STOCK = /^\/stock\/([^/]+)(?:\/(financials|ownership|sentiment))?\/?$/;
 function NotFound() {
   return (
     <main className="wrap">
-      <h1>Page not found</h1>
-      <p className="muted">Search for a ticker above, or go back to the home page.</p>
+      <h1 className="page-h">Page not found</h1>
+      <p className="quote-dek">
+        Nothing lives at this address. Search for a ticker above, or <Link to="/">go to the home page</Link>.
+      </p>
     </main>
   );
 }
@@ -35,7 +38,8 @@ export default function App() {
 
   useEffect(() => {
     const titles = { "/browse": "Browse stocks", "/top": "Top 10 stocks", "/earnings": "Earnings this week" };
-    if (!path.startsWith("/stock/")) document.title = titles[path] ?? "Stock overview";
+    const home = { "/": "Expected Move" };
+    if (!path.startsWith("/stock/")) document.title = titles[path] ?? home[path] ?? "Page not found";
   }, [path]);
 
   // "/" jumps to search from anywhere, unless you are already typing somewhere

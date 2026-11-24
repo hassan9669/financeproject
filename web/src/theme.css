@@ -80,6 +80,7 @@ a { color: var(--ink); text-decoration: underline; text-decoration-color: color-
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 .num { font-variant-numeric: tabular-nums lining-nums; }
 .signal { color: var(--signal); }  /* the expected move, wherever it is stated */
+.pending { color: var(--muted); }  /* a figure still on its way: holds its place, claims nothing */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 

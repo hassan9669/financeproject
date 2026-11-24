@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Change, Icon, Slot } from "../components/ui.jsx";
+import { Change, Icon } from "../components/ui.jsx";
 import { money, companyName } from "../format.js";
 import { useRoll } from "../motion.js";
 import { paths, useData } from "../api.js";
@@ -141,7 +141,7 @@ function SplitNote({ ticker, q }) {
   );
 }
 
-export default function QuoteHeader({ ticker, quote, bands, profile, indices, watchlist, earnings, analyst }) {
+export default function QuoteHeader({ ticker, quote, bands, bandsError, profile, indices, watchlist, earnings, analyst }) {
   const q = quote.data;
   const p = profile.data;
   const saved = watchlist.has(ticker);
@@ -154,18 +154,29 @@ export default function QuoteHeader({ ticker, quote, bands, profile, indices, wa
   return (
     <section className="quote">
       {/* keyed so the headline settles in again when the forecast sentence replaces the ticker */}
-      <h1 className="quote-headline" key={f ? "story" : "plain"}>
+      <h1 className="quote-headline" key={f ? "story" : "plain"} aria-busy={!f && !bandsError}>
         {f ? (
           <>
             {who} expected to move <span className="signal">{pct1(f.move)}%</span> {when}
             {f.earnings ? " on earnings" : ""}
           </>
-        ) : p ? (
-          companyName(p.name)
+        ) : bandsError ? (
+          p ? companyName(p.name) : ticker
         ) : (
-          ticker
+          // the sentence keeps its shape while the model's range loads, so nothing jumps when the number lands
+          <>
+            {who} expected to move <span className="pending">…</span>
+          </>
         )}
       </h1>
+
+      {!f && (
+        <p className="quote-dek">
+          {bandsError
+            ? `No expected move for ${ticker}: ${bandsError.status === 404 ? "too little price history for the volatility model" : bandsError.message}.`
+            : "Working out the range from the volatility model…"}
+        </p>
+      )}
 
       {q && f && (
         <p className="quote-dek">
@@ -191,7 +202,7 @@ export default function QuoteHeader({ ticker, quote, bands, profile, indices, wa
 
       <div className="byline">
         <span className="tk">{ticker}</span>
-        <span className="name">{p ? companyName(p.name) : profile.error ? <Slot>[Company name]</Slot> : "…"}</span>
+        <span className="name">{p ? companyName(p.name) : profile.error ? null : "…"}</span>
         {p?.exchange && (
           <Link className="chip" to={`/browse?family=${encodeURIComponent(p.exchange)}`}>{p.exchange}</Link>
         )}
@@ -225,7 +236,7 @@ export default function QuoteHeader({ ticker, quote, bands, profile, indices, wa
           </div>
           <div>
             <div className="fig-label">{f?.earnings ? "Earnings-day move" : "Expected move"}{f && !f.today ? `, ${dayLabel(f.session)}` : ""}</div>
-            <span className="fig num signal">{f ? `±${pct1(f.move)}%` : "…"}</span>
+            <span className="fig num signal">{f ? `±${pct1(f.move)}%` : bandsError ? "n/a" : "…"}</span>
             <span className="fig-sub">68% of closes land inside it</span>
           </div>
           <div>
@@ -243,7 +254,15 @@ export default function QuoteHeader({ ticker, quote, bands, profile, indices, wa
           {quote.error.status === 404 ? `No market data for ${ticker}. Check the ticker.` : quote.error.message}
         </div>
       ) : (
-        <div className="big muted" style={{ marginTop: 12 }}>…</div>
+        // the row keeps its labels while the quote loads, so the reader knows what is coming and nothing shifts
+        <div className="figures" aria-busy="true">
+          {["Price", "Today", "Expected move", "Next earnings"].map((label) => (
+            <div key={label}>
+              <div className="fig-label">{label}</div>
+              <span className="fig pending">…</span>
+            </div>
+          ))}
+        </div>
       )}
 
       {q && f && <RangeStrip q={q} f={f} />}

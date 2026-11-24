@@ -8,32 +8,47 @@ close to that day's close; after the close -> that close to the next; during the
 Model: TF-IDF on words and word pairs (digits folded to 0) into a ridge regression on the clipped excess return.
 It trains in minutes on a CPU and can be read: its heaviest words are printed.
 
+Company words are dropped: a term is removed when more than CONC of the training filings using it come from one
+company. The first run (no filter) put names like "venaxis", "whiting" and "enphase" among its heaviest words, i.e.
+it learned which companies rose in 2017-2021, not tone. The filter share and the ridge strength are tuned inside
+discovery only (fit before 2020, judged on 2020-2021), then the chosen model is refit on all of discovery.
+
 Pre-registered (written before the data was downloaded): train 2017-2021, test 2022-2026, frozen after training.
   A. Reads news correctly: Spearman correlation between score and the reaction it was trained to explain, on the test
      years. PASS if > 0 with t > 3 (t from the monthly mean of correlations, so news clusters don't inflate it).
   B. Predicts: the same score against the next 5 sessions' excess return after the reaction window. PASS if t > 3.
      B is what trading needs; A is what the website's gauge needs. Both are reported for earnings releases (item
      2.02) and for all other 8-Ks separately.
+  Run 1 (2026-11-24, no company filter, alpha 3): all/A PASS t 4.23, other/A PASS t 3.40, earnings/A FAIL t 1.92,
+  every B FAIL. Run 2 tuned the filter inside discovery: no filter won (2020-2021 t 4.26 vs 4.16 at conc 0.25, a
+  tie), so the frozen model and its test numbers are run 1's. Company names carry little weight in practice.
+
+The frozen model (vectoriser, kept columns, ridge) is saved to MODEL_PATH for the website.
 
     python -m research.sentiment.eightk_model
 """
-import re
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
+from scipy import sparse
 from scipy.stats import spearmanr
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import Ridge
 
+from backend.data_sources.filing_tone import MAX_CHARS, clean  # one copy: the site scores with it
 from research.common import T_CRIT, alpaca_daily_closes, tstat, verdict
 from research.earnings.events import cik_map, windows
 
 DOCS = Path("sec_8k")
 TRAIN_END = pd.Timestamp("2022-01-01")
 CLIP = 0.20          # winsorise reactions at +-20% so a handful of takeovers do not drive the fit
-MAX_CHARS = 8_000    # the lead of a release carries its tone; the tables further down mostly do not
 DRIFT = 5
+TUNE_END = pd.Timestamp("2020-01-01")  # inside discovery: fit before, judge on 2020-2021
+ALPHAS = [1.0, 3.0, 10.0, 30.0]
+CONCS = [1.0, 0.5, 0.25]  # 1.0 = no filter
+MODEL_PATH = Path("sentiment_8k.joblib")
 
 
 def load_docs() -> pd.DataFrame:
@@ -44,14 +59,6 @@ def load_docs() -> pd.DataFrame:
     df = df[df["text"].str.len() > 200].copy()
     df["accepted_et"] = df["accepted"].dt.tz_convert("America/New_York").dt.tz_localize(None)
     return df
-
-
-def clean(text: str, document: str) -> str:
-    if document == "8-K":  # drop the cover page: start at the first item heading
-        m = re.search(r"Item\s+\d\.\d\d", text)
-        text = text[m.start():] if m else text
-    text = re.sub(r"\d", "0", text[:MAX_CHARS])
-    return re.sub(r"\s+", " ", text)
 
 
 def label(docs: pd.DataFrame) -> pd.DataFrame:
@@ -101,21 +108,74 @@ def monthly_ic(df: pd.DataFrame, score: str, target: str) -> pd.Series:
     return g.apply(lambda x: spearmanr(x[score], x[target])[0] if len(x) >= 20 else np.nan, include_groups=False).dropna()
 
 
+def vectoriser() -> TfidfVectorizer:
+    return TfidfVectorizer(ngram_range=(1, 2), min_df=5, max_df=0.5, max_features=300_000, sublinear_tf=True,
+                           lowercase=True, token_pattern=r"(?u)\b[a-z][a-z0-9'-]+\b")
+
+
+def spread_columns(X, ciks: pd.Series, conc: float) -> np.ndarray:
+    """Columns whose filings are not concentrated in one company: top company's share of docs using the term <= conc."""
+    if conc >= 1.0:
+        return np.arange(X.shape[1])
+    codes, _ = pd.factorize(ciks)
+    onehot = sparse.csr_matrix((np.ones(len(codes)), (codes, np.arange(len(codes)))))
+    per_company = (onehot @ (X > 0).astype(np.float32)).tocsc()  # companies x terms: doc counts
+    total = np.asarray(per_company.sum(axis=0)).ravel()
+    top = per_company.max(axis=0).toarray().ravel()
+    return np.flatnonzero(top / np.maximum(total, 1) <= conc)
+
+
+def fit(train: pd.DataFrame, alpha: float, conc: float):
+    vec = vectoriser()
+    X = vec.fit_transform(train["text"])
+    keep = spread_columns(X, train["cik"], conc)
+    model = Ridge(alpha=alpha).fit(X[:, keep], train["x_ret"].clip(-CLIP, CLIP))
+    return vec, keep, model
+
+
+def score(frozen, texts: pd.Series) -> np.ndarray:
+    vec, keep, model = frozen
+    return model.predict(vec.transform(texts)[:, keep])
+
+
+def tune(disc: pd.DataFrame) -> tuple[float, float]:
+    """Pick (alpha, conc) on 2020-2021 with models fit before 2020; criterion: monthly-IC t of score vs reaction."""
+    a, b = disc[disc["react_date"] < TUNE_END], disc[disc["react_date"] >= TUNE_END].copy()
+    print(f"tuning: fit {len(a):,} (to 2019), judge {len(b):,} (2020-2021)")
+    best, best_t = None, -np.inf
+    for conc in CONCS:
+        vec = vectoriser()
+        X = vec.fit_transform(a["text"])
+        keep = spread_columns(X, a["cik"], conc)
+        Xb = vec.transform(b["text"])[:, keep]
+        for alpha in ALPHAS:
+            b["score"] = Ridge(alpha=alpha).fit(X[:, keep], a["x_ret"].clip(-CLIP, CLIP)).predict(Xb)
+            ic = monthly_ic(b, "score", "x_ret")
+            t = tstat(ic)
+            print(f"  conc {conc:.2f} ({len(keep):,} terms) alpha {alpha:>4}: IC {ic.mean():+.3f} t {t:+.2f}")
+            if t > best_t:
+                best, best_t = (alpha, conc), t
+    print(f"chosen: alpha {best[0]}, conc {best[1]}")
+    return best
+
+
 def main():
     df = label(load_docs())
     print(f"{len(df):,} labelled 8-Ks, {df['instrument'].nunique()} companies, "
           f"{df['react_date'].min().date()} to {df['react_date'].max().date()}; "
           f"{df['earnings'].mean():.0%} earnings releases")
     tr, te = df[df["react_date"] < TRAIN_END], df[df["react_date"] >= TRAIN_END].copy()
-    print(f"train {len(tr):,} (to 2021), test {len(te):,} (2022 on)")
+    print(f"train {len(tr):,} (to 2021), test {len(te):,} (2022 on)\n")
 
-    vec = TfidfVectorizer(ngram_range=(1, 2), min_df=5, max_df=0.5, max_features=300_000, sublinear_tf=True,
-                          lowercase=True, token_pattern=r"(?u)\b[a-z][a-z0-9'-]+\b")
-    Xtr = vec.fit_transform(tr["text"])
-    model = Ridge(alpha=3.0).fit(Xtr, tr["x_ret"].clip(-CLIP, CLIP))
-    te["score"] = model.predict(vec.transform(te["text"]))
+    alpha, conc = tune(tr)
+    frozen = fit(tr, alpha, conc)
+    vec, keep, model = frozen
+    te["score"] = score(frozen, te["text"])
+    joblib.dump({"vec": vec, "keep": keep, "model": model, "alpha": alpha, "conc": conc,
+                 "train_sd": float(np.std(score(frozen, tr["text"]))),
+                 "max_chars": MAX_CHARS}, MODEL_PATH)  # fmt: skip
 
-    words = np.array(vec.get_feature_names_out())
+    words = np.array(vec.get_feature_names_out())[keep]
     order = np.argsort(model.coef_)
     print("\nmost negative words:", ", ".join(words[order[:25]]))
     print("most positive words:", ", ".join(words[order[-25:][::-1]]))

@@ -67,7 +67,7 @@ function impliedHint(m) {
   return `Earnings day alone, after removing ordinary volatility (IV ${pct(m.iv_pre, 0)} before vs ${pct(m.iv_post, 0)} after). The ${raw}. Indicative feed, delayed.`;
 }
 
-export function NextEarnings({ earnings, analyst, implied }) {
+export function NextEarnings({ earnings, analyst, implied, analystLoading = false, impliedLoading = false }) {
   const e = earnings.data;
   const next = e?.next;
   const a = analyst?.next;
@@ -94,21 +94,23 @@ export function NextEarnings({ earnings, analyst, implied }) {
           {earnings.loading ? "…" : earnings.error ? earnings.error.message : "No recent earnings releases to estimate from"}
         </div>
       )}
-      <KV label="Expected EPS" hint="Consensus estimate, Finnhub">{a?.eps_estimate != null ? money(a.eps_estimate) : null}</KV>
-      <KV label="Expected revenue" hint="Consensus estimate, Finnhub">{compactMoney(a?.revenue_estimate)}</KV>
+      <KV loading={analystLoading} label="Expected EPS" hint="Consensus estimate, Finnhub">{a?.eps_estimate != null ? money(a.eps_estimate) : null}</KV>
+      <KV loading={analystLoading} label="Expected revenue" hint="Consensus estimate, Finnhub">{compactMoney(a?.revenue_estimate)}</KV>
       <KV
+        loading={analystLoading}
         label={`Beat rate, last ${beat?.total || 4} qtrs`}
         hint="EPS above the consensus estimate. Finnhub's free tier only covers the last 4 quarters."
       >
         {beat?.total ? `${beat.beats} of ${beat.total}` : null}
       </KV>
-      <KV label="Options-implied move" hint={impliedHint(implied)}>
+      <KV loading={impliedLoading} label="Options-implied move" hint={impliedHint(implied)}>
         {implied?.event_move != null ? `±${pct(implied.event_move)}` : implied?.raw_move != null ? `±${pct(implied.raw_move)} to ${fmtDate(implied.expiry, { month: "short", day: "numeric" })}` : null}
       </KV>
-      <KV label="Average earnings-day move, last 8" hint="Absolute close-to-close move on the first session after each release">
+      <KV loading={earnings.loading} label="Average earnings-day move, last 8" hint="Absolute close-to-close move on the first session after each release">
         {e?.avg_abs_move_8 != null ? `±${pct(e.avg_abs_move_8)}` : null}
       </KV>
       <KV
+        loading={earnings.loading}
         label="Earnings-day range"
         hint="From the stock's own last 8 earnings-day moves: 68% of reactions land inside the first figure, 95% inside the second. In this project's tests this band held 97% of earnings days, where the ordinary daily band held about half."
       >

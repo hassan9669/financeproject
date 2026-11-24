@@ -26,7 +26,8 @@ export default function Overview({ ticker, quote, bands, profile, theme, earning
           />
         </div>
         <div className="side">
-          <NextEarnings earnings={earnings} analyst={analyst.data} implied={implied.data} />
+          <NextEarnings earnings={earnings} analyst={analyst.data} implied={implied.data}
+            analystLoading={analyst.loading} impliedLoading={implied.loading} />
         </div>
       </div>
 

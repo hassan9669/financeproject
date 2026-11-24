@@ -9,7 +9,9 @@ skipped, so an interrupted run resumes. SEC fair access: about 5 requests a seco
 """
 
 import os
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
@@ -24,23 +26,37 @@ OUT = Path("sec_8k")
 SINCE = "2016-06-01"
 MAX_CHARS = 40_000
 MIN_GAP = 0.125  # 8 a second: leaves room under the SEC's 10 for the website's own SEC calls on the same IP
+WORKERS = 6  # requests in flight: one at a time only reached ~2 a second (SEC round trips are ~0.4 s)
 
 
 class Sec:
+    """Thread-safe: every request, from any thread, takes the next MIN_GAP slot, so the total rate stays capped."""
+
     def __init__(self):
-        self.s = requests.Session()
-        ua = os.environ.get("SEC_USER_AGENT") or "research-8k-text research@example.com"
-        self.s.headers.update({"User-Agent": ua})
-        self.last = 0.0
+        self.ua = os.environ.get("SEC_USER_AGENT") or "research-8k-text research@example.com"
+        self.local = threading.local()
+        self.lock = threading.Lock()
+        self.next = 0.0
+
+    def session(self) -> requests.Session:
+        if not hasattr(self.local, "s"):
+            self.local.s = requests.Session()
+            self.local.s.headers.update({"User-Agent": self.ua})
+        return self.local.s
+
+    def slot(self) -> None:
+        with self.lock:
+            now = time.monotonic()
+            start = max(now, self.next)
+            self.next = start + MIN_GAP
+        if start > now:
+            time.sleep(start - now)
 
     def get(self, url: str) -> bytes | None:
         for attempt in range(6):
-            wait = self.last + MIN_GAP - time.monotonic()
-            if wait > 0:
-                time.sleep(wait)
-            self.last = time.monotonic()
+            self.slot()
             try:
-                r = self.s.get(url, timeout=60)
+                r = self.session().get(url, timeout=60)
             except requests.RequestException:
                 time.sleep(2**attempt)
                 continue
@@ -72,23 +88,26 @@ def text_of(doc: bytes) -> str:
         return ""
 
 
+def one(sec: Sec, cik: int, f) -> dict:
+    acc = f.accessionNumber
+    base = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/"
+    index = sec.get(f"{base}{acc}-index.htm")
+    name = press_release(index) if index else None
+    doc_name = name or f.primaryDocument
+    doc = sec.get(base + doc_name) if doc_name else None
+    return {
+        "cik": cik,
+        "accession": acc,
+        "accepted": pd.Timestamp(f.acceptanceDateTime[:19], tz="UTC"),  # SEC stamps are UTC
+        "items": f.items or "",
+        "document": "ex99" if name else "8-K",
+        "text": text_of(doc) if doc else "",
+    }  # fmt: skip
+
+
 def company(sec: Sec, cik: int) -> pd.DataFrame:
-    rows = []
-    for f in filings(cik).itertuples():
-        acc = f.accessionNumber
-        base = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/"
-        index = sec.get(f"{base}{acc}-index.htm")
-        name = press_release(index) if index else None
-        doc_name = name or f.primaryDocument
-        doc = sec.get(base + doc_name) if doc_name else None
-        rows.append({
-            "cik": cik,
-            "accession": acc,
-            "accepted": pd.Timestamp(f.acceptanceDateTime[:19], tz="UTC"),  # SEC stamps are UTC
-            "items": f.items or "",
-            "document": "ex99" if name else "8-K",
-            "text": text_of(doc) if doc else "",
-        })  # fmt: skip
+    with ThreadPoolExecutor(WORKERS) as pool:
+        rows = list(pool.map(lambda f: one(sec, cik, f), filings(cik).itertuples()))
     return pd.DataFrame(rows)
 
 

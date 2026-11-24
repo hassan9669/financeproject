@@ -95,8 +95,58 @@ function News({ ticker, theme }) {
   );
 }
 
-// News and retail sentiment gauges come back when the sentiment model and a StockTwits feed exist: nothing unbuilt
-// is drawn on screen
+// Tone of the latest 8-Ks from our own model (trained on how stocks reacted to 8-K wording, 2016-2021; validated on
+// 2022-2026 non-earnings filings). Earnings releases are not scored: their move is about the numbers, not the words.
+const toneClass = (lean) => (lean === "Positive" ? "up" : lean === "Negative" ? "down" : "");
+
+function FilingToneGauge({ tone }) {
+  const { data, error } = tone;
+  if (!data) return error ? <div className="tile muted small" style={{ minHeight: 92 }}>Filing tone unavailable</div> : <Loading height={92} />;
+  return (
+    <div className="tile" style={{ minHeight: 92 }}>
+      <div className="h">Filing tone</div>
+      {data.lean ? (
+        <>
+          <strong className={toneClass(data.lean)}>{data.lean}</strong>{" "}
+          <span className="muted small">latest {data.n} non-earnings 8-K{data.n === 1 ? "" : "s"}</span>
+        </>
+      ) : (
+        <span className="muted small">{data.available ? "No recent non-earnings 8-Ks" : "Model not built"}</span>
+      )}
+    </div>
+  );
+}
+
+function FilingTone({ tone, ticker }) {
+  const { data, error } = tone;
+  if (!data) return <Card title="Filing tone"><Loading error={error} /></Card>;
+  return (
+    <Card title="Filing tone">
+      {data.filings.length ? (
+        <ul className="list">
+          {data.filings.map((f) => (
+            <li key={f.accession} className="news-item">
+              <div style={{ flex: "1 1 240px", minWidth: 0 }}>
+                {f.url ? <a href={f.url} target="_blank" rel="noreferrer">{f.topic}</a> : f.topic}
+              </div>
+              <div className="news-meta">
+                {f.earnings ? <span className="muted">Not scored</span> : f.lean ? <strong className={toneClass(f.lean)}>{f.lean}</strong> : <span className="muted">No text</span>}
+                , {fmtDate(f.filed)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">{data.available ? `No 8-Ks on file for ${ticker}.` : "The filing tone model has not been built on this server."}</p>
+      )}
+      <p className="note">
+        Our own model, trained on how stocks moved the day each 8-K came out. On 2022-2026 filings it matched the
+        direction of the day's move more often than chance, but weakly, and it says nothing about the days after.
+        Earnings releases are not scored: their move depends on the numbers against expectations, not the wording.
+      </p>
+    </Card>
+  );
+}
 
 // Buy / hold / sell split of analyst ratings, from Finnhub's monthly recommendation trends
 const split = (r) => {
@@ -205,11 +255,13 @@ function Analysts({ analyst }) {
 
 export default function Sentiment({ ticker, theme }) {
   const analyst = useData(paths.analyst(ticker));
+  const tone = useData(paths.filingTone(ticker));
   return (
     <>
       <Card title="Sentiment at a glance">
         <div className="grid4">
           <WallStreetGauge analyst={analyst} />
+          <FilingToneGauge tone={tone} />
           <RegulatoryGauge ticker={ticker} />
         </div>
       </Card>
@@ -217,6 +269,7 @@ export default function Sentiment({ ticker, theme }) {
         <div className="main"><News ticker={ticker} theme={theme} /></div>
         <div className="side">
           <Analysts analyst={analyst} />
+          <FilingTone tone={tone} ticker={ticker} />
         </div>
       </div>
       <div className="row">

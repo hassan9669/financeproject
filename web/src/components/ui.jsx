@@ -58,11 +58,12 @@ export function Slot({ children }) {
   return <span className="slot">{children}</span>;
 }
 
-export function KV({ label, children, hint }) {
+// `loading`: the source has not answered yet, so an empty value is "…", not a claim that there is no data
+export function KV({ label, children, hint, loading = false }) {
   return (
     <div className="kv">
       <span title={hint}>{label}</span>
-      <span className="num">{children ?? <span className="muted">n/a</span>}</span>
+      <span className="num">{children ?? <span className="muted">{loading ? "…" : "n/a"}</span>}</span>
     </div>
   );
 }

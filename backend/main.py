@@ -13,6 +13,7 @@ from backend.data_sources import (
     business,
     composite,
     congress,
+    filing_tone,
     finnhub,
     finra,
     guidance,
@@ -139,6 +140,12 @@ def revenue_segments(ticker: Ticker) -> dict:
 def company_guidance(ticker: Ticker) -> dict:
     """The outlook section of the latest earnings press release (8-K exhibit 99.1), verbatim."""
     return _serve(guidance.guidance, ticker)
+
+
+@app.get("/filing-tone/{ticker}")
+def company_filing_tone(ticker: Ticker) -> dict:
+    """Tone of the latest 8-Ks from our own reaction-trained model; earnings releases are listed but not scored."""
+    return _serve(filing_tone.filing_tone, ticker)
 
 
 @app.get("/regulatory/{ticker}")

@@ -29,21 +29,27 @@ function readRecent() {
   }
 }
 
-// Remembers the last 6 stocks opened, in this browser only
-function useRecent(ticker) {
+// Remembers the last 6 stocks opened, in this browser only. The stock page calls remember() once the company is
+// confirmed real, so a mistyped ticker never lands in the list.
+const EVENT = "recent-change";
+
+export function remember(ticker) {
+  const next = [ticker, ...readRecent().filter((t) => t !== ticker)].slice(0, 6);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // kept for this visit only
+  }
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: next }));
+}
+
+function useRecent() {
   const [list, setList] = useState(readRecent);
   useEffect(() => {
-    if (!ticker) return;
-    setList((old) => {
-      const next = [ticker, ...old.filter((t) => t !== ticker)].slice(0, 6);
-      try {
-        localStorage.setItem(KEY, JSON.stringify(next));
-      } catch {
-        // kept for this visit only
-      }
-      return next;
-    });
-  }, [ticker]);
+    const onChange = (e) => setList(e.detail);
+    window.addEventListener(EVENT, onChange);
+    return () => window.removeEventListener(EVENT, onChange);
+  }, []);
   return list;
 }
 
@@ -62,12 +68,13 @@ export default function SideRail({ watchlist }) {
   const m = path.match(STOCK);
   const ticker = m ? decodeURIComponent(m[1]).toUpperCase() : null;
   const section = m?.[2] ?? "";
-  const recent = useRecent(ticker);
+  const recent = useRecent();
   const family = path === "/browse" ? query.get("family") : null;
 
   return (
     <aside className="rail" aria-label="Site sections">
-      {ticker && (
+      {/* section links only for a confirmed company: the stock page remembers it once its record loads */}
+      {ticker && recent.includes(ticker) && (
         <>
           <h2 className="rail-h">{ticker}</h2>
           <ul className="rail-list">
