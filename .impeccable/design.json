@@ -1,69 +1,344 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-24T12:00:00Z",
+  "generatedAt": "2026-11-24T18:00:00Z",
   "title": "Design System: Expected Move",
   "extensions": {
     "colorMeta": {
-      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#F5F5F3", "cssVar": "--bg", "tonalRamp": ["#1A1A19", "#33332F", "#4D4D49", "#6B6B66", "#8E8E89", "#B3B3AE", "#D9D9D4", "#F5F5F3"] },
-      "sheet": { "role": "neutral", "displayName": "Light Sheet", "canonical": "#FFFFFF", "cssVar": "--surface" },
-      "tinted-panel": { "role": "neutral", "displayName": "Shaded Panel", "canonical": "#EAEAE6", "cssVar": "--tint / --accent-soft" },
-      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#D9D9D4", "cssVar": "--line" },
-      "ink": { "role": "primary", "displayName": "Press Ink", "canonical": "#111111", "cssVar": "--ink / --rule / --accent / --up / --down / --good / --s1", "tonalRamp": ["#111111", "#2B2B29", "#45453F", "#5B5B57", "#7A7A75", "#9C9C97", "#BDBDB7", "#E4E4E0"] },
-      "muted-ink": { "role": "neutral", "displayName": "Faded Ink", "canonical": "#5B5B57", "cssVar": "--muted" },
-      "masthead": { "role": "neutral", "displayName": "Masthead Black", "canonical": "#0A0A0A", "cssVar": "--nav-bg" },
-      "masthead-muted": { "role": "neutral", "displayName": "Masthead Links", "canonical": "#A8A8A3", "cssVar": "--nav-muted" },
-      "masthead-accent": { "role": "secondary", "displayName": "Masthead Red", "canonical": "#FF4D5E", "cssVar": "--nav-accent", "purpose": "Current-link underline and focus ring on the black bar." },
-      "signal-red": { "role": "secondary", "displayName": "Signal Red", "canonical": "#C8102E", "cssVar": "--signal / --chart-a", "tonalRamp": ["#3A0610", "#5C1A24", "#8A0C20", "#C8102E", "#E2485E", "#EFB3BC", "#F8DDE1", "#FDF2F4"] },
-      "band-68": { "role": "secondary", "displayName": "Inner Band", "canonical": "#EFB3BC", "cssVar": "--band68" },
-      "band-95": { "role": "secondary", "displayName": "Outer Band", "canonical": "#F8DDE1", "cssVar": "--band95" },
-      "amber": { "role": "tertiary", "displayName": "Attention Amber", "canonical": "#9A4F00", "cssVar": "--bad", "tonalRamp": ["#2E1800", "#4F2A00", "#733C00", "#9A4F00", "#C46F1A", "#F2A84B", "#F8D3A3", "#FCEEDC"] },
-      "series-2": { "role": "neutral", "displayName": "Series Grey 2", "canonical": "#7A7A75", "cssVar": "--s2 / --chart-b / PALETTE.bar" },
-      "series-3": { "role": "neutral", "displayName": "Series Grey 3", "canonical": "#BDBDB7", "cssVar": "--s3" },
-      "night-paper": { "role": "neutral", "displayName": "Night Paper", "canonical": "#0A0A0A", "cssVar": "--bg (dark)" },
-      "night-sheet": { "role": "neutral", "displayName": "Night Sheet", "canonical": "#161616", "cssVar": "--surface (dark)" },
-      "night-tint": { "role": "neutral", "displayName": "Night Panel", "canonical": "#1C1C1C", "cssVar": "--tint (dark)" },
-      "night-hairline": { "role": "neutral", "displayName": "Night Hairline", "canonical": "#2C2C2B", "cssVar": "--line (dark)" },
-      "night-ink": { "role": "primary", "displayName": "Night Ink", "canonical": "#EDEDEA", "cssVar": "--ink / --rule / --accent / --up / --down / --good / --s1 (dark)" },
-      "night-muted": { "role": "neutral", "displayName": "Night Faded Ink", "canonical": "#A3A39E", "cssVar": "--muted / --nav-muted (dark)" },
-      "night-masthead": { "role": "neutral", "displayName": "Night Masthead", "canonical": "#000000", "cssVar": "--nav-bg (dark)" },
-      "night-signal-red": { "role": "secondary", "displayName": "Night Signal Red", "canonical": "#FF4D5E", "cssVar": "--signal / --chart-a / --nav-accent (dark)" },
-      "night-band-68": { "role": "secondary", "displayName": "Night Inner Band", "canonical": "#5C1A24", "cssVar": "--band68 (dark)" },
-      "night-band-95": { "role": "secondary", "displayName": "Night Outer Band", "canonical": "#2E1015", "cssVar": "--band95 (dark)" },
-      "night-amber": { "role": "tertiary", "displayName": "Night Amber", "canonical": "#F2A84B", "cssVar": "--bad (dark)" },
-      "night-series-2": { "role": "neutral", "displayName": "Night Series Grey 2", "canonical": "#8F8F8A", "cssVar": "--s2 / --chart-b (dark)" },
-      "night-series-3": { "role": "neutral", "displayName": "Night Series Grey 3", "canonical": "#4A4A47", "cssVar": "--s3 (dark)" }
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#F7F8FC",
+        "cssVar": "--bg",
+        "tonalRamp": [
+          "#0E1424",
+          "#4F5870",
+          "#A9B3C7",
+          "#D9DFEB",
+          "#ECF0F8",
+          "#F7F8FC",
+          "#FFFFFF"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Light Sheet",
+        "canonical": "#FFFFFF",
+        "cssVar": "--surface"
+      },
+      "tinted-panel": {
+        "role": "neutral",
+        "displayName": "Shaded Panel",
+        "canonical": "#ECF0F8",
+        "cssVar": "--tint / --accent-soft"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#D9DFEB",
+        "cssVar": "--line"
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Midnight Ink",
+        "canonical": "#0E1424",
+        "cssVar": "--ink / --rule / --accent / --s1",
+        "purpose": "17.3:1 on the paper."
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "#4F5870",
+        "cssVar": "--muted",
+        "purpose": "6.7:1 on the paper."
+      },
+      "masthead": {
+        "role": "neutral",
+        "displayName": "Midnight Masthead",
+        "canonical": "#0E1424",
+        "cssVar": "--nav-bg"
+      },
+      "masthead-muted": {
+        "role": "neutral",
+        "displayName": "Masthead Links",
+        "canonical": "#A9B3C7",
+        "cssVar": "--nav-muted"
+      },
+      "masthead-accent": {
+        "role": "secondary",
+        "displayName": "Masthead Blue",
+        "canonical": "#5C9BFF",
+        "cssVar": "--nav-accent",
+        "purpose": "Current-link underline and focus ring on the midnight bar."
+      },
+      "electric-blue": {
+        "role": "secondary",
+        "displayName": "Electric Blue",
+        "canonical": "#0B4FFF",
+        "cssVar": "--signal / --chart-a / PALETTE.accent",
+        "tonalRamp": [
+          "#142A63",
+          "#1E46A8",
+          "#0B4FFF",
+          "#5C9BFF",
+          "#A9C3FF",
+          "#D6E3FF"
+        ],
+        "purpose": "The forecast only: expected move, 68/95 bands, price line, focus, selection, masthead search and rule. 5.5:1 on the paper."
+      },
+      "band-68": {
+        "role": "secondary",
+        "displayName": "Inner Band",
+        "canonical": "#A9C3FF",
+        "cssVar": "--band68"
+      },
+      "band-95": {
+        "role": "secondary",
+        "displayName": "Outer Band",
+        "canonical": "#D6E3FF",
+        "cssVar": "--band95"
+      },
+      "rise": {
+        "role": "direction",
+        "displayName": "Rise Green",
+        "canonical": "#007A4B",
+        "cssVar": "--up / --good",
+        "purpose": "Rises, insider buys, analyst buy share, live dot, good flags and zone. 4.7:1 on the paper, 4.6:1 on the tint."
+      },
+      "fall": {
+        "role": "direction",
+        "displayName": "Fall Red",
+        "canonical": "#D9102B",
+        "cssVar": "--down",
+        "purpose": "Falls, insider sells, analyst sell share. 4.9:1 on the paper."
+      },
+      "amber": {
+        "role": "tertiary",
+        "displayName": "Attention Amber",
+        "canonical": "#A65800",
+        "cssVar": "--bad",
+        "purpose": "Errors, invalid inputs, bad flags, bad and watch zones. 4.9:1 on the paper."
+      },
+      "violet": {
+        "role": "neutral",
+        "displayName": "Series Violet",
+        "canonical": "#7A3CFF",
+        "cssVar": "--s2 / --chart-b / PALETTE.bar",
+        "purpose": "Second factual series and single-series bars. 5.1:1 on the paper."
+      },
+      "light-violet": {
+        "role": "neutral",
+        "displayName": "Series Light Violet",
+        "canonical": "#BBA5FF",
+        "cssVar": "--s3"
+      },
+      "night-paper": {
+        "role": "neutral",
+        "displayName": "Night Paper",
+        "canonical": "#0B1020",
+        "cssVar": "--bg (dark)"
+      },
+      "night-sheet": {
+        "role": "neutral",
+        "displayName": "Night Sheet",
+        "canonical": "#141B2E",
+        "cssVar": "--surface (dark)"
+      },
+      "night-tint": {
+        "role": "neutral",
+        "displayName": "Night Panel",
+        "canonical": "#1A2238",
+        "cssVar": "--tint (dark)"
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "#2A3550",
+        "cssVar": "--line (dark)"
+      },
+      "night-ink": {
+        "role": "primary",
+        "displayName": "Night Ink",
+        "canonical": "#EEF2FA",
+        "cssVar": "--ink / --rule / --accent / --s1 / --nav-ink (dark)",
+        "purpose": "16.9:1 on the night paper."
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "Night Faded Ink",
+        "canonical": "#A9B3C7",
+        "cssVar": "--muted / --nav-muted (dark)",
+        "purpose": "9.0:1."
+      },
+      "night-masthead": {
+        "role": "neutral",
+        "displayName": "Night Masthead",
+        "canonical": "#060914",
+        "cssVar": "--nav-bg (dark)",
+        "purpose": "A step below the page."
+      },
+      "night-electric-blue": {
+        "role": "secondary",
+        "displayName": "Night Electric Blue",
+        "canonical": "#5C9BFF",
+        "cssVar": "--signal / --chart-a / --nav-accent (dark)",
+        "purpose": "6.8:1."
+      },
+      "night-band-68": {
+        "role": "secondary",
+        "displayName": "Night Inner Band",
+        "canonical": "#1E46A8",
+        "cssVar": "--band68 (dark)"
+      },
+      "night-band-95": {
+        "role": "secondary",
+        "displayName": "Night Outer Band",
+        "canonical": "#142A63",
+        "cssVar": "--band95 (dark)"
+      },
+      "night-rise": {
+        "role": "direction",
+        "displayName": "Night Rise Green",
+        "canonical": "#1FE08F",
+        "cssVar": "--up / --good (dark)",
+        "purpose": "10.9:1."
+      },
+      "night-fall": {
+        "role": "direction",
+        "displayName": "Night Fall Red",
+        "canonical": "#FF4D63",
+        "cssVar": "--down (dark)",
+        "purpose": "5.9:1."
+      },
+      "night-amber": {
+        "role": "tertiary",
+        "displayName": "Night Amber",
+        "canonical": "#FFB020",
+        "cssVar": "--bad (dark)"
+      },
+      "night-violet": {
+        "role": "neutral",
+        "displayName": "Night Series Violet",
+        "canonical": "#A57CFF",
+        "cssVar": "--s2 / --chart-b (dark)"
+      },
+      "night-light-violet": {
+        "role": "neutral",
+        "displayName": "Night Series Light Violet",
+        "canonical": "#5B4A9C",
+        "cssVar": "--s3 (dark)"
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "The stock headline stating the expected move; home hero. Max 24ch." },
-      "page-title": { "displayName": "Page Title", "purpose": "List page titles over a 4px ink rule." },
-      "figure": { "displayName": "Figure", "purpose": "The four figures-row numbers and big index values; 24px under 760px." },
-      "headline": { "displayName": "Headline", "purpose": "Home section heads opened by a 4px ink rule." },
-      "title": { "displayName": "Title", "purpose": "Every section head under its 2px ink rule." },
-      "dek": { "displayName": "Dek", "purpose": "Muted sentence under a headline; lining proportional numerals; max 68ch." },
-      "story": { "displayName": "Story", "purpose": "News headlines in lists." },
-      "body": { "displayName": "Body", "purpose": "Running text and table cells; 36em cap inside sections." },
-      "small": { "displayName": "Small", "purpose": "Notes, byline, chart notes, card-head links." },
-      "label": { "displayName": "Label", "purpose": "Uppercase table headings, figure labels, group rows, status, flags." },
-      "nav": { "displayName": "Nav", "purpose": "Uppercase masthead links and section tabs." },
-      "wordmark": { "displayName": "Wordmark", "purpose": "Masthead nameplate; 20px under 600px." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "The stock headline stating the expected move; home hero. Max 24ch."
+      },
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "List page titles over a 4px ink rule."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The four figures-row numbers and big index values; 24px under 760px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Home section heads opened by a 4px ink rule."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Every section head under its 2px ink rule."
+      },
+      "dek": {
+        "displayName": "Dek",
+        "purpose": "Muted sentence under a headline; lining proportional numerals; max 68ch."
+      },
+      "story": {
+        "displayName": "Story",
+        "purpose": "News headlines in lists."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and table cells; 36em cap inside sections."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Notes, byline, chart notes, card-head links."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase table headings, figure labels, group rows, status, flags."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Uppercase masthead links and section tabs."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Masthead nameplate; 20px under 600px."
+      }
     },
     "shadows": [
-      { "name": "raise", "value": "0 8px 24px rgba(0, 0, 0, .14)", "purpose": "Floating layers only: suggestions, menus, tooltips, toasts. Night: 0 8px 24px rgba(0, 0, 0, .6)." }
+      {
+        "name": "raise",
+        "value": "0 8px 24px rgba(14, 20, 36, .16)",
+        "purpose": "Floating layers only: suggestions, menus, tooltips, toasts. Night: 0 8px 24px rgba(0, 0, 0, .55)."
+      }
     ],
     "motion": [
-      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Press scale, popover entry, range mark slide, tick flash, settle." },
-      { "name": "fast", "value": "150ms", "purpose": "Hover colour changes, press scale (0.97), popover pop-in." },
-      { "name": "tick-flash", "value": "600ms", "purpose": "22% ink wash behind a live price when it ticks, up or down." },
-      { "name": "range-slide", "value": "250ms", "purpose": "Price mark moving along the range strip." },
-      { "name": "settle", "value": "420ms", "purpose": "Stock header settles in once, staggered 0-220ms." },
-      { "name": "unfold", "value": "900ms", "purpose": "Forecast fan sweeps open left to right on first show." },
-      { "name": "reduced-motion", "value": "none", "purpose": "All animation and transition disabled under prefers-reduced-motion." }
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Press scale, popover entry, range mark slide, tick flash, settle."
+      },
+      {
+        "name": "fast",
+        "value": "150ms",
+        "purpose": "Hover colour changes, press scale (0.97), popover pop-in."
+      },
+      {
+        "name": "tick-flash",
+        "value": "600ms",
+        "purpose": "22% wash of the direction colour (green up, red down) behind a live price when it ticks."
+      },
+      {
+        "name": "range-slide",
+        "value": "250ms",
+        "purpose": "Price mark moving along the range strip."
+      },
+      {
+        "name": "settle",
+        "value": "420ms",
+        "purpose": "Stock header settles in once, staggered 0-220ms."
+      },
+      {
+        "name": "unfold",
+        "value": "900ms",
+        "purpose": "Forecast fan sweeps open left to right on first show."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "All animation and transition disabled under prefers-reduced-motion."
+      }
     ],
     "breakpoints": [
-      { "name": "phone", "value": "600px" },
-      { "name": "narrow", "value": "760px" },
-      { "name": "column-rule", "value": "1100px" },
-      { "name": "rail", "value": "1200px" }
+      {
+        "name": "phone",
+        "value": "600px"
+      },
+      {
+        "name": "narrow",
+        "value": "760px"
+      },
+      {
+        "name": "column-rule",
+        "value": "1100px"
+      },
+      {
+        "name": "rail",
+        "value": "1200px"
+      }
     ]
   },
   "components": [
@@ -73,7 +348,7 @@
       "refersTo": "button",
       "description": "Ink-bordered ghost button; fills with ink when pressed.",
       "html": "<button class=\"ds-btn\">Compare</button> <button class=\"ds-btn\" aria-pressed=\"true\">On watchlist</button>",
-      "css": ".ds-btn { font-family: 'IBM Plex Sans', system-ui, sans-serif; border: 1px solid var(--rule, #111111); color: var(--ink, #111111); background: transparent; border-radius: 2px; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 14px; transition: background-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn:hover:not([aria-pressed=\"true\"]) { background: var(--tint, #EAEAE6); } .ds-btn:active { transform: scale(.97); } .ds-btn:focus-visible { outline: 2px solid var(--signal, #C8102E); outline-offset: 2px; } .ds-btn[aria-pressed=\"true\"] { background: var(--accent, #111111); color: var(--on-accent, #F5F5F3); }"
+      "css": ".ds-btn { font-family: 'IBM Plex Sans', system-ui, sans-serif; border: 1px solid var(--rule, #0E1424); color: var(--ink, #0E1424); background: transparent; border-radius: 2px; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 14px; transition: background-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn:hover:not([aria-pressed=\"true\"]) { background: var(--tint, #ECF0F8); } .ds-btn:active { transform: scale(.97); } .ds-btn:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 2px; } .ds-btn[aria-pressed=\"true\"] { background: var(--accent, #0E1424); color: var(--on-accent, #F7F8FC); }"
     },
     {
       "name": "Value Toggles",
@@ -81,7 +356,7 @@
       "refersTo": "toggle",
       "description": "Hairline boxes for picking a value; the chosen one fills with ink.",
       "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" aria-pressed=\"false\">1M</button><button class=\"ds-tab\" aria-pressed=\"true\">6M</button><button class=\"ds-tab\" aria-pressed=\"false\">1Y</button></div>",
-      "css": ".ds-tabs { display: flex; gap: 6px; } .ds-tab { font-family: 'IBM Plex Sans', system-ui, sans-serif; border: 1px solid var(--line, #D9D9D4); background: transparent; color: var(--ink, #111111); padding: 4px 11px; border-radius: 2px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-tab:hover:not([aria-pressed=\"true\"]) { border-color: var(--rule, #111111); } .ds-tab:active { transform: scale(.97); } .ds-tab:focus-visible { outline: 2px solid var(--signal, #C8102E); outline-offset: 2px; } .ds-tab[aria-pressed=\"true\"] { background: var(--accent, #111111); border-color: var(--accent, #111111); color: var(--on-accent, #F5F5F3); }"
+      "css": ".ds-tabs { display: flex; gap: 6px; } .ds-tab { font-family: 'IBM Plex Sans', system-ui, sans-serif; border: 1px solid var(--line, #D9DFEB); background: transparent; color: var(--ink, #0E1424); padding: 4px 11px; border-radius: 2px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-tab:hover:not([aria-pressed=\"true\"]) { border-color: var(--rule, #0E1424); } .ds-tab:active { transform: scale(.97); } .ds-tab:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 2px; } .ds-tab[aria-pressed=\"true\"] { background: var(--accent, #0E1424); border-color: var(--accent, #0E1424); color: var(--on-accent, #F7F8FC); }"
     },
     {
       "name": "Section Tabs",
@@ -89,31 +364,31 @@
       "refersTo": "section-tab",
       "description": "The stock page's section names over an ink rule; current one underlined in ink.",
       "html": "<nav class=\"ds-page-tabs\"><a class=\"ds-ptab\" aria-current=\"page\" href=\"#\">Overview</a><a class=\"ds-ptab\" href=\"#\">Financials &amp; risk</a><a class=\"ds-ptab\" href=\"#\">Ownership &amp; filings</a></nav>",
-      "css": ".ds-page-tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--rule, #111111); } .ds-ptab { font-family: 'IBM Plex Sans', system-ui, sans-serif; padding: 10px 0; margin-bottom: -1px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted, #5B5B57); text-decoration: none; box-shadow: inset 0 -3px 0 transparent; } .ds-ptab:hover:not([aria-current=\"page\"]) { color: var(--ink, #111111); box-shadow: inset 0 -3px 0 var(--line, #D9D9D4); } .ds-ptab:focus-visible { outline: 2px solid var(--signal, #C8102E); outline-offset: 2px; } .ds-ptab[aria-current=\"page\"] { color: var(--ink, #111111); box-shadow: inset 0 -3px 0 var(--rule, #111111); }"
+      "css": ".ds-page-tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--rule, #0E1424); } .ds-ptab { font-family: 'IBM Plex Sans', system-ui, sans-serif; padding: 10px 0; margin-bottom: -1px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted, #4F5870); text-decoration: none; box-shadow: inset 0 -3px 0 transparent; } .ds-ptab:hover:not([aria-current=\"page\"]) { color: var(--ink, #0E1424); box-shadow: inset 0 -3px 0 var(--line, #D9DFEB); } .ds-ptab:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 2px; } .ds-ptab[aria-current=\"page\"] { color: var(--ink, #0E1424); box-shadow: inset 0 -3px 0 var(--rule, #0E1424); }"
     },
     {
       "name": "Masthead",
       "kind": "nav",
       "refersTo": "masthead",
-      "description": "Black bar with the wordmark and uppercase links, ruled off by a 3px red line; search button wears the signal.",
+      "description": "Midnight bar with the wordmark and uppercase links, ruled off by a 3px electric-blue line; search button wears the signal.",
       "html": "<header class=\"ds-nav\"><a class=\"ds-logo\" href=\"#\">Expected Move</a><a class=\"ds-nav-link\" aria-current=\"page\" href=\"#\">Home</a><a class=\"ds-nav-link\" href=\"#\">Browse by family</a><a class=\"ds-nav-link\" href=\"#\">Earnings</a><form class=\"ds-nav-search\"><input placeholder=\"Ticker or company\" /><button>Go</button></form></header>",
-      "css": ".ds-nav { display: flex; align-items: center; gap: 22px; padding: 12px 24px; background: var(--nav-bg, #0A0A0A); color: var(--nav-ink, #F5F5F3); border-bottom: 3px solid var(--signal, #C8102E); font-family: 'IBM Plex Sans', system-ui, sans-serif; } .ds-logo { font: 700 23px/1 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: -.01em; color: var(--nav-ink, #F5F5F3); text-decoration: none; margin-right: 6px; } .ds-nav-link { color: var(--nav-muted, #A8A8A3); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 6px 0 4px; border-bottom: 2px solid transparent; text-decoration: none; transition: color 150ms ease; } .ds-nav-link:hover { color: var(--nav-ink, #F5F5F3); } .ds-nav a:focus-visible, .ds-nav input:focus-visible, .ds-nav button:focus-visible { outline: 2px solid var(--nav-accent, #FF4D5E); outline-offset: 2px; } .ds-nav-link[aria-current=\"page\"] { color: var(--nav-ink, #F5F5F3); border-bottom-color: var(--nav-accent, #FF4D5E); } .ds-nav-search { display: flex; margin-left: auto; } .ds-nav-search input { font: inherit; padding: 8px 12px; border: 1px solid transparent; border-radius: 2px 0 0 2px; background: var(--surface, #FFFFFF); color: var(--ink, #111111); } .ds-nav-search button { font: inherit; font-weight: 600; padding: 8px 16px; border: 1px solid var(--signal, #C8102E); border-radius: 0 2px 2px 0; background: var(--signal, #C8102E); color: #FFFFFF; cursor: pointer; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-nav-search button:active { transform: scale(.97); }"
+      "css": ".ds-nav { display: flex; align-items: center; gap: 22px; padding: 12px 24px; background: var(--nav-bg, #0E1424); color: var(--nav-ink, #F7F8FC); border-bottom: 3px solid var(--signal, #0B4FFF); font-family: 'IBM Plex Sans', system-ui, sans-serif; } .ds-logo { font: 700 23px/1 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: -.01em; color: var(--nav-ink, #F7F8FC); text-decoration: none; margin-right: 6px; } .ds-nav-link { color: var(--nav-muted, #A9B3C7); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 6px 0 4px; border-bottom: 2px solid transparent; text-decoration: none; transition: color 150ms ease; } .ds-nav-link:hover { color: var(--nav-ink, #F7F8FC); } .ds-nav a:focus-visible, .ds-nav input:focus-visible, .ds-nav button:focus-visible { outline: 2px solid var(--nav-accent, #5C9BFF); outline-offset: 2px; } .ds-nav-link[aria-current=\"page\"] { color: var(--nav-ink, #F7F8FC); border-bottom-color: var(--nav-accent, #5C9BFF); } .ds-nav-search { display: flex; margin-left: auto; } .ds-nav-search input { font: inherit; padding: 8px 12px; border: 1px solid transparent; border-radius: 2px 0 0 2px; background: var(--surface, #FFFFFF); color: var(--ink, #0E1424); } .ds-nav-search button { font: inherit; font-weight: 600; padding: 8px 16px; border: 1px solid var(--signal, #0B4FFF); border-radius: 0 2px 2px 0; background: var(--signal, #0B4FFF); color: #FFFFFF; cursor: pointer; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-nav-search button:active { transform: scale(.97); }"
     },
     {
       "name": "Search Field",
       "kind": "input",
       "refersTo": "input-search",
-      "description": "Light-sheet input joined flush to an ink submit button; red focus, amber error.",
+      "description": "Light-sheet input joined flush to an ink submit button; electric-blue focus, amber error.",
       "html": "<form class=\"ds-search\"><input class=\"ds-search-input\" placeholder=\"Ticker or company\" /><button class=\"ds-search-go\">Go</button></form>",
-      "css": ".ds-search { display: flex; max-width: 420px; font-family: 'IBM Plex Sans', system-ui, sans-serif; } .ds-search-input { flex: 1; min-width: 0; font: inherit; padding: 8px 12px; border: 1px solid var(--rule, #111111); border-right: 0; border-radius: 2px 0 0 2px; background: var(--surface, #FFFFFF); color: var(--ink, #111111); } .ds-search-input::placeholder { color: var(--muted, #5B5B57); } .ds-search-input:focus-visible { outline: 2px solid var(--signal, #C8102E); outline-offset: -2px; } .ds-search-input[aria-invalid=\"true\"] { border-color: var(--bad, #9A4F00); } .ds-search-go { font: inherit; font-weight: 600; padding: 8px 16px; border: 1px solid var(--rule, #111111); border-radius: 0 2px 2px 0; background: var(--accent, #111111); color: var(--on-accent, #F5F5F3); cursor: pointer; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-search-go:active { transform: scale(.97); } .ds-search-go:focus-visible { outline: 2px solid var(--signal, #C8102E); outline-offset: 2px; }"
+      "css": ".ds-search { display: flex; max-width: 420px; font-family: 'IBM Plex Sans', system-ui, sans-serif; } .ds-search-input { flex: 1; min-width: 0; font: inherit; padding: 8px 12px; border: 1px solid var(--rule, #0E1424); border-right: 0; border-radius: 2px 0 0 2px; background: var(--surface, #FFFFFF); color: var(--ink, #0E1424); } .ds-search-input::placeholder { color: var(--muted, #4F5870); } .ds-search-input:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: -2px; } .ds-search-input[aria-invalid=\"true\"] { border-color: var(--bad, #A65800); } .ds-search-go { font: inherit; font-weight: 600; padding: 8px 16px; border: 1px solid var(--rule, #0E1424); border-radius: 0 2px 2px 0; background: var(--accent, #0E1424); color: var(--on-accent, #F7F8FC); cursor: pointer; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-search-go:active { transform: scale(.97); } .ds-search-go:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 2px; }"
     },
     {
       "name": "Chips and Flags",
       "kind": "chip",
       "refersTo": "chip",
-      "description": "Hairline-bordered uppercase tags; flags are ink for good, faded for watch, amber for bad.",
+      "description": "Hairline-bordered uppercase tags; flags are green for good, faded for watch, amber for bad.",
       "html": "<a class=\"ds-chip\" href=\"#\">NASDAQ</a><span class=\"ds-chip\">S&amp;P 500</span><span class=\"ds-chip ds-chip-on\">Dow 30</span> <span class=\"ds-flag ds-flag-good\">Strong</span> <span class=\"ds-flag ds-flag-watch\">Watch</span> <span class=\"ds-flag ds-flag-bad\">Weak</span>",
-      "css": ".ds-chip { display: inline-block; font-family: 'IBM Plex Sans', system-ui, sans-serif; border: 1px solid var(--line, #D9D9D4); color: var(--ink, #111111); padding: 1px 8px; border-radius: 2px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin: 0 6px 4px 0; text-decoration: none; transition: border-color 150ms ease; } a.ds-chip:hover { border-color: var(--rule, #111111); } a.ds-chip:focus-visible { outline: 2px solid var(--signal, #C8102E); outline-offset: 2px; } .ds-chip-on { background: var(--accent, #111111); border-color: var(--accent, #111111); color: var(--on-accent, #F5F5F3); } .ds-flag { display: inline-block; font: 700 11px 'IBM Plex Sans', system-ui, sans-serif; padding: 0 7px; border: 1px solid; text-transform: uppercase; letter-spacing: .03em; } .ds-flag-good { color: var(--good, #111111); border-color: color-mix(in srgb, var(--good, #111111) 50%, transparent); } .ds-flag-watch { color: var(--muted, #5B5B57); border-color: var(--line, #D9D9D4); } .ds-flag-bad { color: var(--bad, #9A4F00); border-color: color-mix(in srgb, var(--bad, #9A4F00) 50%, transparent); }"
+      "css": ".ds-chip { display: inline-block; font-family: 'IBM Plex Sans', system-ui, sans-serif; border: 1px solid var(--line, #D9DFEB); color: var(--ink, #0E1424); padding: 1px 8px; border-radius: 2px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin: 0 6px 4px 0; text-decoration: none; transition: border-color 150ms ease; } a.ds-chip:hover { border-color: var(--rule, #0E1424); } a.ds-chip:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 2px; } .ds-chip-on { background: var(--accent, #0E1424); border-color: var(--accent, #0E1424); color: var(--on-accent, #F7F8FC); } .ds-flag { display: inline-block; font: 700 11px 'IBM Plex Sans', system-ui, sans-serif; padding: 0 7px; border: 1px solid; text-transform: uppercase; letter-spacing: .03em; } .ds-flag-good { color: var(--good, #007A4B); border-color: color-mix(in srgb, var(--good, #007A4B) 50%, transparent); } .ds-flag-watch { color: var(--muted, #4F5870); border-color: var(--line, #D9DFEB); } .ds-flag-bad { color: var(--bad, #A65800); border-color: color-mix(in srgb, var(--bad, #A65800) 50%, transparent); }"
     },
     {
       "name": "Ruled Section",
@@ -121,64 +396,96 @@
       "refersTo": "card",
       "description": "A section is a 2px ink rule and a bold title, never a box; rows split by hairlines.",
       "html": "<section class=\"ds-section\"><h2 class=\"ds-h\">Key statistics</h2><div class=\"ds-kv\"><span>Market cap</span><span>$3.41T</span></div><div class=\"ds-kv\"><span>P/E</span><span>33.8</span></div><div class=\"ds-kv\"><span>Beta</span><span>1.21</span></div></section>",
-      "css": ".ds-section { border-top: 2px solid var(--rule, #111111); padding-top: 10px; font: 15px/1.5 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink, #111111); } .ds-h { font: 700 20px/1.2 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: -.005em; margin: 0 0 12px; } .ds-kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line, #D9D9D4); } .ds-kv:last-child { border-bottom: 0; } .ds-kv > span:first-child { color: var(--muted, #5B5B57); } .ds-kv > span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }"
+      "css": ".ds-section { border-top: 2px solid var(--rule, #0E1424); padding-top: 10px; font: 15px/1.5 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink, #0E1424); } .ds-h { font: 700 20px/1.2 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: -.005em; margin: 0 0 12px; } .ds-kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line, #D9DFEB); } .ds-kv:last-child { border-bottom: 0; } .ds-kv > span:first-child { color: var(--muted, #4F5870); } .ds-kv > span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }"
     },
     {
       "name": "Figures Row",
       "kind": "custom",
       "refersTo": "figure-cell",
-      "description": "Four ruled cells under the headline: uppercase label, big bold figure, muted note. Direction is ink with a drawn triangle; the expected move is red.",
-      "html": "<div class=\"ds-figures\"><div><div class=\"ds-fig-label\">Price</div><span class=\"ds-fig\">$227.48</span><span class=\"ds-fig-sub\">Market closed</span></div><div><div class=\"ds-fig-label\">Nov 21 close</div><span class=\"ds-fig\"><svg viewBox=\"0 0 12 12\" width=\"0.8em\" height=\"0.8em\" aria-hidden=\"true\"><path d=\"M6 9.5 1.5 2.5h9Z\" fill=\"currentColor\"/></svg>−1.92 (−0.84%)<span class=\"ds-sr\">down</span></span></div><div><div class=\"ds-fig-label\">Expected move</div><span class=\"ds-fig ds-signal\">±1.4%</span><span class=\"ds-fig-sub\">68% of closes land inside it</span></div><div><div class=\"ds-fig-label\">Next earnings</div><span class=\"ds-fig\">Jan 29</span><span class=\"ds-fig-sub\">Thursday, 2027</span></div></div>",
-      "css": ".ds-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule, #111111); font-family: 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink, #111111); } .ds-figures > div { padding: 8px 16px 0 16px; border-right: 1px solid var(--line, #D9D9D4); min-width: 0; } .ds-figures > div:first-child { padding-left: 0; } .ds-figures > div:last-child { border-right: 0; } .ds-fig-label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted, #5B5B57); font-weight: 700; } .ds-fig { display: block; font: 700 30px/1.15 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: -.01em; margin-top: 2px; font-variant-numeric: tabular-nums lining-nums; } .ds-fig svg { vertical-align: -0.06em; } .ds-fig-sub { font-size: 13px; color: var(--muted, #5B5B57); } .ds-signal { color: var(--signal, #C8102E); } .ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }"
+      "description": "Four ruled cells under the headline: uppercase label, big bold figure, muted note. Direction is green or red with a drawn triangle and sign; the expected move is electric blue.",
+      "html": "<div class=\"ds-figures\"><div><div class=\"ds-fig-label\">Price</div><span class=\"ds-fig\">$227.48</span><span class=\"ds-fig-sub\">Market closed</span></div><div><div class=\"ds-fig-label\">Nov 21 close</div><span class=\"ds-fig ds-down\"><svg viewBox=\"0 0 12 12\" width=\"0.8em\" height=\"0.8em\" aria-hidden=\"true\"><path d=\"M6 9.5 1.5 2.5h9Z\" fill=\"currentColor\"/></svg>−1.92 (−0.84%)<span class=\"ds-sr\">down</span></span></div><div><div class=\"ds-fig-label\">Expected move</div><span class=\"ds-fig ds-signal\">±1.4%</span><span class=\"ds-fig-sub\">68% of closes land inside it</span></div><div><div class=\"ds-fig-label\">Next earnings</div><span class=\"ds-fig\">Jan 29</span><span class=\"ds-fig-sub\">Thursday, 2027</span></div></div>",
+      "css": ".ds-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule, #0E1424); font-family: 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink, #0E1424); } .ds-figures > div { padding: 8px 16px 0 16px; border-right: 1px solid var(--line, #D9DFEB); min-width: 0; } .ds-figures > div:first-child { padding-left: 0; } .ds-figures > div:last-child { border-right: 0; } .ds-fig-label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted, #4F5870); font-weight: 700; } .ds-fig { display: block; font: 700 30px/1.15 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: -.01em; margin-top: 2px; font-variant-numeric: tabular-nums lining-nums; } .ds-fig svg { vertical-align: -0.06em; } .ds-fig-sub { font-size: 13px; color: var(--muted, #4F5870); } .ds-signal { color: var(--signal, #0B4FFF); } .ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ds-up { color: var(--up, #007A4B); } .ds-down { color: var(--down, #D9102B); }"
     },
     {
       "name": "Range Strip",
       "kind": "custom",
       "refersTo": "range-strip",
-      "description": "Where the price sits inside the red 68% and 95% bands, each labelled at its ends.",
+      "description": "Where the price sits inside the electric-blue 68% and 95% bands, each labelled at its ends.",
       "html": "<div class=\"ds-range\"><div class=\"ds-range-track\"><div class=\"ds-r95\"></div><div class=\"ds-r68\"></div><div class=\"ds-rmark\"></div></div><div class=\"ds-range-ends\"><span>95% $221.10</span><span>$233.90</span></div></div>",
-      "css": ".ds-range { font: 12px 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted, #5B5B57); font-variant-numeric: tabular-nums; } .ds-range-track { position: relative; height: 16px; margin: 3px 0 4px; } .ds-r95 { position: absolute; top: 2px; bottom: 2px; left: 0; right: 0; background: var(--band95, #F8DDE1); } .ds-r68 { position: absolute; top: 2px; bottom: 2px; left: 25%; width: 50%; background: var(--band68, #EFB3BC); } .ds-rmark { position: absolute; top: -2px; bottom: -2px; left: 46%; width: 3px; margin-left: -1.5px; background: var(--ink, #111111); transition: left 250ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-range-ends { display: flex; justify-content: space-between; }"
+      "css": ".ds-range { font: 12px 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted, #4F5870); font-variant-numeric: tabular-nums; } .ds-range-track { position: relative; height: 16px; margin: 3px 0 4px; } .ds-r95 { position: absolute; top: 2px; bottom: 2px; left: 0; right: 0; background: var(--band95, #D6E3FF); } .ds-r68 { position: absolute; top: 2px; bottom: 2px; left: 25%; width: 50%; background: var(--band68, #A9C3FF); } .ds-rmark { position: absolute; top: -2px; bottom: -2px; left: 46%; width: 3px; margin-left: -1.5px; background: var(--ink, #0E1424); transition: left 250ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-range-ends { display: flex; justify-content: space-between; }"
     }
   ],
   "narrative": {
     "northStar": "Tomorrow's Market Report",
-    "overview": "Every stock page is set as a financial newspaper's report on that stock: the expected move is the headline sentence, a dek explains it in plain words, a byline names the company, and the evidence follows in dense, ruled columns. The world is \"Red Line\": black ink on white paper, a solid black masthead ruled off from the page by a 3px red line, and red reserved for the forecast alone. Structure comes from rules, not boxes: a heavy ink line opens every section, hairlines separate rows, and a thin column rule divides the main column from the side column on wide screens.\n\nDensity is a newspaper's density. Tables are agate-small with uppercase headings, figures are big bold numerals in a ruled row, and white space is spent on rhythm between sections rather than padding inside cards. One family, IBM Plex Sans, sets everything; hierarchy is size and weight. The world rejects the category's grid of identical white rounded cards with a single blue accent, and it rejects green-up, red-down colouring.\n\nDark mode is the night edition: true black ground, the masthead pure black, the same roles; red lifted to a brighter coral and the bands deepened so they still read apart.",
+    "overview": "Every stock page is set as a financial newspaper's report on that stock: the expected move is the headline sentence, a dek explains it in plain words, a byline names the company, and the evidence follows in dense, ruled columns. The world is \"Electric\": midnight ink on bright paper, colour at full strength, a solid midnight masthead ruled off from the page by a 3px electric-blue line, and electric blue reserved for the forecast alone. Structure comes from rules, not boxes: a heavy ink line opens every section, hairlines separate rows, and a thin column rule divides the main column from the side column on wide screens.\n\nDensity is a newspaper's density. Tables are agate-small with uppercase headings, figures are big bold numerals in a ruled row, and white space is spent on rhythm between sections rather than padding inside cards. One family, IBM Plex Sans, sets everything; hierarchy is size and weight. The world rejects the category's grid of identical white rounded cards with one blue brand accent on every control: here blue is the forecast and nothing else, and controls are ink.\n\nDark mode is a deep blue-black where the colours glow: page, panels and masthead sit on three distinct steps (the masthead a step below the page) so every layer reads; blue, green, red, amber and violet lift to brighter tones and the bands deepen so they still read apart.",
     "keyCharacteristics": [
-      "White paper, black ink, a black masthead edged with a 3px red rule.",
-      "Red (the signal) belongs to the forecast alone: the expected-move figure, the 68/95 bands, the price line, focus, selection, the masthead's search button and rule.",
-      "Direction is ink: a drawn triangle and a sign, never a colour.",
-      "Amber marks what needs attention: errors, insider sells, analyst sell share, weak scores.",
-      "Factual chart series are greys; bars are square.",
+      "Bright paper, midnight ink, a midnight masthead edged with a 3px electric-blue rule.",
+      "Electric blue (the signal) belongs to the forecast alone: the expected-move figure, the 68/95 bands, the price line, focus, selection, the masthead's search button and rule. Blue never reads as up or down.",
+      "Direction is the market's convention, vivid green up and vivid red down, always with the drawn triangle, a sign and screen-reader text.",
+      "Amber marks what needs attention: errors and weak scores.",
+      "Factual chart series are ink and violet; bars are square.",
       "IBM Plex Sans throughout, hierarchy by size and weight; tabular lining numerals in data.",
       "Heavy ink rules open sections; hairlines between rows; no card boxes.",
       "Corners are square or barely softened (2px); shadows only on floating layers."
     ],
     "rules": [
-      { "name": "The Signal Rule", "body": "Ink carries text, controls and direction; red carries the forecast; amber carries what needs attention; greys carry factual series. Red on anything that is not the forecast dilutes the one thing the page is for, and red can never mean \"fell\". No other hue appears.", "section": "colors" },
-      { "name": "The Arrow Rule", "body": "Direction is never a colour: every rise or fall is ink, carried by the drawn up or down triangle and the sign (+ or −), with screen-reader text. A live tick flashes a 22% ink wash either way.", "section": "colors" },
-      { "name": "The Night Edition Rule", "body": "Dark mode swaps every role for its night-* token, never reinvents roles. Red brightens, amber lightens, bands deepen so they still read apart on black.", "section": "colors" },
-      { "name": "Why not the newsprint", "body": "The site used to sit on salmon newsprint with teal and claret: the Financial Times' own house colours, so it read as borrowed branding rather than its own product. A neutral grey pass followed and read as generic (warm off-white plus serif is the default AI-product look), so the palette became Signal Violet the same day (2026-11-22). The editorial structure (ruled columns, no cards) stayed throughout.", "section": "colors" },
-      { "name": "Why not violet, why not green-red", "body": "Signal Violet (blue-black ink, violet forecast, green rises, coral-red falls) was replaced on 2026-11-24 at the owner's request for black and red. Once red is the forecast it cannot also mean \"fell\", so direction moved to ink plus triangles and signs, and amber took over warnings and the bad end of scores. The serif pairing (Source Serif 4 with Libre Franklin) went at the same time for one sans family.", "section": "colors" },
-      { "name": "The Weight Carries the Story Rule", "body": "One family, so hierarchy is size and weight alone. The story (headlines, section heads, the big figures) is bold, tight-tracked and large; deks and body are regular; labels, headings of tables and navigation are small, bold or semibold, uppercase and tracked. Never add a second face, italic display or a decorative weight to make a level stand out.", "section": "typography" },
-      { "name": "The Tabular Numbers Rule", "body": "Every figure, table and key-value uses tabular lining numerals so columns align. Only the dek sets proportional lining numerals, because it is prose.", "section": "typography" },
-      { "name": "The Rules Not Boxes Rule", "body": "A section is a heavy rule and a heading, never a bordered or shadowed card. If it lies on the page, it is flat.", "section": "elevation" }
+      {
+        "name": "The Signal Rule",
+        "body": "Ink carries text and controls; electric blue carries the forecast; green and red carry direction; amber carries what needs attention; ink and violet carry factual series. Blue on anything that is not the forecast dilutes the one thing the page is for, and because it is blue it can never be mistaken for a move. No other hue appears.",
+        "section": "colors"
+      },
+      {
+        "name": "The Arrow Rule",
+        "body": "Direction is colour plus shape, never colour alone: every rise is green and every fall red, each carried by the drawn up or down triangle and the sign (+ or −), with screen-reader text. A live tick flashes a 22% wash of its direction's colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Night Edition Rule",
+        "body": "Dark mode swaps every role for its night-* token, never reinvents roles. The ground is a deep blue-black, not true black, with page, panels and masthead on three distinct steps; blue, green, red, amber and violet brighten; bands deepen so they still read apart.",
+        "section": "colors"
+      },
+      {
+        "name": "Why not the newsprint",
+        "body": "The site used to sit on salmon newsprint with teal and claret: the Financial Times' own house colours, so it read as borrowed branding rather than its own product. A neutral grey pass followed and read as generic (warm off-white plus serif is the default AI-product look). The editorial structure (ruled columns, no cards) stayed throughout.",
+        "section": "colors"
+      },
+      {
+        "name": "History",
+        "body": "Signal Violet (2026-11-22): blue-black ink, violet forecast, green rises, coral-red falls, a serif pairing. Red Line (2026-11-24): black and red, red as the forecast, direction in ink, IBM Plex Sans; dropped the same day because in finance red reads as \"down\", and its true-black dark mode lacked contrast. Graphite & Steel (2026-11-24): graphite ink, steel-blue forecast, charcoal dark mode; dropped the same day as too muted. Electric (2026-11-24): the current world.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight Carries the Story Rule",
+        "body": "One family, so hierarchy is size and weight alone. The story (headlines, section heads, the big figures) is bold, tight-tracked and large; deks and body are regular; labels, headings of tables and navigation are small, bold or semibold, uppercase and tracked. Never add a second face, italic display or a decorative weight to make a level stand out.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Every figure, table and key-value uses tabular lining numerals so columns align. Only the dek sets proportional lining numerals, because it is prose.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rules Not Boxes Rule",
+        "body": "A section is a heavy rule and a heading, never a bordered or shadowed card. If it lies on the page, it is flat.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "**Do** open every section with a 2px ink rule and a 20px bold title, and page-level breaks with a 4px ink rule.",
       "**Do** separate rows with 1px hairlines and remove the rule on the last row.",
       "**Do** fill active and pressed controls with ink and paper text.",
-      "**Do** keep red for the forecast: the expected move, its bands, the price line, focus, selection and the masthead's search and rule.",
-      "**Do** show every rise or fall in ink with the drawn triangle icon, a sign and screen-reader text.",
-      "**Do** use amber for errors, sells and weak scores, and greys (s1-s3) for every factual chart series.",
+      "**Do** keep electric blue for the forecast: the expected move, its bands, the price line, focus, selection and the masthead's search and rule.",
+      "**Do** show every rise in green and every fall in red, always with the drawn triangle icon, a sign and screen-reader text.",
+      "**Do** use amber for errors and weak scores, and ink and violet (s1-s3) for every factual chart series.",
       "**Do** draw icons from the shared 12-unit SVG set (1.6 stroke or solid fill, 0.8em, sitting on the baseline).",
       "**Do** use the light sheet, a 1px ink border and the floating-layer shadow for anything that floats.",
       "**Do** cap running text at 36em in sections, the hero dek at 62ch and deks at 68ch."
     ],
     "donts": [
       "**Don't** box sections as rounded, bordered or shadowed white cards.",
-      "**Don't** introduce a blue or any brand accent for controls; controls are ink.",
-      "**Don't** colour a rise green or a fall red; direction is ink plus triangle and sign.",
-      "**Don't** use red for errors, warnings or a factual chart series.",
+      "**Don't** use blue or any brand accent for controls or factual series; controls are ink, blue is the forecast.",
+      "**Don't** let blue mean up or down, or use green and red for anything but direction and the good end of scores.",
+      "**Don't** use red for errors or warnings; those are amber.",
       "**Don't** round corners beyond 2px, or round bars, tracks or bands at all.",
       "**Don't** put shadows on anything that lies on the page.",
       "**Don't** add a second typeface; hierarchy is size and weight in IBM Plex Sans.",
