@@ -20,7 +20,7 @@ from dotenv import load_dotenv
 
 from backend.data_sources.business import lines_of
 from backend.data_sources.guidance import exhibit as press_release  # EX-99.1, else the first EX-99
-from research.earnings.events import cik_map, sec_json
+from research.earnings.events import all_filings, cik_map
 
 OUT = Path("sec_8k")
 SINCE = "2016-06-01"
@@ -72,11 +72,7 @@ class Sec:
 
 def filings(cik: int) -> pd.DataFrame:
     """The company's 8-Ks since SINCE (amendments left out), from the cached submissions index."""
-    js = sec_json(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", f"subm_{cik}.json")
-    frames = [pd.DataFrame(js["filings"]["recent"])]
-    for extra in js["filings"].get("files", []):
-        frames.append(pd.DataFrame(sec_json("https://data.sec.gov/submissions/" + extra["name"], extra["name"])))
-    fl = pd.concat(frames, ignore_index=True)
+    fl = all_filings(cik)
     fl = fl[(fl["form"] == "8-K") & (fl["filingDate"] >= SINCE)]
     return fl[["accessionNumber", "acceptanceDateTime", "items", "primaryDocument"]].drop_duplicates("accessionNumber")
 

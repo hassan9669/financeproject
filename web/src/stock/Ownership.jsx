@@ -59,8 +59,8 @@ function Insiders({ ticker, theme }) {
                 <YAxis tickFormatter={(v) => compactMoney(Math.abs(v))} width={56} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} />
                 <ReferenceLine y={0} stroke={C.line} />
                 <Tooltip content={<MonthTip />} cursor={{ fill: C.grid }} />
-                <Bar dataKey="buys" stackId="x" fill={C.up} isAnimationActive={false} />
-                <Bar dataKey="sells" stackId="x" fill={C.down} isAnimationActive={false} />
+                <Bar dataKey="buys" stackId="x" fill={C.s1} isAnimationActive={false} />
+                <Bar dataKey="sells" stackId="x" fill={C.bad} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>

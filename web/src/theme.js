@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 
 // Mirrors theme.css for recharts, which takes colours as SVG attributes
 export const PALETTE = {
+  // accent is the forecast red (price line, bands); s1-s3 are the greys for factual series; bad is amber
   light: {
-    ink: "#0F1B2D", muted: "#4E5A70", line: "#D9DFEA", accent: "#5B3DF0", accent2: "#A85A00", surface: "#FFFFFF",
-    band68: "#D4CCFF", band95: "#EAE6FF", grid: "#E3E8F0", up: "#08704D", down: "#C42B45", bar: "#7D889C",
+    ink: "#111111", muted: "#5B5B57", line: "#D9D9D4", accent: "#C8102E", surface: "#FFFFFF", grid: "#E6E6E2",
+    band68: "#EFB3BC", band95: "#F8DDE1", s1: "#111111", s2: "#7A7A75", s3: "#BDBDB7", bad: "#9A4F00", bar: "#7A7A75",
   },
   dark: {
-    ink: "#E8EDF7", muted: "#9AA6BD", line: "#253049", accent: "#A594FF", accent2: "#F2A84B", surface: "#131B2E",
-    band68: "#3A2F7A", band95: "#211C49", grid: "#18213A", up: "#3DD39C", down: "#FF6B7F", bar: "#7D889C",
+    ink: "#EDEDEA", muted: "#A3A39E", line: "#2C2C2B", accent: "#FF4D5E", surface: "#161616", grid: "#1E1E1D",
+    band68: "#5C1A24", band95: "#2E1015", s1: "#EDEDEA", s2: "#8F8F8A", s3: "#4A4A47", bad: "#F2A84B", bar: "#8F8F8A",
   },
 };
 

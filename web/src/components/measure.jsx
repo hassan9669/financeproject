@@ -36,15 +36,10 @@ export function useMeasure() {
 export const hasSpan = (sel) => sel && sel.a !== sel.b;
 
 // Earlier and later point of the selection, by the chart's x key
-export function ordered(sel, key) {
+function ordered(sel, key) {
   return sel.a[key] <= sel.b[key] ? [sel.a, sel.b] : [sel.b, sel.a];
 }
 
-// Green when the selected span went up, red when it went down
-export function spanColor(sel, key, C) {
-  const [from, to] = ordered(sel, key);
-  return to.close >= from.close ? C.up : C.down;
-}
 
 export function MeasureLabel({ sel, xKey, label, fmt = money, left = 72 }) {
   const [from, to] = ordered(sel, xKey);

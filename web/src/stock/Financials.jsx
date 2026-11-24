@@ -185,7 +185,7 @@ function Valuation({ v, cap, label }) {
 
 function TrendChart({ years, keys, theme, height = 220 }) {
   const C = PALETTE[theme];
-  const colors = [C.accent, C.accent2, C.up, C.down];
+  const colors = [C.s1, C.s2, C.s3, C.muted];
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -201,7 +201,7 @@ function TrendChart({ years, keys, theme, height = 220 }) {
           ) : null} />
           <Legend wrapperStyle={{ fontSize: 12, color: C.muted }} />
           {keys.map(([k, name], i) => (
-            <Bar key={k} dataKey={k} name={name} fill={colors[i]} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+            <Bar key={k} dataKey={k} name={name} fill={colors[i]}  isAnimationActive={false} />
           ))}
         </BarChart>
       </ResponsiveContainer>

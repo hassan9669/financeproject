@@ -14,7 +14,7 @@ import {
 import { paths, usePoll } from "../api.js";
 import { Card, Placeholder, Toggle } from "../components/ui.jsx";
 import { money } from "../format.js";
-import { MeasureLabel, hasSpan, spanColor, useMeasure } from "../components/measure.jsx";
+import { MeasureLabel, hasSpan, useMeasure } from "../components/measure.jsx";
 import { PALETTE } from "../theme.js";
 import { useIntro } from "../motion.js";
 import CompareChart, { BENCHMARKS, benchName } from "./CompareChart.jsx";
@@ -154,11 +154,11 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
     const axis = { tick: { fill: C.muted, fontSize: 12 }, tickLine: false };
     const grid = <CartesianGrid vertical={false} stroke={C.grid} />;
     const tip = (mode) => <Tooltip content={<Tip mode={mode} />} cursor={{ stroke: C.muted, strokeDasharray: "3 3" }} />;
-    // the price is always teal, as the paper prints it; up and down live in the change figures, not the line
+    // the price line wears the forecast red: it is what the bands forecast; up and down live in the change figures
     const line = () => <Line dataKey="close" stroke={C.accent} dot={false} strokeWidth={2} isAnimationActive={false} />;
     const shade = (key) => {
       if (!hasSpan(sel)) return null;
-      const c = spanColor(sel, key, C);
+      const c = C.ink; // direction shows in the label's triangle, not a colour
       return <ReferenceArea x1={sel.a[key]} x2={sel.b[key]} fill={c} fillOpacity={0.12} stroke={c} strokeOpacity={0.45} />;
     };
 

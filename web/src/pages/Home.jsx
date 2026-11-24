@@ -91,7 +91,7 @@ export function TopTable({ rows: ranked, extra }) {
   );
 }
 
-export function IndexCards() {
+function IndexCards() {
   const { data, error } = usePoll(paths.marketSummary, marketEvery);
   if (!data) return <Loading height={110} error={error} />;
   return (
@@ -104,7 +104,7 @@ export function IndexCards() {
           </div>
           <div className="num big">{money(r.price)}</div>
           <Move percent={r.change_pct} digits={2} />
-          <Spark values={r.spark} width={220} height={36} color={r.change_pct >= 0 ? "var(--up)" : "var(--down)"} />
+          <Spark values={r.spark} width={220} height={36} color="var(--ink)" />
         </Link>
       ))}
     </div>

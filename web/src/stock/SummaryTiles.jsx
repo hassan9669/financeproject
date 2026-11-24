@@ -44,7 +44,7 @@ function CongressTile({ ticker }) {
 }
 
 // SEC and European Commission actions, plus bills and hearings, naming the company (same source as the Sentiment tab)
-export function RegulatoryTile({ ticker }) {
+function RegulatoryTile({ ticker }) {
   const { data, error } = useData(paths.regulatory(ticker));
   const c = data?.counts;
   return (

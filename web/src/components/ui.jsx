@@ -53,11 +53,6 @@ export function Placeholder({ height, children, needs }) {
   );
 }
 
-// Bracketed slot text, e.g. [00.0], for a single value with no source yet
-export function Slot({ children }) {
-  return <span className="slot">{children}</span>;
-}
-
 // `loading`: the source has not answered yet, so an empty value is "…", not a claim that there is no data
 export function KV({ label, children, hint, loading = false }) {
   return (

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 // value, the forecast fan unfolding, and a crossfade between pages. Nothing animates on keyboard actions, sorting
 // or toggles, and everything here steps straight to the end state for people who ask for reduced motion.
 
-export const reducedMotion = () =>
+const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const easeOutQuart = (k) => 1 - (1 - k) ** 4;

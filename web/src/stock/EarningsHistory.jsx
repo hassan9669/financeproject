@@ -79,7 +79,7 @@ export default function EarningsHistory({ financials, earnings, analyst, theme }
               <Legend wrapperStyle={{ fontSize: 12 }} />
               {MARGINS.map(([k, l], i) => (
                 <Line key={k} dataKey={k} name={l} dot={false} strokeWidth={2} isAnimationActive={false}
-                  stroke={[C.accent, C.muted, C.ink][i]} strokeDasharray={i === 1 ? "5 4" : undefined} connectNulls />
+                  stroke={[C.s1, C.s2, C.s2][i]} strokeDasharray={i === 1 ? "5 4" : undefined} connectNulls />
               ))}
             </LineChart>
           ) : (
@@ -88,7 +88,7 @@ export default function EarningsHistory({ financials, earnings, analyst, theme }
               <XAxis dataKey="label" {...axis} axisLine={{ stroke: C.line }} minTickGap={16} />
               <YAxis tickFormatter={(v) => (metric === "eps" ? `$${v}` : compactMoney(v))} width={56} axisLine={false} {...axis} />
               <Tooltip content={<Tip metric={metric} />} cursor={{ fill: C.grid }} />
-              <Bar dataKey={metric} fill={C.bar} radius={[1, 1, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey={metric} fill={C.bar} isAnimationActive={false} />
             </BarChart>
           )}
         </ResponsiveContainer>

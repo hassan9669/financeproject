@@ -67,13 +67,16 @@ def cik_map(symbols) -> dict:
     return out
 
 
+def all_filings(cik: int) -> pd.DataFrame:
+    """Every filing in the company's SEC submissions index: the recent block plus the older overflow pages."""
+    js = sec_json(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", f"subm_{cik}.json")
+    pages = [sec_json("https://data.sec.gov/submissions/" + f["name"], f["name"]) for f in js["filings"].get("files", [])]
+    return pd.concat([pd.DataFrame(js["filings"]["recent"]), *map(pd.DataFrame, pages)], ignore_index=True)
+
+
 def releases(cik: int) -> pd.DataFrame:
     """Acceptance times (US/Eastern, naive) and accession numbers of the company's 8-Ks with item 2.02."""
-    js = sec_json(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", f"subm_{cik}.json")
-    frames = [pd.DataFrame(js["filings"]["recent"])]
-    for extra in js["filings"].get("files", []):
-        frames.append(pd.DataFrame(sec_json("https://data.sec.gov/submissions/" + extra["name"], extra["name"])))
-    fl = pd.concat(frames, ignore_index=True)
+    fl = all_filings(cik)
     fl = fl[(fl["form"] == "8-K") & fl["items"].fillna("").str.contains("2.02")]
     ts = pd.to_datetime(fl["acceptanceDateTime"].str[:19])                # always UTC (JPM 6:30am ET = 10:30Z)
     ts = ts.dt.tz_localize("UTC").dt.tz_convert("America/New_York").dt.tz_localize(None)

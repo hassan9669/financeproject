@@ -15,8 +15,7 @@ const timeET = new Intl.DateTimeFormat("en-US", {
 const dayLabel = (d) =>
   new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
 
-// Flashes green or red for a moment when the price ticks up or down
-// Rolls up to the price on first show, rolls to each new trade, and flashes green or red as it ticks
+// Rolls up to the price on first show, rolls to each new trade, and flashes a faint tint as it ticks
 function TickingPrice({ value }) {
   const [prev, setPrev] = useState(value);
   const [dir, setDir] = useState("");

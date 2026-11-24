@@ -97,8 +97,8 @@ function Timeline({ quarters }) {
   return (
     <div>
       <div className="legend">
-        <span><i style={{ background: "var(--chart-a)" }} />Enforcement (SEC, EU)</span>
-        <span><i style={{ background: "var(--chart-b)" }} />Congress (bills, hearings)</span>
+        <span><i style={{ background: "var(--s1)" }} />Enforcement (SEC, EU)</span>
+        <span><i style={{ background: "var(--s2)" }} />Congress (bills, hearings)</span>
       </div>
       {/* each quarter is focusable, so the counts reach keyboard and screen-reader users, not only the mouse */}
       <div className="reg-bars" role="list" aria-label="Items per quarter">
@@ -114,8 +114,8 @@ function Timeline({ quarters }) {
             onFocus={() => setHover(i)}
             onBlur={() => setHover(null)}
           >
-            {q.enforcement > 0 && <span style={{ height: `${(q.enforcement / max) * 100}%`, background: "var(--chart-a)" }} />}
-            {q.congress > 0 && <span style={{ height: `${(q.congress / max) * 100}%`, background: "var(--chart-b)" }} />}
+            {q.enforcement > 0 && <span style={{ height: `${(q.enforcement / max) * 100}%`, background: "var(--s1)" }} />}
+            {q.congress > 0 && <span style={{ height: `${(q.congress / max) * 100}%`, background: "var(--s2)" }} />}
             {hover === i && (
               <div className="reg-tip">
                 <strong>{q.quarter}</strong>: {q.enforcement} enforcement, {q.congress} Congress
