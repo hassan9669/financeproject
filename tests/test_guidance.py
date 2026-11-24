@@ -35,3 +35,16 @@ def test_outlook_section_keeps_tables_and_stops_at_call():
 def test_headline_is_not_a_heading():
     assert not guidance.HEADING.match("Raises Full-Year Guidance")
     assert guidance.HEADING.match("Fiscal 2026 Guidance")
+
+
+def test_heading_with_and_matches():
+    # regression: a backspace character had replaced the \b in this pattern, so "X and Y" headings never matched
+    assert guidance.HEADING.match("Guidance and Outlook")
+    assert guidance.CALL.search("The company will host a conference call at 5 p.m.")
+
+
+def test_reconciliation_footnote_is_boilerplate():
+    assert guidance.BOILERPLATE.search("we are unable to reconcile guidance without unreasonable effort")
+    assert guidance.BOILERPLATE.search("as we cannot predict certain elements")
+    assert guidance.FOOTNOTE.match("(b)Refers to acquisitions, net of divestitures")
+    assert not guidance.FOOTNOTE.match("(Current | Prior)")

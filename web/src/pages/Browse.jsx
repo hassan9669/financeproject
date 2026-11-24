@@ -231,7 +231,7 @@ export default function Browse({ theme }) {
       )}
 
       <p className="note">
-        Looking for the biggest names? See the <Link to="/top">Top 10 stocks</Link> or{" "}
+        Looking for the biggest names? See the <Link to="/top">most traded stocks</Link> or{" "}
         <Link to="/earnings">this week's earnings</Link>.
       </p>
     </main>

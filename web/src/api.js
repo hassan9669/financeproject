@@ -116,3 +116,15 @@ export const useData = (path) => usePoll(path, 0);
 // otherwise every 30s, which still catches after-hours and pre-market trades
 export const quoteEvery = (q) => (q?.status === "open" ? 5_000 : 30_000);
 export const marketEvery = () => 30_000;
+
+/**
+ * Per-stock rows (price, expected move, next earnings, earnings-day band) for a list page, from the same endpoint as
+ * the watchlist: up to 50 tickers in two calls of 25. Returns a Map by ticker, filled in as the calls land.
+ */
+export function useStockRows(tickers) {
+  const a = useData(paths.watchlist(tickers.slice(0, 25)));
+  const b = useData(paths.watchlist(tickers.slice(25, 50)));
+  const rows = new Map();
+  for (const r of [...(a.data?.rows ?? []), ...(b.data?.rows ?? [])]) rows.set(r.ticker, r);
+  return { rows, loading: a.loading || b.loading };
+}

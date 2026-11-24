@@ -199,7 +199,7 @@ function TrendChart({ years, keys, theme, height = 220 }) {
               {payload.map((p) => <div key={p.dataKey}>{p.name}: {compactMoney(p.value)}</div>)}
             </div>
           ) : null} />
-          <Legend wrapperStyle={{ fontSize: 12, color: C.muted }} />
+          <Legend wrapperStyle={{ fontSize: 12, color: C.muted }} itemSorter={(item) => keys.findIndex(([k]) => k === item.dataKey)} />
           {keys.map(([k, name], i) => (
             <Bar key={k} dataKey={k} name={name} fill={colors[i]}  isAnimationActive={false} />
           ))}
@@ -209,7 +209,20 @@ function TrendChart({ years, keys, theme, height = 220 }) {
   );
 }
 
-function RatioTable({ years }) {
+function RatioCard({ years }) {
+  const [explain, setExplain] = useState(false);
+  return (
+    <Card title="Ratios over time" action={
+      <button type="button" className="btn btn-small" aria-pressed={explain} onClick={() => setExplain(!explain)}>
+        {explain ? "Hide definitions" : "Show what each ratio means"}
+      </button>
+    }>
+      <RatioTable years={years} explain={explain} />
+    </Card>
+  );
+}
+
+function RatioTable({ years, explain }) {
   const last = years.at(-1);
   return (
     <div className="scroll">
@@ -226,7 +239,10 @@ function RatioTable({ years }) {
             <tr key={group} className="group-row"><td colSpan={years.length + 2}>{group}</td></tr>,
             ...rows.map(([k, label, fmt, hint, flag]) => (
               <tr key={k}>
-                <td title={hint}>{label}</td>
+                <td>
+                  {label}
+                  {explain && hint && <div className="muted small" style={{ maxWidth: "36em", whiteSpace: "normal" }}>{hint}</div>}
+                </td>
                 {years.map((y) => <td key={y.label} className="r num">{y[k] != null ? fmt(y[k]) : <span className="muted">n/a</span>}</td>)}
                 <td>{flag && last[k] != null && <Flag level={flag(last[k])} />}</td>
               </tr>
@@ -383,9 +399,7 @@ export default function Financials({ ticker, theme }) {
 
       <div className="row">
         <div className="main">
-          <Card title="Ratios over time" action={<span className="muted small">Hover a ratio for what it means</span>}>
-            <RatioTable years={years} />
-          </Card>
+          <RatioCard years={years} />
         </div>
       </div>
 

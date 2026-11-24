@@ -18,8 +18,8 @@ MAX_SENTENCES = 8
 # "Outlook", "Business Outlook", "Fiscal 2026 Guidance", "Full Year Outlook"; not headlines like "Reaffirms Guidance"
 HEADING = re.compile(
     r"^((business|financial|fiscal|full[- ]year|annual|quarterly|company|updated|current|\w+ quarter|20\d\d|"
-    r"fy\s?\d{2,4}|q[1-4]|and|year)\s+){0,4}(outlook|guidance)(\s+(for|and).{0,50})?:?$"
-    r"|^(looking ahead|forward guidance).{0,40}$",
+    r"fy\s?\d{2,4}|q[1-4]|and|year)\s+){0,4}(outlook|guidance)(\s+(for|and)\b.{0,50})?:?$"
+    r"|^(looking ahead|forward guidance)\b.{0,40}$",
     re.I,
 )
 DATELINE = re.compile(r"^[A-Z][A-Za-z .,']+[,\-–—]+\s*\(?[A-Z][a-z]+\.? \d{1,2}, \d{4}")
@@ -34,12 +34,14 @@ HORIZON = re.compile(r"\b(quarter|fiscal|full[- ]year|year|20\d\d|q[1-4])\b", re
 NUMBER = re.compile(r"\$\s?\d|\d(\.\d+)?\s?(%|percent|billion|million)", re.I)
 BOILERPLATE = re.compile(
     r"forward-looking|safe harbor|actual results|risks and uncertainties|undue reliance|no obligation"
-    r"|substantial (risk|uncertainty)|differ materially",
+    r"|substantial (risk|uncertainty)|differ materially"
+    # reconciliation footnotes say "guidance" too ("unable to reconcile ... without unreasonable effort")
+    r"|reconcil|unreasonable effort|(unable to|cannot) (predict|provide|forecast)|as defined above",
     re.I,
 )
 SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z“\"(])")
-CALL = re.compile(r"(conduct|host|hold)s? (a|its) conference call", re.I)
-FOOTNOTE = re.compile(r"^\(?\d{1,2}\)\s")
+CALL = re.compile(r"\b(conduct|host|hold)s? (a|its) conference call", re.I)
+FOOTNOTE = re.compile(r"^\(?(\d{1,2}|[a-z])\)\s?(?=[A-Z])")  # "(1) Excludes…", "(b)Refers to…"
 CALL_ONLY = re.compile(r"guidance.{0,120}(conference call|earnings call|webcast)", re.I)
 CELL = " @@cell@@ "  # marks table cell ends while the text is flattened (lxml drops control characters)
 
@@ -184,4 +186,4 @@ def guidance(ticker: str) -> dict:
             "filed": release["filingDate"],
         }
 
-    return sec.cached(f"guidance:v1:{acc}", TTL, build)
+    return sec.cached(f"guidance:v4:{acc}", TTL, build)

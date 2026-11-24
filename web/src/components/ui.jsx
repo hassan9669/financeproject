@@ -54,11 +54,21 @@ export function Placeholder({ height, children, needs }) {
 }
 
 // `loading`: the source has not answered yet, so an empty value is "…", not a claim that there is no data
+// `hint`: what the figure means, behind a small "?" that opens it under the row
 export function KV({ label, children, hint, loading = false }) {
+  const [open, setOpen] = useState(false);
   return (
     <div className="kv">
-      <span title={hint}>{label}</span>
+      <span>
+        {label}
+        {hint && (
+          <button type="button" className="hint-btn" aria-expanded={open} aria-label={`What ${label} means`} onClick={() => setOpen(!open)}>
+            ?
+          </button>
+        )}
+      </span>
       <span className="num">{children ?? <span className="muted">{loading ? "…" : "n/a"}</span>}</span>
+      {hint && open && <p className="kv-hint">{hint}</p>}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useRoll } from "../motion.js";
 import { paths, useData } from "../api.js";
 import AlertsPanel from "./AlertsPanel.jsx";
 import { Link } from "../components/Link.jsx";
+import { stockPath } from "../router.js";
 
 const timeET = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
@@ -236,7 +237,7 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
           <div>
             <div className="fig-label">{f?.earnings ? "Earnings-day move" : "Expected move"}{f && !f.today ? `, ${dayLabel(f.session)}` : ""}</div>
             <span className="fig num signal">{f ? `±${pct1(f.move)}%` : bandsError ? "n/a" : "…"}</span>
-            <span className="fig-sub">68% of closes land inside it</span>
+            <span className="fig-sub">68% of closes land inside it. <Link to={`${stockPath(ticker)}#how-it-works`}>How we know</Link></span>
           </div>
           <div>
             <div className="fig-label">Next earnings</div>

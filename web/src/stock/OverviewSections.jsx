@@ -114,7 +114,31 @@ export function NextEarnings({ earnings, analyst, implied, analystLoading = fals
         label="Earnings-day range"
         hint="From the stock's own last 8 earnings-day moves: 68% of reactions land inside the first figure, 95% inside the second. In this project's tests this band held 97% of earnings days, where the ordinary daily band held about half."
       >
-        {e?.earnings_band ? `±${pct(e.earnings_band["68"])} / ±${pct(e.earnings_band["95"])}` : null}
+        {e?.earnings_band ? `68%: ±${pct(e.earnings_band["68"])}, 95%: ±${pct(e.earnings_band["95"])}` : null}
       </KV>    </Card>
+  );
+}
+
+// What the headline's range is and how often it held, so "68% of closes land inside it" is checkable, not asserted
+export function HowItWorks() {
+  return (
+    <Card title="How the expected move is made" id="how-it-works" className="ruled-top" style={{ scrollMarginTop: 16 }}>
+      <div className="prose">
+        <p>
+          The range comes from a volatility model fitted to the stock&apos;s own daily highs, lows, opens and closes (a HAR
+          model on Garman-Klass variance). It says how far the price is likely to travel, not which way.
+        </p>
+        <p>
+          It was tested on 20 large companies over years it had not seen. The 68% range held{" "}
+          <strong className="num">69.1%</strong> of closes and the 95% range held <strong className="num">95.7%</strong>,
+          close to what they promise.
+        </p>
+        <p>
+          Earnings days are the exception: the ordinary range held only about half of them. So when the next session is
+          the first after an earnings release, the headline switches to an earnings-day range built from the stock&apos;s
+          own last 8 earnings-day moves, which held 97% of earnings days in the same tests.
+        </p>
+      </div>
+    </Card>
   );
 }

@@ -1,7 +1,7 @@
 import { paths, useData } from "../api.js";
 import EarningsHistory from "./EarningsHistory.jsx";
 import KeyStats from "./KeyStats.jsx";
-import { About, Direction, NextEarnings } from "./OverviewSections.jsx";
+import { About, Direction, HowItWorks, NextEarnings } from "./OverviewSections.jsx";
 import PriceHistory from "./PriceHistory.jsx";
 import SummaryTiles from "./SummaryTiles.jsx";
 
@@ -31,6 +31,9 @@ export default function Overview({ ticker, quote, bands, profile, theme, earning
         </div>
       </div>
 
+      {/* right under the chart whose bands it explains; the headline's "How we know" lands here */}
+      <HowItWorks />
+
       <div style={{ marginTop: 32 }}>
         <SummaryTiles ticker={ticker} />
       </div>
@@ -46,6 +49,7 @@ export default function Overview({ ticker, quote, bands, profile, theme, earning
         <div className="main"><About ticker={ticker} profile={profile} filings={filings} /></div>
         <div className="side"><Direction ticker={ticker} /></div>
       </div>
+
     </>
   );
 }

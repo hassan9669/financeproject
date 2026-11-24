@@ -109,7 +109,7 @@ export default function NavBar({ theme, onToggleTheme, watchlist }) {
         <nav className="nav-links" aria-label="Pages">
           <Link to="/" className="nav-link" aria-current={here(path === "/")}>Home</Link>
           <Link to="/browse" className="nav-link" aria-current={here(path === "/browse")}>Browse by family</Link>
-          <Link to="/top" className="nav-link" aria-current={here(path === "/top")}>Top 10</Link>
+          <Link to="/top" className="nav-link" aria-current={here(path === "/top")}>Most traded</Link>
           <Link to="/earnings" className="nav-link" aria-current={here(path === "/earnings")}>Earnings</Link>
         </nav>
         <span className="spacer" />

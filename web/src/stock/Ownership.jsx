@@ -56,7 +56,7 @@ function Insiders({ ticker, theme }) {
                 <CartesianGrid vertical={false} stroke={C.grid} />
                 <XAxis dataKey="month" tickFormatter={(m) => fmtDate(`${m}-01`, { month: "short", year: "2-digit" })}
                   tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={{ stroke: C.line }} />
-                <YAxis tickFormatter={(v) => compactMoney(Math.abs(v))} width={56} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} />
+                <YAxis tickFormatter={(v) => (v < 0 ? `−${compactMoney(-v)}` : compactMoney(v))} width={56} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} />
                 <ReferenceLine y={0} stroke={C.line} />
                 <Tooltip content={<MonthTip />} cursor={{ fill: C.grid }} />
                 <Bar dataKey="buys" stackId="x" fill={C.s1} isAnimationActive={false} />
@@ -99,7 +99,7 @@ function Insiders({ ticker, theme }) {
                   <td className="muted">{r.role ?? "n/a"}</td>
                   <td>
                     <span className={r.code === "P" ? "up" : r.code === "S" ? "down" : ""}>{r.type}</span>
-                    {r.planned && <span className="tag" style={{ marginLeft: 6 }} title="Pre-scheduled under a Rule 10b5-1 trading plan">10b5-1 plan</span>}
+                    {r.planned && <span className="tag" style={{ marginLeft: 6 }} title="Scheduled in advance under a Rule 10b5-1 trading plan">Pre-planned</span>}
                   </td>
                   <td className="r num">{compactNumber(r.shares)}</td>
                   <td className="r num">{r.price ? money(r.price) : "n/a"}</td>
@@ -202,7 +202,7 @@ function Congress({ ticker }) {
                   <th>Trade</th>
                   <th>Date</th>
                   <th className="r">Amount</th>
-                  <th className="r" title="Days between the trade and the member reporting it">Reported after</th>
+                  <th className="r">Days to report</th>
                 </tr>
               </thead>
               <tbody>

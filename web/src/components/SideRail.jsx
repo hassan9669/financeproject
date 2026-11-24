@@ -8,8 +8,8 @@ const KEY = "recent";
 const PAGES = [
   ["/", "Home"],
   ["/browse", "Browse by family"],
-  ["/top", "Top 10 stocks"],
-  ["/earnings", "Earnings this week"],
+  ["/top", "Most traded"],
+  ["/earnings", "Earnings, next 7 days"],
 ];
 const FAMILIES = ["NYSE", "Nasdaq", "S&P 500", "Dow 30"];
 const SECTIONS = [

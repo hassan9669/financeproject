@@ -1,5 +1,6 @@
-"""One row per watchlist stock for the Home page: price, today's move, the model's expected move and the next earnings
-date, gathered in one call. Each stock and each source fails on its own, so one bad ticker never empties the list."""
+"""One row per stock for the watchlist and the list pages (most traded, earnings): price, today's move, the model's
+expected move, the next earnings date and the earnings-day band, gathered in one call. Each stock and each source
+fails on its own, so one bad ticker never empties the list."""
 
 import contextlib
 from concurrent.futures import ThreadPoolExecutor
@@ -45,6 +46,7 @@ def _row(md, ticker: str) -> dict:
         "next_earnings": confirmed or estimate,
         "earnings_estimated": not confirmed and bool(estimate),
         "avg_earnings_move": history.get("avg_abs_move_8"),
+        "earnings_band": history.get("earnings_band"),  # 68/95 half-widths for the first session after a release
     }
     return row
 

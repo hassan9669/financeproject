@@ -1,4 +1,4 @@
-import { marketEvery, paths, useData, usePoll } from "../api.js";
+import { marketEvery, paths, useData, usePoll, useStockRows } from "../api.js";
 import SearchBox from "../components/SearchBox.jsx";
 import { Card, Loading, Move, SortTh, Spark, useSort } from "../components/ui.jsx";
 import { compactMoney, fmtDate, money, companyName } from "../format.js";
@@ -6,46 +6,77 @@ import { stockPath } from "../router.js";
 import { Link } from "../components/Link.jsx";
 import { NewsList } from "../stock/Sentiment.jsx";
 
-const HOUR = { "before open": "BMO", "after close": "AMC", "during market hours": "DMH" };
+const HOUR = { "before open": "Before open", "after close": "After close", "during market hours": "During trading" };
+const plusMinus = (x) => (x != null ? `±${(x * 100).toFixed(1)}%` : null);
 
-// The week's biggest reporters by expected revenue, from the Finnhub earnings calendar
-export function EarningsWeek({ tall = false, action, title = "Earnings this week" }) {
+// A figure from the per-stock rows: "…" while its call is out, "n/a" once it answered without one
+function Fig({ value, loading, signal = false }) {
+  if (value != null) return <span className={signal ? "signal" : undefined}>{value}</span>;
+  return <span className="muted">{loading ? "…" : "n/a"}</span>;
+}
+
+// The next 7 days' biggest reporters by expected revenue (Finnhub calendar), grouped by day, each with the move our
+// earnings band expects on the first session after the release and the stock's average past earnings-day move
+export function EarningsWeek({ tall = false, action, title = "Earnings, next 7 days" }) {
   const { data, error } = useData(paths.marketEarnings);
+  const moves = useStockRows(data ? data.rows.map((r) => r.ticker.toUpperCase()) : []);
+  const days = [];
+  for (const r of data?.rows ?? []) {
+    if (days.at(-1)?.date !== r.date) days.push({ date: r.date, rows: [] });
+    days.at(-1).rows.push(r);
+  }
+  const cols = tall ? 6 : 4;
   return (
     <Card title={title} action={action}>
       {!data ? (
         <Loading height={210} error={error} />
       ) : data.rows.length ? (
-        <div className="scroll" style={{ maxHeight: tall ? "none" : 560, overflowY: "auto" }}>
-          <table>
-            <thead>
-              <tr>
-                <th>Day</th>
-                <th>Company</th>
-                <th className="r">Exp. EPS</th>
-                <th className="r">Exp. revenue</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows.map((r) => (
-                <tr key={`${r.ticker}-${r.date}`}>
-                  <td className="small">
-                    {fmtDate(r.date, { weekday: "short", month: "short", day: "numeric" })}
-                    {r.hour && <span className="muted" title={r.hour}> {HOUR[r.hour]}</span>}
-                  </td>
-                  <td>
-                    <Link to={stockPath(r.ticker)} className="co-link">
-                      <strong>{r.ticker}</strong>
-                      {r.name && <span className="muted small co-name">{companyName(r.name)}</span>}
-                    </Link>
-                  </td>
-                  <td className="r num">{r.eps_estimate != null ? money(r.eps_estimate) : "n/a"}</td>
-                  <td className="r num">{compactMoney(r.revenue_estimate) ?? "n/a"}</td>
+        <>
+          <div className="scroll" style={{ maxHeight: tall ? "none" : 560, overflowY: "auto" }}>
+            <table className="tight">
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>When</th>
+                  <th className="r">Earnings-day move</th>
+                  <th className="r">Past average</th>
+                  {tall && <th className="r hide-sm">Exp. EPS</th>}
+                  {tall && <th className="r hide-sm">Exp. revenue</th>}
                 </tr>
+              </thead>
+              {days.map((d) => (
+                <tbody key={d.date}>
+                  <tr className="day-row">
+                    <th colSpan={cols} scope="colgroup">{fmtDate(d.date, { weekday: "long", month: "short", day: "numeric" })}</th>
+                  </tr>
+                  {d.rows.map((r) => {
+                    const m = moves.rows.get(r.ticker.toUpperCase());
+                    return (
+                      <tr key={r.ticker}>
+                        <td>
+                          <Link to={stockPath(r.ticker)} className="co-link">
+                            <strong>{r.ticker}</strong>
+                            {r.name && <span className="muted small co-name">{companyName(r.name)}</span>}
+                          </Link>
+                        </td>
+                        <td className="small">{r.hour ? HOUR[r.hour] : <span className="muted">Not set</span>}</td>
+                        <td className="r num"><Fig value={plusMinus(m?.earnings_band?.["68"])} loading={moves.loading} signal /></td>
+                        <td className="r num"><Fig value={plusMinus(m?.avg_earnings_move)} loading={moves.loading} /></td>
+                        {tall && <td className="r num hide-sm">{r.eps_estimate != null ? money(r.eps_estimate) : <span className="muted">n/a</span>}</td>}
+                        {tall && <td className="r num hide-sm">{compactMoney(r.revenue_estimate) ?? <span className="muted">n/a</span>}</td>}
+                      </tr>
+                    );
+                  })}
+                </tbody>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+          <p className="note">
+            Earnings-day move: the range the first session after the release lands inside about two times in three,
+            built from the stock&apos;s own last 8 earnings-day moves. Past average: the plain average of those 8. n/a: foreign companies file
+            20-F and 6-K reports rather than 10-Qs and 8-Ks, so they have no release history here yet.
+          </p>
+        </>
       ) : (
         <p className="muted">No reports scheduled in the next 7 days.</p>
       )}
@@ -53,20 +84,31 @@ export function EarningsWeek({ tall = false, action, title = "Earnings this week
   );
 }
 
+// Most traded today, each with the model's expected move for its next close
 export function TopTable({ rows: ranked, extra }) {
-  const withRank = ranked.map((r, i) => ({ ...r, rank: i + 1 }));
-  const [rows, sortBy] = useSort(withRank, { rank: (r) => r.rank, ticker: (r) => r.ticker, price: (r) => r.price, change: (r) => r.change_pct });
+  const moves = useStockRows(ranked.map((r) => r.ticker));
+  const withRank = ranked.map((r, i) => {
+    const move = moves.rows.get(r.ticker);
+    return { ...r, rank: i + 1, move, expected: move?.expected_move };
+  });
+  const [rows, sortBy] = useSort(withRank, {
+    rank: (r) => r.rank,
+    ticker: (r) => r.ticker,
+    price: (r) => r.price,
+    change: (r) => r.change_pct,
+    expected: (r) => r.expected ?? -1,
+  });
   return (
     <div className="scroll">
-      <table>
+      <table className="tight">
         <thead>
           <tr>
             <SortTh {...sortBy} col="rank" text>#</SortTh>
             <SortTh {...sortBy} col="ticker" text>Company</SortTh>
             {extra?.head}
             <SortTh {...sortBy} col="price" className="r">Price</SortTh>
-            <SortTh {...sortBy} col="change" className="r">Change</SortTh>
-            <th>Why it's here</th>
+            <SortTh {...sortBy} col="change" className="r">Today</SortTh>
+            <SortTh {...sortBy} col="expected" className="r">Expected move</SortTh>
           </tr>
         </thead>
         <tbody>
@@ -82,7 +124,7 @@ export function TopTable({ rows: ranked, extra }) {
               {extra?.cell(r)}
               <td className="r num">{money(r.price)}</td>
               <td className="r"><Move percent={r.change_pct} /></td>
-              <td className="small">{r.reason}</td>
+              <td className="r num" style={{ fontWeight: 700 }}><Fig value={plusMinus(r.expected)} loading={moves.loading} signal /></td>
             </tr>
           ))}
         </tbody>
@@ -197,15 +239,15 @@ export default function Home({ watchlist }) {
         <div className="hero-in">
           <h1>Look up a stock.</h1>
           <p>Price, expected move, earnings, insiders and filings on one page.</p>
-          <SearchBox big placeholder="Search a ticker or company, e.g. AAPL" button="Look it up" />
+          <SearchBox big placeholder="Ticker or company, e.g. AAPL" button="Look it up" />
           <div className="hero-chips">
             Or browse:
             <Link to="/browse?family=NYSE">NYSE</Link>
             <Link to="/browse?family=Nasdaq">Nasdaq</Link>
             <Link to="/browse?family=S%26P%20500">S&amp;P 500</Link>
             <Link to="/browse?family=Dow%2030">Dow 30</Link>
-            <Link to="/top">Top 10</Link>
-            <Link to="/earnings">Earnings this week</Link>
+            <Link to="/top">Most traded</Link>
+            <Link to="/earnings">Earnings, next 7 days</Link>
           </div>
         </div>
       </section>
@@ -224,7 +266,7 @@ export default function Home({ watchlist }) {
 
         <div className="row" style={{ marginTop: 28 }}>
           <div className="half">
-            <Card title="Top 10 stocks" action={<Link to="/top">See all 10 and how they're ranked</Link>}>
+            <Card title="Most traded today" action={<Link to="/top">Full list</Link>}>
               {top.data ? <TopTable rows={top.data.rows} /> : <Loading error={top.error} />}
             </Card>
           </div>

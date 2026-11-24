@@ -18,8 +18,12 @@ export function navigate(to) {
   // the new page renders inside the transition callback, so the browser can crossfade old and new
   withTransition(() => {
     window.history.pushState(null, "", to);
-    window.scrollTo({ top: 0 });
     flushSync(notify);
+    // a link to a section (#id) lands on it; any other link starts the new page at the top
+    const id = new URL(to, window.location.origin).hash.slice(1);
+    const target = id && document.getElementById(id);
+    if (target) target.scrollIntoView();
+    else window.scrollTo({ top: 0 });
   });
 }
 

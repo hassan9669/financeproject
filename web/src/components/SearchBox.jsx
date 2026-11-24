@@ -3,8 +3,11 @@ import { companyName } from "../format.js";
 import { TICKER, getJSON, paths } from "../api.js";
 import { navigate, stockPath } from "../router.js";
 
+// the "/" shortcut only means something where there is a keyboard and a pointer
+const HAS_KEYBOARD = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
 // Ticker or company search with suggestions from the SEC company list
-export default function SearchBox({ big = false, placeholder = "Search a ticker or company   ( / )", button = "Go" }) {
+export default function SearchBox({ big = false, placeholder = HAS_KEYBOARD ? "Search a ticker or company   ( / )" : "Search a ticker or company", button = "Go" }) {
   const [value, setValue] = useState("");
   const [results, setResults] = useState([]);
   const [active, setActive] = useState(-1);

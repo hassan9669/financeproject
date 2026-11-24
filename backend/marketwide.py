@@ -122,15 +122,12 @@ def top(md: CachedProvider, n: int = 10) -> dict:
             if not p or p["price"] < MIN_PRICE:
                 continue
             name, exchange = cos[a["symbol"].replace(".", "-")]
-            move = p["change_pct"]
             rows.append({
                 "ticker": a["symbol"].replace(".", "-"),
                 "name": name,
                 "exchange": exchange,
                 **p,
                 "volume": a["volume"],
-                "reason": f"{a['volume'] / 1e6:,.0f}M shares traded today, {'up' if move >= 0 else 'down'} "
-                          f"{abs(move):.1f}%",
             })  # fmt: skip
             if len(rows) == n:
                 break

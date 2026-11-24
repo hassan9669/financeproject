@@ -29,7 +29,7 @@ export default function App() {
   const watchlist = useWatchlist();
   const { path, query } = useLocation();
 
-  // old links looked like /?t=AAPL, and Top 10 used to live at /browse#top
+  // old links looked like /?t=AAPL, and the most-traded list used to live at /browse#top
   const legacy = path === "/" && query.get("t");
   useEffect(() => {
     if (legacy) navigate(stockPath(legacy.toUpperCase()));
@@ -37,7 +37,7 @@ export default function App() {
   }, [legacy, path]);
 
   useEffect(() => {
-    const titles = { "/browse": "Browse stocks", "/top": "Top 10 stocks", "/earnings": "Earnings this week" };
+    const titles = { "/browse": "Browse stocks", "/top": "Most traded today", "/earnings": "Earnings, next 7 days" };
     const home = { "/": "Expected Move" };
     if (!path.startsWith("/stock/")) document.title = titles[path] ?? home[path] ?? "Page not found";
   }, [path]);
