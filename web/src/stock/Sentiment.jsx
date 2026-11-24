@@ -165,9 +165,9 @@ function RatingBar({ r }) {
       role="img"
       aria-label={`${s.buy} buy, ${s.hold} hold, ${s.sell} sell`}
     >
-      {seg(s.buy, "var(--s1)")}
+      {seg(s.buy, "var(--up)")}
       {seg(s.hold, "var(--line)")}
-      {seg(s.sell, "var(--bad)")}
+      {seg(s.sell, "var(--down)")}
     </div>
   );
 }

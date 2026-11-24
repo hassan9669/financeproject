@@ -6,7 +6,7 @@ import { fmtDate, money, companyName } from "../format.js";
 import { navigate, stockPath, useLocation } from "../router.js";
 import { Link } from "../components/Link.jsx";
 import { PALETTE } from "../theme.js";
-import { MeasureLabel, hasSpan, useMeasure } from "../components/measure.jsx";
+import { MeasureLabel, hasSpan, spanColor, useMeasure } from "../components/measure.jsx";
 
 const FAMILIES = [
   { key: "NYSE", exchange: "NYSE", composite: "NYSE" },
@@ -36,7 +36,7 @@ function EtfChart({ etf, range, theme, composite }) {
     ? (t) => new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" })
     : (t) => fmtDate(t, { month: "short", year: range === "5Y" ? "2-digit" : undefined, day: range === "5Y" ? undefined : "numeric" });
   const tipT = data.intraday ? fmtT : (t) => fmtDate(t, { month: "short", day: "numeric", year: "numeric" });
-  const span = hasSpan(sel) ? C.ink : null; // direction shows in the label's triangle, not a colour
+  const span = hasSpan(sel) ? spanColor(sel, "t", C) : null;
   return (
     <>
       <div className="chart-wrap" style={{ height: 180 }}>
@@ -49,7 +49,7 @@ function EtfChart({ etf, range, theme, composite }) {
               <div className="chart-tip num">{tipT(payload[0].payload.t)}: {fmtV(payload[0].value)}</div>
             ) : null} cursor={{ stroke: C.muted, strokeDasharray: "3 3" }} />
             {span && <ReferenceArea x1={sel.a.t} x2={sel.b.t} fill={span} fillOpacity={0.12} stroke={span} strokeOpacity={0.45} />}
-            <Line dataKey="close" stroke={C.ink} dot={false} strokeWidth={2} isAnimationActive={false} />
+            <Line dataKey="close" stroke={last >= first ? C.up : C.down} dot={false} strokeWidth={2} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

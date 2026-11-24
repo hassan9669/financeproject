@@ -146,7 +146,7 @@ function IndexCards() {
           </div>
           <div className="num big">{money(r.price)}</div>
           <Move percent={r.change_pct} digits={2} />
-          <Spark values={r.spark} width={220} height={36} color="var(--ink)" />
+          <Spark values={r.spark} width={220} height={36} color={r.change_pct >= 0 ? "var(--up)" : "var(--down)"} />
         </Link>
       ))}
     </div>

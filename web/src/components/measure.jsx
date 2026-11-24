@@ -41,6 +41,12 @@ function ordered(sel, key) {
 }
 
 
+// Green when the selected span went up, red when it went down
+export function spanColor(sel, key, C) {
+  const [from, to] = ordered(sel, key);
+  return to.close >= from.close ? C.up : C.down;
+}
+
 export function MeasureLabel({ sel, xKey, label, fmt = money, left = 72 }) {
   const [from, to] = ordered(sel, xKey);
   const diff = to.close - from.close;
