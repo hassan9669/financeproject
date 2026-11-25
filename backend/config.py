@@ -25,3 +25,10 @@ def alpaca_keys() -> tuple[str, str]:
 
 def cors_origins() -> list[str]:
     return [o.strip() for o in os.environ.get("CORS_ORIGINS", DEFAULT_ORIGINS).split(",") if o.strip()]
+
+
+def self_correcting_bands() -> bool:
+    """Serve the self-corrected expected move (data_tools/daily_update.py) for established stocks too. Off until
+    research/volatility/universe_model.py confirms the corrections in 2022-2026 validation; new listings, which the
+    old model cannot serve at all, always get it."""
+    return os.environ.get("EXPECTED_MOVE_SELF_CORRECT", "0") == "1"

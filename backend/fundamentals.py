@@ -93,6 +93,7 @@ def profile(ticker: str) -> dict:
         "name": p.get("name") or co["name"],
         "exchange": co["exchange"],
         "industry": (p.get("sicDescription") or "").title() or None,
+        "sic": int(p["sic"]) if str(p.get("sic") or "").isdigit() else None,
         "fiscal_year_end": _fye_label(p.get("fiscalYearEnd")),
         "state": p.get("stateOfIncorporation"),
         "category": p.get("category"),

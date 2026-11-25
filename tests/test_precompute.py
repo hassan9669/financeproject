@@ -1,0 +1,65 @@
+import math
+
+import numpy as np
+import pandas as pd
+
+from backend.vol import precompute as pc
+from backend.vol import selfcorrect as sc
+
+
+def prices(n: int, sd: float = 0.01, seed: int = 0) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    close = 50 * np.exp(np.cumsum(rng.normal(0, sd, n)))
+    open_ = close * np.exp(rng.normal(0, sd / 4, n))
+    hi = np.maximum(open_, close) * np.exp(np.abs(rng.normal(0, sd / 2, n)))
+    lo = np.minimum(open_, close) * np.exp(-np.abs(rng.normal(0, sd / 2, n)))
+    idx = pd.bdate_range("2020-01-02", periods=n)
+    return pd.DataFrame({"Open": open_, "High": hi, "Low": lo, "Close": close, "Volume": 1e6}, index=idx)
+
+
+def test_new_listing_gets_a_range_after_a_month():
+    assert pc.forecast_symbol("NEW", prices(20), None) is None
+    row = pc.forecast_symbol("NEW", prices(40), None)
+    assert row["model"] == "young" and row["base_var1"] > 0
+
+
+def test_established_stock_uses_har_and_warms_up_its_corrections():
+    row = pc.forecast_symbol("OLD", prices(900), None)
+    assert row["model"] == "har"
+    assert (row["k"], row["lm68"]) != (1.0, math.log(sc.START_MULT[68]))  # the warm-up replay moved them
+
+
+def test_next_day_learns_only_the_new_session():
+    p = prices(901)
+    today = pc.forecast_symbol("OLD", p.iloc[:900], None)
+    tomorrow = pc.forecast_symbol("OLD", p, today)
+    assert tomorrow["as_of"] == p.index[-1].date()
+    expected = (1 - sc.LEVEL_ALPHA) * today["k"]
+    assert abs(tomorrow["k"] - expected) <= sc.LEVEL_ALPHA * sc.RATIO_CAP  # one update, not a replay
+
+
+def test_crossing_300_days_restarts_the_corrections():
+    p = prices(301)
+    young = pc.forecast_symbol("IPO", p.iloc[:299], None)
+    grown = pc.forecast_symbol("IPO", p, young | {"k": 9.0})
+    assert grown["model"] == "har" and grown["k"] != 9.0
+
+
+def test_bands_bracket_the_price_and_widen_with_the_horizon():
+    b = pc.bands_from_row(pc.forecast_symbol("OLD", prices(900), None))
+    lo68, hi68 = b["1d"]["68"]
+    lo95, hi95 = b["1d"]["95"]
+    assert lo95 < lo68 < b["price"] < hi68 < hi95
+    assert b["5d"]["68"][1] - b["5d"]["68"][0] > hi68 - lo68
+
+
+def test_site_serves_young_stocks_and_keeps_established_ones_on_the_old_model(monkeypatch):
+    from backend import market
+
+    monkeypatch.setattr(market.db, "expected_moves", lambda syms: {})
+    monkeypatch.delenv("EXPECTED_MOVE_SELF_CORRECT", raising=False)
+    young = prices(60)
+    got = market._stored_bands("IPO", young, young.index[-1].date())
+    assert got and got["1d"]["68"][0] < got["price"] < got["1d"]["68"][1]
+    old = prices(900)
+    assert market._stored_bands("OLD", old, old.index[-1].date()) is None  # switch off: the old model serves it

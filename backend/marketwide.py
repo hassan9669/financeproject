@@ -4,14 +4,13 @@ import re
 
 import pandas as pd
 
-from backend import db, market, sec
+from backend import db, sec
 from backend.providers.alpaca import SIP_DELAY, alpaca_symbol
 from backend.providers.cached import CachedProvider, TTLCache
 from backend.providers.calendar import opened_sessions
 
 V1 = "https://data.alpaca.markets/v1beta1"
 V2 = "https://data.alpaca.markets/v2/stocks"
-INDEX_ETFS = [("SPY", "S&P 500"), ("QQQ", "Nasdaq-100"), ("DIA", "Dow 30"), ("IWM", "Russell 2000")]
 MIN_PRICE = 5.0  # leave out penny stocks and warrants
 
 _cache = TTLCache(256)
@@ -215,20 +214,6 @@ def index_movers(md: CachedProvider, index_name: str, n: int = 5) -> dict:
         return sorted(out, key=lambda r: r["change_pct"], reverse=up)[:n]
 
     return {"index": index_name, "gainers": checked(ups, True), "losers": checked(downs, False)}
-
-
-def summary(md: CachedProvider) -> dict:
-    """Index ETFs with today's change and an intraday sparkline."""
-    rows = []
-    for sym, label in INDEX_ETFS:
-        q = market.quote(md, sym)
-        h = market.history(md, sym, "1D")
-        pts = h["points"][:: max(1, len(h["points"]) // 78)]  # about one point every 5 minutes
-        rows.append({
-            "ticker": sym, "label": label, "price": q["price"], "change": q["change"],
-            "change_pct": q["change_pct"], "status": q["status"], "spark": [p["close"] for p in pts],
-        })  # fmt: skip
-    return {"rows": rows}
 
 
 # ---- corporate actions ----------------------------------------------------------------------------------

@@ -75,6 +75,20 @@ CREATE TABLE IF NOT EXISTS holdings_13f (
     PRIMARY KEY (period, cik, cusip)
 );
 CREATE INDEX IF NOT EXISTS holdings_13f_cusip ON holdings_13f (cusip, period);
+
+-- each stock's precomputed expected move and its self-correction state, one row, rewritten after every close
+CREATE TABLE IF NOT EXISTS expected_moves (
+    symbol text PRIMARY KEY,
+    as_of date NOT NULL,
+    price double precision NOT NULL,
+    base_var1 double precision NOT NULL,
+    base_var5 double precision NOT NULL,
+    k double precision NOT NULL,
+    lm68 double precision NOT NULL,
+    lm95 double precision NOT NULL,
+    model text NOT NULL,
+    updated timestamptz NOT NULL DEFAULT now()
+);
 """
 
 UPSERT = """
@@ -313,3 +327,30 @@ def holders(ticker: str, period, prev_period, limit: int) -> dict | None:
             (period, cusips, prev_period, cusips, limit),
         )
         return {"totals": totals, "top": cur.fetchall()}
+
+
+EM_COLS = ("symbol", "as_of", "price", "base_var1", "base_var5", "k", "lm68", "lm95", "model")
+EM_SELECT = """
+SELECT symbol, as_of, price, base_var1, base_var5, k, lm68, lm95, model FROM expected_moves WHERE symbol = ANY(%s)
+"""
+EM_UPSERT = """
+INSERT INTO expected_moves (symbol, as_of, price, base_var1, base_var5, k, lm68, lm95, model)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT (symbol) DO UPDATE SET as_of = EXCLUDED.as_of, price = EXCLUDED.price, base_var1 = EXCLUDED.base_var1,
+    base_var5 = EXCLUDED.base_var5, k = EXCLUDED.k, lm68 = EXCLUDED.lm68, lm95 = EXCLUDED.lm95,
+    model = EXCLUDED.model, updated = now()
+"""
+
+
+def expected_moves(symbols: list[str]) -> dict[str, dict]:
+    """Stored expected-move rows by symbol (missing symbols are simply absent)."""
+    if not symbols:
+        return {}
+    with connect() as conn:
+        rows = conn.execute(EM_SELECT, (symbols,)).fetchall()
+    return {r[0]: dict(zip(EM_COLS, r, strict=True)) for r in rows}
+
+
+def save_expected_moves(rows: list[dict]) -> None:
+    with connect() as conn, conn.cursor() as cur:
+        cur.executemany(EM_UPSERT, [tuple(r[c] for c in EM_COLS) for r in rows])

@@ -12,6 +12,7 @@ HORIZONS = (1, 5)
 LEVELS = (68, 95)
 BAND_MULT = {(1, 68): 0.90, (1, 95): 2.01, (5, 68): 0.87, (5, 95): 1.91}
 GK_K = 2 * np.log(2) - 1
+VAR_FLOOR = 1e-7
 
 
 def garman_klass(ohlc: pd.DataFrame) -> pd.Series:
@@ -19,7 +20,9 @@ def garman_klass(ohlc: pd.DataFrame) -> pd.Series:
     ron = np.log(ohlc["Open"] / ohlc["Close"].shift(1))
     hl = np.log(ohlc["High"] / ohlc["Low"])
     co = np.log(ohlc["Close"] / ohlc["Open"])
-    return (ron**2 + 0.5 * hl**2 - GK_K * co**2).iloc[1:]
+    # a flat session (high = low = open = previous close, common in thinly traded stocks) has zero variance, whose log
+    # breaks the fit: floor it at a 0.03% daily move, as in research/volatility/universe_model.py
+    return (ron**2 + 0.5 * hl**2 - GK_K * co**2).iloc[1:].clip(lower=VAR_FLOOR)
 
 
 def _har_inputs(gk: pd.Series) -> pd.DataFrame:

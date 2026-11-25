@@ -246,11 +246,6 @@ def market_news(md: Market) -> dict:
     return _serve(_news, md, None)
 
 
-@app.get("/market/summary")
-def market_summary(md: Market) -> dict:
-    return _serve(marketwide.summary, md)
-
-
 @app.get("/market/earnings")
 def market_earnings() -> dict:
     week = _serve(finnhub.earnings_week)
@@ -285,10 +280,16 @@ def market_members(md: Market, index: Literal["S&P 500", "Dow 30", "Nasdaq-100"]
 @app.get("/market/composite")
 def market_composite(
     range: Literal["1D", "1M", "1Y", "5Y"] = "1Y",  # noqa: A002
-    index: Literal["Nasdaq", "NYSE"] = "Nasdaq",
+    index: Literal["Nasdaq", "NYSE", "S&P 500", "Dow 30"] = "Nasdaq",
 ) -> dict:
-    """Nasdaq or NYSE Composite index levels."""
+    """Real index levels in points (Yahoo): ^IXIC, ^NYA, ^GSPC or ^DJI."""
     return _serve(composite.history, range, index)
+
+
+@app.get("/market/indices")
+def market_indices() -> dict:
+    """The four headline indices with today's level, change and an intraday sparkline."""
+    return _serve(composite.levels)
 
 
 @app.get("/market/family/{exchange}")

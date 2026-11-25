@@ -5,6 +5,7 @@ minutes old. So: daily bars and anything older than SIP_DELAY come from SIP (the
 SIP_DELAY of an intraday window plus the live last trade come from IEX.
 """
 
+import time
 from datetime import date
 
 import httpx
@@ -15,6 +16,7 @@ from backend.providers.base import PRICE_COLUMNS, DataProvider
 
 BASE = "https://data.alpaca.markets/v2/stocks"
 SIP_DELAY = pd.Timedelta(minutes=16)  # 15 min rule plus a margin
+RETRIES, BACKOFF = 3, 1.0  # on 429: wait 1, 2, 4 seconds (or Retry-After)
 RENAME = {"o": "Open", "h": "High", "l": "Low", "c": "Close", "v": "Volume"}
 
 
@@ -37,10 +39,17 @@ class AlpacaProvider(DataProvider):
         return self._get_url(f"{BASE}/{path}", params)
 
     def _get_url(self, url: str, params: dict) -> dict | None:
-        try:
-            r = self.client.get(url, params=params)
-        except httpx.HTTPError as e:
-            raise UpstreamError(f"market data unavailable: {e}") from e
+        # a burst (a page asking for many stocks at once) can hit the plan's request limit: back off and retry
+        # instead of turning every figure on the page into n/a
+        for attempt in range(RETRIES + 1):
+            try:
+                r = self.client.get(url, params=params)
+            except httpx.HTTPError as e:
+                raise UpstreamError(f"market data unavailable: {e}") from e
+            if r.status_code != 429 or attempt == RETRIES:
+                break
+            wait = float(r.headers.get("Retry-After") or 0) or BACKOFF * 2**attempt
+            time.sleep(min(wait, 8.0))
         if r.status_code in (400, 404, 422):  # malformed or unknown symbol
             return None
         if r.status_code != 200:

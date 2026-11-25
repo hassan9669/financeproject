@@ -2,10 +2,13 @@
 
 import pandas as pd
 
+from backend import db
+from backend.config import self_correcting_bands
 from backend.providers.alpaca import SIP_DELAY
 from backend.providers.cached import CachedProvider, TTLCache
 from backend.providers.calendar import next_sessions, opened_sessions
-from backend.vol.service import get_bands
+from backend.vol.precompute import bands_from_row, forecast_symbol
+from backend.vol.service import MIN_HISTORY, get_bands
 
 
 class UnknownTicker(LookupError):
@@ -101,8 +104,27 @@ def _change(price: float, ref: float) -> dict:
     return {"change": round(price - ref, 4), "change_pct": round((price / ref - 1) * 100, 4)}
 
 
+def _stored_bands(ticker: str, daily: pd.DataFrame, as_of) -> dict | None:
+    """The nightly self-correcting forecast when it is current; for a stock too young for the per-stock model,
+    one computed on the spot if the nightly job has not reached it yet."""
+    sym = ticker.upper()
+    young = len(daily) < MIN_HISTORY
+    if not young and not self_correcting_bands():
+        return None
+    row = db.expected_moves([sym]).get(sym)
+    if row and row["as_of"] == as_of:
+        return bands_from_row(row)
+    if young and (fresh := forecast_symbol(sym, daily, None)):
+        return bands_from_row(fresh)
+    return None
+
+
 def bands(md: CachedProvider, ticker: str) -> dict:
     daily = _daily(md, ticker)
     as_of = daily.index[-1].date()
-    result = _bands_cache.get((ticker.upper(), as_of), lambda: get_bands(ticker, daily), lambda _: 12 * 3600)
+
+    def build():
+        return _stored_bands(ticker, daily, as_of) or get_bands(ticker, daily)
+
+    result = _bands_cache.get((ticker.upper(), as_of), build, lambda _: 12 * 3600)
     return {**result, "sessions": next_sessions(as_of, 5)}
