@@ -53,13 +53,18 @@ def test_bands_bracket_the_price_and_widen_with_the_horizon():
     assert b["5d"]["68"][1] - b["5d"]["68"][0] > hi68 - lo68
 
 
-def test_site_serves_young_stocks_and_keeps_established_ones_on_the_old_model(monkeypatch):
+def test_site_serves_young_stocks_and_established_ones_from_the_nightly_row(monkeypatch):
     from backend import market
+    from backend.vol.precompute import forecast_symbol
 
-    monkeypatch.setattr(market.db, "expected_moves", lambda syms: {})
+    old = prices(900)
+    as_of = old.index[-1].date()
+    stored = {"OLD": forecast_symbol("OLD", old, None)}
+    monkeypatch.setattr(market.db, "expected_moves", lambda syms: {s: stored[s] for s in syms if s in stored})
     monkeypatch.delenv("EXPECTED_MOVE_SELF_CORRECT", raising=False)
     young = prices(60)
     got = market._stored_bands("IPO", young, young.index[-1].date())
     assert got and got["1d"]["68"][0] < got["price"] < got["1d"]["68"][1]
-    old = prices(900)
-    assert market._stored_bands("OLD", old, old.index[-1].date()) is None  # switch off: the old model serves it
+    assert market._stored_bands("OLD", old, as_of)["as_of"] == as_of  # on by default: the nightly row serves it
+    monkeypatch.setenv("EXPECTED_MOVE_SELF_CORRECT", "0")
+    assert market._stored_bands("OLD", old, as_of) is None  # switched off: the old model serves it

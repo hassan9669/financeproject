@@ -28,7 +28,7 @@ def cors_origins() -> list[str]:
 
 
 def self_correcting_bands() -> bool:
-    """Serve the self-corrected expected move (data_tools/daily_update.py) for established stocks too. Off until
-    research/volatility/universe_model.py confirms the corrections in 2022-2026 validation; new listings, which the
-    old model cannot serve at all, always get it."""
-    return os.environ.get("EXPECTED_MOVE_SELF_CORRECT", "0") == "1"
+    """Serve the self-corrected expected move (data_tools/daily_update.py) for established stocks too. On since
+    research/volatility/universe_model.py passed 2022-2026 validation (QLIKE t = -3.9 vs the old model); set
+    EXPECTED_MOVE_SELF_CORRECT=0 to fall back. New listings, which the old model cannot serve, always get it."""
+    return os.environ.get("EXPECTED_MOVE_SELF_CORRECT", "1") == "1"
