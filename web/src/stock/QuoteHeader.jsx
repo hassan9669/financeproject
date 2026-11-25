@@ -5,7 +5,6 @@ import { useRoll } from "../motion.js";
 import { paths, useData } from "../api.js";
 import AlertsPanel from "./AlertsPanel.jsx";
 import { Link } from "../components/Link.jsx";
-import { stockPath } from "../router.js";
 
 const timeET = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
@@ -100,7 +99,7 @@ function RangeStrip({ q, f }) {
   const at = (x) => ((x - lo) / (hi - lo)) * 100;
   const pos = (x) => `${at(x)}%`;
   return (
-    <div className="range" title="From the volatility model: the close lands inside the 68% range about 2 days in 3, and inside the 95% range about 19 in 20">
+    <div className="range" title="The close lands inside the 68% range about 2 days in 3, and inside the 95% range about 19 in 20">
       <div className="range-labels num" aria-hidden="true">
         <span style={{ left: pos(f.lo68) }}>68% {money(f.lo68)}</span>
         <span style={{ left: pos(f.hi68) }}>{money(f.hi68)}</span>
@@ -173,8 +172,8 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
       {!f && (
         <p className="quote-dek">
           {bandsError
-            ? `No expected move for ${ticker}: ${bandsError.status === 404 ? "too little price history for the volatility model" : bandsError.message}.`
-            : "Working out the range from the volatility model…"}
+            ? `No expected move for ${ticker}: ${bandsError.status === 404 ? "too little price history yet" : bandsError.message}.`
+            : "Working out the range…"}
         </p>
       )}
 
@@ -182,13 +181,13 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
         <p className="quote-dek">
           {f.earnings ? (
             <>
-              {weekday(f.session)} is the first session after earnings, so the range comes from the stock&apos;s last{" "}
-              {f.events} earnings-day moves, not the ordinary ±{pct1(f.ordinary)}%: the close lands between{" "}
+              {weekday(f.session)} is the first session after earnings, so the range is wider than the ordinary
+              ±{pct1(f.ordinary)}%: the close lands between{" "}
               <strong>{money(f.lo68)} and {money(f.hi68)}</strong> about two times in three.
             </>
           ) : (
             <>
-              The volatility model puts {f.today ? "today's" : `${weekday(f.session)}'s`} close between{" "}
+              {f.today ? "Today's" : `${weekday(f.session)}'s`} close should land between{" "}
               <strong>{money(f.lo68)} and {money(f.hi68)}</strong> about two days in three.
             </>
           )}{" "}
@@ -212,12 +211,13 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
         {p?.industry && <span className="muted">{p.industry}</span>}
         <span className="byline-actions">
           <AlertsPanel ticker={ticker} price={q?.price} />
-          <button className="btn btn-small" aria-pressed={saved} onClick={() => watchlist.toggle(ticker)}>
+          <button type="button" className="ghost" aria-pressed={saved} onClick={() => watchlist.toggle(ticker)}>
             <Icon name={saved ? "check" : "plus"} /> {saved ? "On watchlist" : "Watchlist"}
           </button>
         </span>
       </div>
 
+      <div className="sheet quote-sheet">
       {q ? (
         <div className="figures">
           <div>
@@ -237,20 +237,20 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
           <div>
             <div className="fig-label">{f?.earnings ? "Earnings-day move" : "Expected move"}{f && !f.today ? `, ${dayLabel(f.session)}` : ""}</div>
             <span className="fig num signal">{f ? `±${pct1(f.move)}%` : bandsError ? "n/a" : "…"}</span>
-            <span className="fig-sub">68% of closes land inside it. <Link to={`${stockPath(ticker)}#how-it-works`}>How we know</Link></span>
+            <span className="fig-sub">68% of closes land inside it.</span>
           </div>
           <div>
             <div className="fig-label">Next earnings</div>
             <span className="fig">{ne ? dayLabel(ne.date) : earnings?.data || earnings?.error ? "n/a" : "…"}</span>
             {ne && (
               <span className="fig-sub">
-                {fullDate(ne.date)} · {ne.est ? "estimated from last year" : "Finnhub calendar"}
+                {fullDate(ne.date)} · {ne.est ? "estimated" : "confirmed"}
               </span>
             )}
           </div>
         </div>
       ) : quote.error ? (
-        <div className="error" role="alert" style={{ marginTop: 12 }}>
+        <div className="error" role="alert">
           {quote.error.status === 404 ? `No market data for ${ticker}. Check the ticker.` : quote.error.message}
         </div>
       ) : (
@@ -267,6 +267,7 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
 
       {q && f && <RangeStrip q={q} f={f} />}
       {q && quote.error && <div className="error small">Update failed, retrying</div>}
+      </div>
     </section>
   );
 }

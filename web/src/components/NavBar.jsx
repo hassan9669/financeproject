@@ -5,52 +5,6 @@ import SearchBox from "./SearchBox.jsx";
 import { Icon } from "./ui.jsx";
 import { describe, useAlerts } from "../alerts.js";
 
-function WatchlistMenu({ watchlist }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  const { path } = useLocation();
-  const [lastPath, setLastPath] = useState(path);
-  if (path !== lastPath) {
-    // close after navigating
-    setLastPath(path);
-    setOpen(false);
-  }
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (e) => {
-      if (e.type === "keydown" ? e.key === "Escape" : !ref.current?.contains(e.target)) setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, [open]);
-
-  return (
-    <div className="menu" ref={ref}>
-      <button className="nav-btn" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)}>
-        Watchlist ({watchlist.list.length})
-      </button>
-      {open && (
-        <ul className="menu-list">
-          {watchlist.list.length === 0 && <li className="menu-empty">Nothing saved yet. Use + Watchlist on any stock.</li>}
-          {watchlist.list.map((t) => (
-            <li key={t}>
-              <Link to={stockPath(t)}>
-                <strong>{t}</strong>
-                <span className="muted">Open</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
 // Every alert rule in one place, each linked to its stock, with the fired ones greyed out
 function AlertsMenu() {
   const alerts = useAlerts();
@@ -78,7 +32,7 @@ function AlertsMenu() {
   return (
     <div className="menu" ref={ref}>
       <button className="nav-btn" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)}>
-        Alerts ({active})
+        Alerts <span className="count num">{active}</span>
       </button>
       {open && (
         <ul className="menu-list" style={{ minWidth: 300 }}>
@@ -99,32 +53,26 @@ function AlertsMenu() {
   );
 }
 
-export default function NavBar({ theme, onToggleTheme, watchlist }) {
+export default function NavBar({ theme, onToggleTheme, onMenu }) {
   const { path } = useLocation();
-  const here = (on) => (on ? "page" : undefined);
   return (
     <header className="nav">
       <div className="nav-in">
-        <Link to="/" className="logo" aria-current={here(path === "/")}>Expected Move</Link>
-        <nav className="nav-links" aria-label="Pages">
-          <Link to="/" className="nav-link" aria-current={here(path === "/")}>Home</Link>
-          <Link to="/browse" className="nav-link" aria-current={here(path === "/browse")}>Browse by family</Link>
-          <Link to="/top" className="nav-link" aria-current={here(path === "/top")}>Most traded</Link>
-          <Link to="/earnings" className="nav-link" aria-current={here(path === "/earnings")}>Earnings</Link>
-        </nav>
-        <span className="spacer" />
+        <button type="button" className="nav-btn icon-btn nav-menu" onClick={onMenu} aria-label="Open navigation">
+          <Icon name="menu" size={16} />
+        </button>
+        <Link to="/" className="logo" aria-current={path === "/" ? "page" : undefined}>Expected Move</Link>
         {path !== "/" && <SearchBox />}
+        <span className="spacer" />
         <div className="nav-tools">
           <AlertsMenu />
-          <WatchlistMenu watchlist={watchlist} />
           <button
-            className="nav-btn"
+            className="nav-btn icon-btn"
             onClick={onToggleTheme}
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
           >
-            <Icon name={theme === "dark" ? "sun" : "moon"} size={13} />
-            <span className="nav-btn-label"> {theme === "dark" ? "Light" : "Dark"}</span>
+            <Icon name={theme === "dark" ? "sun" : "moon"} size={15} />
           </button>
         </div>
       </div>

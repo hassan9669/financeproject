@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { paths, useData } from "../api.js";
-import { Card, Icon, Loading, Tabs, Toggle } from "../components/ui.jsx";
+import { Card, Icon, Loading, Segmented } from "../components/ui.jsx";
 import { LegalIssues } from "./Regulatory.jsx";
 import { compactMoney, compactNumber, fmtDate, money } from "../format.js";
 import { PALETTE } from "../theme.js";
@@ -42,7 +42,7 @@ function Insiders({ ticker, theme }) {
 
   let body;
   if (!data) {
-    body = <Loading height={240} error={error}>{loading && window !== "90d" ? "Reading Form 4 filings, the first load of a long window takes up to 30 seconds…" : "Loading…"}</Loading>;
+    body = <Loading height={240} error={error}>{loading && window !== "90d" ? "The first load of a long window takes up to 30 seconds…" : "Loading…"}</Loading>;
   } else {
     const rows = openOnly ? data.transactions.filter((r) => OPEN_MARKET.has(r.code)) : data.transactions;
     const months = monthly(data.transactions);
@@ -55,12 +55,12 @@ function Insiders({ ticker, theme }) {
               <BarChart data={months} stackOffset="sign" margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid vertical={false} stroke={C.grid} />
                 <XAxis dataKey="month" tickFormatter={(m) => fmtDate(`${m}-01`, { month: "short", year: "2-digit" })}
-                  tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={{ stroke: C.line }} />
+                  tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} tickMargin={8} />
                 <YAxis tickFormatter={(v) => (v < 0 ? `−${compactMoney(-v)}` : compactMoney(v))} width={56} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} />
-                <ReferenceLine y={0} stroke={C.line} />
-                <Tooltip content={<MonthTip />} cursor={{ fill: C.grid }} />
-                <Bar dataKey="buys" stackId="x" fill={C.up} isAnimationActive={false} />
-                <Bar dataKey="sells" stackId="x" fill={C.down} isAnimationActive={false} />
+                <ReferenceLine y={0} stroke={C.muted} strokeOpacity={0.4} />
+                <Tooltip content={<MonthTip />} cursor={{ fill: C.grid, fillOpacity: 0.6 }} />
+                <Bar dataKey="buys" stackId="x" fill={C.up} maxBarSize={28} isAnimationActive={false} />
+                <Bar dataKey="sells" stackId="x" fill={C.down} maxBarSize={28} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -75,11 +75,12 @@ function Insiders({ ticker, theme }) {
           across {data.filings} filing{data.filings === 1 ? "" : "s"}.
           {data.truncated && " Showing the most recent 250 filings."}
         </p>
-        <div className="tabs" style={{ marginTop: 12 }}>
-          <Toggle on={openOnly} onClick={() => setOpenOnly(!openOnly)}>Open-market buys and sells only</Toggle>
+        <div className="seg-row">
+          <Segmented options={[["all", "All transactions"], ["open", "Open-market only"]]} value={openOnly ? "open" : "all"}
+            onChange={(v) => setOpenOnly(v === "open")} label="Transactions shown" />
         </div>
         <div className="scroll">
-          <table>
+          <table className={rows.length > 12 ? "long" : ""}>
             <thead>
               <tr>
                 <th>Date</th>
@@ -94,12 +95,14 @@ function Insiders({ ticker, theme }) {
             <tbody>
               {rows.slice(0, limit).map((r, i) => (
                 <tr key={`${r.url}-${i}`}>
-                  <td className="num">{r.date ? fmtDate(r.date) : "n/a"}</td>
+                  <td className="num nowrap">{r.date ? fmtDate(r.date) : "n/a"}</td>
                   <td><a href={r.url} target="_blank" rel="noreferrer">{r.insider}</a></td>
                   <td className="muted">{r.role ?? "n/a"}</td>
                   <td>
-                    <span className={r.code === "P" ? "up" : r.code === "S" ? "down" : ""}>{r.type}</span>
-                    {r.planned && <span className="tag" style={{ marginLeft: 6 }} title="Scheduled in advance under a Rule 10b5-1 trading plan">Pre-planned</span>}
+                    <span className={r.code === "P" ? "up" : r.code === "S" ? "down" : ""}>
+                      {r.code === "P" && <Icon name="up" />}{r.code === "S" && <Icon name="down" />}{OPEN_MARKET.has(r.code) && " "}{r.type}
+                    </span>
+                    {r.planned && <span className="tag tag-after" title="Scheduled in advance under a Rule 10b5-1 trading plan">Pre-planned</span>}
                   </td>
                   <td className="r num">{compactNumber(r.shares)}</td>
                   <td className="r num">{r.price ? money(r.price) : "n/a"}</td>
@@ -111,7 +114,7 @@ function Insiders({ ticker, theme }) {
         </div>
         {rows.length === 0 && <p className="muted">No transactions in this window.</p>}
         {rows.length > limit && (
-          <button className="btn" style={{ marginTop: 12 }} onClick={() => setLimit(limit + 50)}>
+          <button type="button" className="ghost more" onClick={() => setLimit(limit + 50)}>
             Show more ({rows.length - limit} left)
           </button>
         )}
@@ -120,7 +123,7 @@ function Insiders({ ticker, theme }) {
   }
 
   return (
-    <Card title="Insider trading (Form 4)" action={<Tabs options={[["90d", "90 days"], ["1y", "1 year"], ["5y", "5 years"]]} value={window} onChange={setWindow} label="Window" />}>
+    <Card className="sheet wide" title="Insider trading" action={<Segmented options={[["90d", "90 days"], ["1y", "1 year"], ["5y", "5 years"]]} value={window} onChange={setWindow} label="Window" />}>
       {body}
     </Card>
   );
@@ -138,13 +141,15 @@ function Filings({ ticker }) {
   const [cat, setCat] = useState("all");
   const [limit, setLimit] = useState(15);
   const { data, error } = useData(paths.filings(ticker));
-  if (!data) return <Card title="SEC filings"><Loading error={error} /></Card>;
+  if (!data) return <Card className="sheet" title="SEC filings"><Loading error={error} /></Card>;
   const rows = data.filings.filter((f) => cat === "all" || f.category === cat);
   return (
-    <Card title="SEC filings">
-      <Tabs options={FILING_TABS} value={cat} onChange={(c) => { setCat(c); setLimit(15); }} label="Filing type" />
+    <Card className="sheet" title="SEC filings">
+      <div className="seg-row">
+        <Segmented options={FILING_TABS} value={cat} onChange={(c) => { setCat(c); setLimit(15); }} label="Filing type" />
+      </div>
       <div className="scroll">
-        <table style={{ minWidth: 420 }}>
+        <table className="long" style={{ minWidth: 420 }}>
           <thead>
             <tr><th>Filed</th><th>Form</th><th>What it is</th></tr>
           </thead>
@@ -160,7 +165,7 @@ function Filings({ ticker }) {
         </table>
       </div>
       {rows.length > limit && (
-        <button className="btn" style={{ marginTop: 12 }} onClick={() => setLimit(limit + 30)}>
+        <button type="button" className="ghost more" onClick={() => setLimit(limit + 30)}>
           Show more ({rows.length - limit} left)
         </button>
       )}
@@ -185,10 +190,9 @@ function amount(t) {
 function Congress({ ticker }) {
   const { data, error } = useData(paths.congress(ticker));
   const [limit, setLimit] = useState(10);
-  if (!data) return <Card title="Congress trades"><Loading height={220} error={error} /></Card>;
-  const cov = data.coverage;
+  if (!data) return <Card className="sheet" title="Congress trades"><Loading height={220} error={error} /></Card>;
   return (
-    <Card title="Congress trades, last 12 months">
+    <Card className="sheet" title="Congress trades, last 12 months">
       {data.trades.length ? (
         <>
           <p className="muted small" style={{ marginTop: 0 }}>
@@ -214,11 +218,11 @@ function Congress({ ticker }) {
                         {[t.party && PARTY[t.party] ? PARTY[t.party] : t.party, t.district].filter(Boolean).join(", ")}
                       </div>
                     </td>
-                    <td className={t.tx_type === "buy" ? "up" : t.tx_type.startsWith("sell") ? "down" : ""}>
+                    <td className={`nowrap ${t.tx_type === "buy" ? "up" : t.tx_type.startsWith("sell") ? "down" : ""}`}>
                       {TX_LABEL[t.tx_type] ?? t.tx_type}
                       {t.kind === "option" && <span className="muted small"> (option)</span>}
                     </td>
-                    <td className="small">{t.tx_date ? fmtDate(t.tx_date) : "n/a"}</td>
+                    <td className="small nowrap">{t.tx_date ? fmtDate(t.tx_date) : "n/a"}</td>
                     <td className="r num small">{amount(t)}</td>
                     <td className="r num small">{t.delay_days != null ? `${t.delay_days} d` : "n/a"}</td>
                   </tr>
@@ -227,7 +231,7 @@ function Congress({ ticker }) {
             </table>
           </div>
           {data.trades.length > limit && (
-            <button className="btn btn-small" style={{ marginTop: 12 }} onClick={() => setLimit(limit + 20)}>
+            <button type="button" className="ghost more" onClick={() => setLimit(limit + 20)}>
               Show more ({data.trades.length - limit} left)
             </button>
           )}
@@ -235,11 +239,6 @@ function Congress({ ticker }) {
       ) : (
         <p className="muted">No House member reported trading {ticker} in the last 12 months.</p>
       )}
-      <p className="note">
-        House only, from {cov.filings_read} electronically filed reports
-        {cov.latest_filing ? ` (latest filed ${fmtDate(cov.latest_filing)})` : ""}. {cov.paper_skipped} paper filings are
-        scanned images and are not read. Senate reports are not included yet.
-      </p>
     </Card>
   );
 }
@@ -247,14 +246,14 @@ function Congress({ ticker }) {
 // Largest institutional holders from 13F filings, with the change since the quarter before
 function Holders({ ticker }) {
   const { data, error } = useData(paths.holders(ticker));
-  if (!data) return <Card title="Big holders (13F)"><Loading height={200} error={error} /></Card>;
+  if (!data) return <Card className="sheet" title="Big holders"><Loading height={200} error={error} /></Card>;
   if (!data.covered) {
     return (
-      <Card title="Big holders (13F)">
+      <Card className="sheet" title="Big holders">
         <p className="muted">
           {data.period
-            ? `${ticker} is outside the S&P 1500, which is what 13F holdings are mapped for so far.`
-            : "13F holdings have not been loaded yet."}
+            ? `Institutional holdings are not available for ${ticker} yet.`
+            : "Institutional holdings are not available yet."}
         </p>
       </Card>
     );
@@ -271,7 +270,7 @@ function Holders({ ticker }) {
     );
   };
   return (
-    <Card title={`Big holders (13F), ${fmtDate(data.period)}`}>
+    <Card className="sheet" title={`Big holders, ${fmtDate(data.period)}`}>
       <p className="muted small" style={{ marginTop: 0 }}>
         {data.holders.toLocaleString("en-US")} institutions hold {compactNumber(data.shares)} shares ({compactMoney(data.value)})
         {data.holders_prev != null && (
@@ -304,10 +303,6 @@ function Holders({ ticker }) {
           </tbody>
         </table>
       </div>
-      <p className="note">
-        From SEC Form 13F, filed up to 45 days after each quarter ends. Funds over $100M report long stock positions
-        only (no shorts), so this lags and is not the full picture.
-      </p>
     </Card>
   );
 }
@@ -316,19 +311,11 @@ export default function Ownership({ ticker, theme }) {
   return (
     <>
       <Insiders ticker={ticker} theme={theme} />
-      <div className="row">
-        <div className="half">
-          <Congress ticker={ticker} />
-        </div>
-        <div className="half"><Filings ticker={ticker} /></div>
-      </div>
-      <div className="row">
-        <div className="half">
-          <Holders ticker={ticker} />
-        </div>
-        <div className="half">
-          <LegalIssues ticker={ticker} />
-        </div>
+      <div className="sheet-grid two pack">
+        <Congress ticker={ticker} />
+        <Filings ticker={ticker} />
+        <Holders ticker={ticker} />
+        <LegalIssues ticker={ticker} />
       </div>
     </>
   );

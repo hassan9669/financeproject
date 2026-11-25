@@ -1,35 +1,43 @@
-import { useState } from "react";
-import { Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useEffect, useId, useState } from "react";
+import { Area, AreaChart, CartesianGrid, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { marketEvery, paths, useData, usePoll } from "../api.js";
-import { Card, Loading, Move, SortTh, Tabs, useSort } from "../components/ui.jsx";
+import { Card, Loading, Move, Segmented, SortTh, useSort } from "../components/ui.jsx";
 import { fmtDate, money, companyName } from "../format.js";
 import { navigate, stockPath, useLocation } from "../router.js";
 import { Link } from "../components/Link.jsx";
 import { PALETTE } from "../theme.js";
 import { MeasureLabel, hasSpan, spanColor, useMeasure } from "../components/measure.jsx";
+import IndexTiles, { points } from "../components/IndexTiles.jsx";
+import BrowseRail from "./BrowseRail.jsx";
 
+// Every family charts its real index in points (Yahoo: ^NYA, ^IXIC, ^GSPC, ^DJI); the key doubles as the index name
 const FAMILIES = [
-  { key: "NYSE", exchange: "NYSE", composite: "NYSE" },
-  { key: "Nasdaq", exchange: "Nasdaq", composite: "Nasdaq" },
-  { key: "S&P 500", etf: "SPY", count: 500 },
-  { key: "Dow 30", etf: "DIA", count: 30 },
+  { key: "NYSE", exchange: "NYSE" },
+  { key: "Nasdaq", exchange: "Nasdaq" },
+  { key: "S&P 500", count: 500 },
+  { key: "Dow 30", count: 30 },
 ];
+const FAMILY_OPTIONS = [["all", "All"], ...FAMILIES.map((f) => [f.key, f.key])];
 const RANGES = ["1D", "1M", "1Y", "5Y"];
+const OVER = { "1D": "today", "1M": "over 1M", "1Y": "over 1Y", "5Y": "over 5Y" };
 
-// An ETF's price, or with `composite` that exchange's Composite index level (no dollar sign)
-function EtfChart({ etf, range, theme, composite }) {
-  const { data, error } = useData(composite ? paths.composite(range, composite) : paths.history(etf, range));
+// The family's index level in points: the key figure and its move over the range, then a smooth line over a wash of
+// its direction's colour
+function IndexChart({ index, range, theme }) {
+  const { data, error } = useData(paths.composite(range, index));
   const [sel, setSel, measure] = useMeasure();
   const [lastRange, setLastRange] = useState(range);
+  // recharts takes the gradient as url(#id), so the id has to be plain letters and digits
+  const grad = `wash${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (range !== lastRange) {
     setLastRange(range);
     setSel(null);
   }
-  const fmtV = composite ? (v) => Math.round(v).toLocaleString("en-US") : money;
+  const fmtV = (v) => points(v);
   const C = PALETTE[theme];
-  if (!data) return <Loading height={180} error={error} />;
+  if (!data) return <Loading height={276} error={error} />;
   const pts = data.points.map((p) => ({ t: p.t, close: p.close }));
-  if (pts.length < 2) return <Loading height={180}>No data yet for this range</Loading>;
+  if (pts.length < 2) return <Loading height={276}>No data yet for this range</Loading>;
   const first = pts[0].close;
   const last = pts.at(-1).close;
   const fmtT = data.intraday
@@ -37,33 +45,65 @@ function EtfChart({ etf, range, theme, composite }) {
     : (t) => fmtDate(t, { month: "short", year: range === "5Y" ? "2-digit" : undefined, day: range === "5Y" ? undefined : "numeric" });
   const tipT = data.intraday ? fmtT : (t) => fmtDate(t, { month: "short", day: "numeric", year: "numeric" });
   const span = hasSpan(sel) ? spanColor(sel, "t", C) : null;
+  const line = last >= first ? C.up : C.down;
   return (
     <>
-      <div className="chart-wrap" style={{ height: 180 }}>
-        {span && <MeasureLabel sel={sel} xKey="t" label={(r) => tipT(r.t)} fmt={fmtV} left={composite ? 68 : 60} />}
+      <div className="keyfig">
+        <span className="keyfig-label">{data.label}</span>
+        <span className="keyfig-value num">{fmtV(last)}</span>
+        <span className="keyfig-move">
+          <Move frac={last / first - 1} /> <span className="muted">{OVER[range]}</span>
+        </span>
+      </div>
+      <div className="chart-wrap" style={{ height: 200 }}>
+        {span && <MeasureLabel sel={sel} xKey="t" label={(r) => tipT(r.t)} fmt={fmtV} left={64} />}
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={pts} margin={{ top: 6, right: 6, bottom: 0, left: 0 }} {...measure(pts)}>
-            <XAxis dataKey="t" tickFormatter={fmtT} minTickGap={48} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={{ stroke: C.line }} />
-            <YAxis domain={["auto", "auto"]} width={composite ? 60 : 52} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={(v) => (composite ? Math.round(v).toLocaleString("en-US") : `$${Math.round(v)}`)} />
-            <Tooltip content={({ active, payload }) => active && payload?.length ? (
-              <div className="chart-tip num">{tipT(payload[0].payload.t)}: {fmtV(payload[0].value)}</div>
-            ) : null} cursor={{ stroke: C.muted, strokeDasharray: "3 3" }} />
-            {span && <ReferenceArea x1={sel.a.t} x2={sel.b.t} fill={span} fillOpacity={0.12} stroke={span} strokeOpacity={0.45} />}
-            <Line dataKey="close" stroke={last >= first ? C.up : C.down} dot={false} strokeWidth={2} isAnimationActive={false} />
-          </LineChart>
+          <AreaChart data={pts} margin={{ top: 6, right: 4, bottom: 0, left: 0 }} {...measure(pts)}>
+            <defs>
+              <linearGradient id={grad} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={line} stopOpacity={0.18} />
+                <stop offset="100%" stopColor={line} stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} stroke={C.grid} />
+            <XAxis dataKey="t" tickFormatter={fmtT} minTickGap={48} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} tickMargin={8} />
+            <YAxis
+              domain={["auto", "auto"]}
+              width={56}
+              tickCount={4}
+              tick={{ fill: C.muted, fontSize: 12 }}
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(v) => points(v, 0)}
+            />
+            <Tooltip
+              content={({ active, payload }) => active && payload?.length ? (
+                <div className="chart-tip num">{tipT(payload[0].payload.t)}: {fmtV(payload[0].value)}</div>
+              ) : null}
+              cursor={{ stroke: C.line, strokeWidth: 1 }}
+            />
+            {span && <ReferenceArea x1={sel.a.t} x2={sel.b.t} fill={span} fillOpacity={0.1} stroke="none" />}
+            <Area
+              type="monotone"
+              dataKey="close"
+              stroke={line}
+              strokeWidth={2}
+              fill={`url(#${grad})`}
+              dot={false}
+              activeDot={{ r: 4, fill: line, stroke: C.surface, strokeWidth: 2 }}
+              isAnimationActive={false}
+            />
+          </AreaChart>
         </ResponsiveContainer>
       </div>
-      <div className="muted small">
-        {composite ? `${composite} Composite` : etf} {fmtV(last)}, <Move frac={last / first - 1} /> over {range === "1D" ? "the day" : range}.
-        Drag across the chart to measure a move.
-      </div>
+      <p className="hint">Drag across the chart to measure a move.</p>
     </>
   );
 }
 
 function MoversTable({ exchange, index }) {
   const { data, error } = usePoll(index ? paths.indexMovers(index) : paths.movers(exchange), marketEvery);
-  if (!data) return <Loading height={120} error={error} />;
+  if (!data) return <Loading height={160} error={error} />;
   const rows = [...data.gainers.slice(0, 3), ...data.losers.slice(0, 3)];
   if (!rows.length) {
     return (
@@ -74,9 +114,9 @@ function MoversTable({ exchange, index }) {
   }
   return (
     <div className="scroll">
-      <table style={{ minWidth: 360 }}>
+      <table>
         <thead>
-          <tr><th>Top movers</th><th className="r">Price</th><th className="r">Change</th></tr>
+          <tr><th>Top movers today</th><th className="r">Price</th><th className="r">Change</th></tr>
         </thead>
         <tbody>
           {rows.map((r) => (
@@ -98,10 +138,9 @@ function CompanyList({ exchange }) {
   const { data, error } = useData(paths.family(exchange, q.trim(), page));
   const pages = data ? Math.ceil(data.count / 50) : 1;
   return (
-    <Card title={`All ${exchange} companies`} action={data && <span className="muted small">{data.count.toLocaleString()} listed</span>}>
+    <Card className="sheet wide sheet-gap" title={`All ${exchange} companies`} action={data && <span className="muted small">{data.count.toLocaleString()} listed</span>}>
       <input
-        className="tab"
-        style={{ width: "100%", maxWidth: 360, padding: "8px 12px", marginBottom: 12, cursor: "text" }}
+        className="field"
         placeholder="Filter by ticker or name"
         value={q}
         onChange={(e) => { setQ(e.target.value); setPage(1); }}
@@ -109,19 +148,19 @@ function CompanyList({ exchange }) {
       />
       {!data ? <Loading error={error} /> : (
         <>
-          <div className="grid4" style={{ gap: "4px 16px" }}>
+          <div className="link-grid">
             {data.companies.map((c) => (
-              <Link key={c.ticker} to={stockPath(c.ticker)} style={{ display: "flex", gap: 8, minWidth: 0, padding: "4px 0" }}>
-                <strong style={{ minWidth: 52 }}>{c.ticker}</strong>
-                <span className="muted" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{companyName(c.name)}</span>
+              <Link key={c.ticker} to={stockPath(c.ticker)}>
+                <strong>{c.ticker}</strong>
+                <span className="muted">{companyName(c.name)}</span>
               </Link>
             ))}
           </div>
           {pages > 1 && (
-            <div className="tabs" style={{ marginTop: 12 }}>
-              <button className="tab" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
-              <span className="muted small">Page {page} of {pages}</span>
-              <button className="tab" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
+            <div className="pager">
+              <button type="button" className="ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+              <span className="muted small num">Page {page} of {pages}</span>
+              <button type="button" className="ghost" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
             </div>
           )}
         </>
@@ -143,11 +182,10 @@ function MembersList({ index }) {
     { key: "change", dir: "desc" },
   );
   return (
-    <Card title={`${index} members`} action={data && <span className="muted small">{data.rows.length} with prices today</span>}>
-      <div className="tabs" style={{ alignItems: "center" }}>
+    <Card className="sheet wide sheet-gap" title={`${index} members`} action={data && <span className="muted small">{data.rows.length} with prices today</span>}>
+      <div className="controls" style={{ marginBottom: 16 }}>
         <input
-          className="tab"
-          style={{ width: "100%", maxWidth: 300, padding: "8px 12px", cursor: "text" }}
+          className="field"
           placeholder="Filter by ticker or name"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -156,8 +194,8 @@ function MembersList({ index }) {
         <span className="muted small">Click a column heading to sort</span>
       </div>
       {!data ? <Loading error={error} /> : (
-        <div className="scroll" style={{ maxHeight: 520, overflowY: "auto" }}>
-          <table>
+        <div className="scroll" style={{ maxHeight: 560, overflowY: "auto" }}>
+          <table className={rows.length > 12 ? "long" : ""}>
             <thead>
               <tr>
                 <SortTh {...sortBy} col="ticker" text>Company</SortTh>
@@ -183,57 +221,71 @@ function MembersList({ index }) {
   );
 }
 
-function FamilyCard({ f, range, theme }) {
+function FamilyCard({ f, range, theme, wide }) {
   const count = useData(f.exchange ? paths.family(f.exchange, "", 1) : null);
   return (
-    <Card title={f.key} action={<span className="muted small">{f.exchange ? (count.data ? `${count.data.count.toLocaleString()} listed companies` : "…") : `${f.count} companies`}</span>}>
-      <EtfChart etf={f.etf} range={range} theme={theme} composite={f.composite} />
-      <div style={{ marginTop: 12 }}>
+    <Card className={wide ? "sheet wide" : "sheet"} title={f.key} action={<span className="muted small">{f.exchange ? (count.data ? `${count.data.count.toLocaleString()} listed companies` : "…") : `${f.count} companies`}</span>}>
+      <IndexChart index={f.key} range={range} theme={theme} />
+      <div style={{ marginTop: 24 }}>
         {f.exchange ? <MoversTable exchange={f.exchange} /> : <MoversTable index={f.key} />}
       </div>
     </Card>
   );
 }
 
-export default function Browse({ theme }) {
+function useMainWidth() {
+  const [width, setWidth] = useState(() => document.querySelector(".layout-main")?.clientWidth ?? window.innerWidth);
+  useEffect(() => {
+    const el = document.querySelector(".layout-main");
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return width;
+}
+
+export default function Browse({ theme, watchlist }) {
   const { query } = useLocation();
   const family = query.get("family") ?? "all";
   const [range, setRange] = useState("1Y");
   const shown = family === "all" ? FAMILIES : FAMILIES.filter((f) => f.key === family);
   const single = shown.length === 1 ? shown[0] : null;
+  // the right rail only exists where the page would otherwise sit in a sea of paper: 1600px of room for content,
+  // measured beside the side navigation (so collapsing it can bring the rail in)
+  const rail = useMainWidth() >= 1600;
 
   return (
-    <main className="wrap">
-      <h1 style={{ margin: "4px 0 16px", fontSize: 28, letterSpacing: "-.015em" }}>Markets by family</h1>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0 24px", alignItems: "center" }}>
-        <Tabs
-          options={[["all", "All families"], ...FAMILIES.map((f) => [f.key, f.key])]}
+    <main className={`wrap${rail ? " with-rail" : ""}`}>
+      <h1 className="page-title">Markets by family</h1>
+      <div className="controls">
+        <Segmented
+          options={FAMILY_OPTIONS}
           value={family}
           onChange={(k) => navigate(k === "all" ? "/browse" : `/browse?family=${encodeURIComponent(k)}`)}
           label="Family"
         />
-        <Tabs options={RANGES} value={range} onChange={setRange} label="Chart range" />
+        <Segmented options={RANGES} value={range} onChange={setRange} label="Chart range" />
       </div>
 
-      <div className="row" style={{ marginTop: 4 }}>
-        {shown.map((f) => (
-          <div key={f.key} className="half"><FamilyCard f={f} range={range} theme={theme} /></div>
-        ))}
-      </div>
+      <div className="browse-layout">
+        <div className="browse-main">
+          <IndexTiles sheets />
 
-      {single?.exchange && <div className="row"><div className="main"><CompanyList exchange={single.exchange} /></div></div>}
-      {single?.etf && (
-        <div className="row">
-          <div className="main">
-            <MembersList index={single.key} />
+          <div className={`sheet-grid${single ? "" : " two pack"}`}>
+            {shown.map((f) => <FamilyCard key={f.key} f={f} range={range} theme={theme} wide={!!single} />)}
           </div>
-        </div>
-      )}
 
-      <p className="note">
-        Looking for the biggest names? See the <Link to="/top">most traded stocks</Link> or{" "}
-        <Link to="/earnings">this week's earnings</Link>.
-      </p>
+          {single?.exchange && <CompanyList exchange={single.exchange} />}
+          {single && !single.exchange && <MembersList index={single.key} />}
+
+          <p className="page-foot">
+            Looking for the biggest names? See the <Link to="/top">most traded stocks</Link> or{" "}
+            <Link to="/earnings">this week's earnings</Link>.
+          </p>
+        </div>
+        {rail && <BrowseRail watchlist={watchlist} />}
+      </div>
     </main>
   );
 }

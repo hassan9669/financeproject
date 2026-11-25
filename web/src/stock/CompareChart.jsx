@@ -69,13 +69,13 @@ export default function CompareChart({ ticker, other, range, asOf, theme, height
           <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke={C.grid} />
             <XAxis dataKey="i" type="number" domain={[0, rows.length - 1]} ticks={ticks} tickFormatter={xFmt}
-              minTickGap={48} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={{ stroke: C.line }} />
+              minTickGap={48} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} tickMargin={8} />
             <YAxis width={56} tickFormatter={pctTick} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false}
               domain={["auto", "auto"]} />
             <ReferenceLine y={0} stroke={C.muted} strokeDasharray="4 4" />
-            <Tooltip content={<Tip names={names} intraday={intraday} />} cursor={{ stroke: C.muted, strokeDasharray: "3 3" }} />
-            <Line dataKey="pb" stroke={C.ink} strokeWidth={1.5} strokeDasharray="5 3" dot={false} isAnimationActive={false} />
-            <Line dataKey="pa" stroke={C.accent} strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Tooltip content={<Tip names={names} intraday={intraday} />} cursor={{ stroke: C.line, strokeWidth: 1 }} />
+            <Line type="monotone" dataKey="pb" stroke={C.ink} strokeWidth={1.5} strokeDasharray="5 3" dot={false} activeDot={{ r: 4, fill: C.ink, stroke: C.surface, strokeWidth: 2 }} isAnimationActive={false} />
+            <Line type="monotone" dataKey="pa" stroke={C.accent} strokeWidth={2} dot={false} activeDot={{ r: 4, fill: C.accent, stroke: C.surface, strokeWidth: 2 }} isAnimationActive={false} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

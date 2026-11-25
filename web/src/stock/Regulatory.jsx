@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { paths, useData } from "../api.js";
-import { Card, Loading, Move, Tabs } from "../components/ui.jsx";
-import { compactMoney, fmtDate, pct } from "../format.js";
+import { Card, Loading, Move, Segmented } from "../components/ui.jsx";
+import { companyName, compactMoney, fmtDate, pct } from "../format.js";
+import { politicalTheme } from "./politics.js";
 
 const SOURCE_LABEL = { SEC: "SEC", EU: "European Commission", Bill: "Bill", Hearing: "Hearing" };
 
@@ -12,17 +13,17 @@ export function Segments({ ticker }) {
   const [view, setView] = useState(null);
   if (!data) return error ? null : <Loading height={64} />;
   if (!data.views.length) {
-    return <p className="muted small">The latest 10-K does not break revenue down by segment in its XBRL data.</p>;
+    return <p className="muted small">The latest annual report does not break revenue down by segment.</p>;
   }
   const current = data.views.find((v) => v.key === view) ?? data.views[0];
   return (
     <div>
-      <div className="card-head" style={{ marginBottom: 6 }}>
-        <h3 className="h" style={{ fontSize: 15, margin: 0 }}>
+      <div className="card-head sub-head">
+        <h3 className="h3">
           Revenue, fiscal year to {fmtDate(data.period_end)}: {compactMoney(data.total)}
         </h3>
         {data.views.length > 1 && (
-          <Tabs label="Revenue split" options={data.views.map((v) => [v.key, v.title])} value={current.key} onChange={setView} />
+          <Segmented label="Revenue split" options={data.views.map((v) => [v.key, v.title])} value={current.key} onChange={setView} />
         )}
       </div>
       <div role="table" aria-label={`Revenue ${current.title.toLowerCase()}`}>
@@ -43,8 +44,7 @@ export function Segments({ ticker }) {
         {current.others > 0 && `${current.others} smaller line${current.others === 1 ? "" : "s"} not shown. `}
         {current.overlaps && "Some lines overlap (the filing lists groups and their parts). "}
         {current.partial && "These lines cover only part of revenue. "}
-        From the XBRL data of the <a href={data.source} target="_blank" rel="noreferrer">10-K filed {fmtDate(data.filed)}</a>;
-        growth is against the prior fiscal year.
+        Growth is against the prior fiscal year.
       </p>
     </div>
   );
@@ -82,7 +82,7 @@ export function Guidance({ ticker, compact = false }) {
       )}
       {data.source && (
         <p className="note">
-          <a href={data.source} target="_blank" rel="noreferrer">Press release (8-K exhibit 99.1), filed {fmtDate(data.filed)}</a>
+          <a href={data.source} target="_blank" rel="noreferrer">Read the full release</a>
         </p>
       )}
     </div>
@@ -152,7 +152,7 @@ function ItemList({ items, limit }) {
         ))}
       </ul>
       {items.length > limit && (
-        <button className="link-btn small" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${items.length}`}</button>
+        <button type="button" className="ghost more" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${items.length}`}</button>
       )}
     </>
   );
@@ -165,10 +165,10 @@ function failed(sources) {
 
 export function RegulatoryPressure({ ticker }) {
   const { data, error } = useData(paths.regulatory(ticker));
-  if (!data) return <Card title="Regulatory and political pressure"><Loading height={180} error={error} /></Card>;
+  if (!data) return <Card className="sheet" title="Regulatory and political pressure"><Loading height={180} error={error} /></Card>;
   const { enforcement, congress } = data.counts;
   return (
-    <Card title="Regulatory and political pressure">
+    <Card className="sheet" title="Regulatory and political pressure">
       <p className="muted small" style={{ marginTop: 0 }}>
         {enforcement} enforcement item{enforcement === 1 ? "" : "s"} and {congress} congressional item
         {congress === 1 ? "" : "s"} naming {data.terms.join(" or ")} since {fmtDate(data.since)}
@@ -176,31 +176,48 @@ export function RegulatoryPressure({ ticker }) {
       <Timeline quarters={data.by_quarter} />
       <div style={{ height: 12 }} />
       {data.items.length ? <ItemList items={data.items} limit={6} /> : <p className="muted">Nothing found.</p>}
-      <p className="note">
-        Matched by company name in SEC litigation releases and administrative proceedings, European Commission press
-        releases, bill titles (status from congress.gov) and hearing titles (dated when the transcript was published).
-        FTC and DOJ are not covered: both block automated access.
-      </p>
       {failed(data.sources)}
+    </Card>
+  );
+}
+
+// How politics could hit the company's industry (a sector theme, speculative by design), then what is actually on
+// record for the company itself: bills, hearings and enforcement actions naming it
+export function PoliticalRisk({ ticker, profile }) {
+  const { data } = useData(paths.regulatory(ticker));
+  const theme = politicalTheme(profile?.sic);
+  const name = profile?.name ? companyName(profile.name) : ticker;
+  const c = data?.counts;
+  const latest = data?.items.find((i) => i.kind === "congress");
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  return (
+    <Card className="sheet wide sheet-gap" title="Political and legal risk">
+      <h3 className="h3 political-h">{theme.title}</h3>
+      <div className="prose">
+        <p>{theme.text}</p>
+        {c && (
+          <p>
+            On record for {name}: {plural(c.congress, "bill or hearing")} in Congress and{" "}
+            {plural(c.enforcement, "enforcement action")} over the last five years
+            {latest ? <>, most recently <a href={latest.url} target="_blank" rel="noreferrer">{latest.title}</a> ({fmtDate(latest.date)})</> : ""}.
+          </p>
+        )}
+      </div>
     </Card>
   );
 }
 
 export function LegalIssues({ ticker }) {
   const { data, error } = useData(paths.regulatory(ticker));
-  if (!data) return <Card title="Legal issues and investigations"><Loading height={200} error={error} /></Card>;
+  if (!data) return <Card className="sheet" title="Legal issues and investigations"><Loading height={200} error={error} /></Card>;
   const items = data.items.filter((i) => i.kind === "enforcement");
   return (
-    <Card title="Legal issues and investigations">
+    <Card className="sheet" title="Legal issues and investigations">
       {items.length ? (
         <ItemList items={items} limit={6} />
       ) : (
-        <p className="muted">No SEC or European Commission actions naming {data.terms.join(" or ")} since {fmtDate(data.since)}.</p>
+        <p className="muted">No enforcement actions naming {data.terms.join(" or ")} since {fmtDate(data.since)}.</p>
       )}
-      <p className="note">
-        SEC litigation releases and administrative proceedings, and European Commission decisions and investigations,
-        each linked to its source. Court dockets (PACER) and the FTC and DOJ are not covered.
-      </p>
       {failed(data.sources)}
     </Card>
   );

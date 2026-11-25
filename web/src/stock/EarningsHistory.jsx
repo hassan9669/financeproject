@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Card, Loading, Move, Tabs } from "../components/ui.jsx";
+import { Card, Loading, Move, Segmented } from "../components/ui.jsx";
 import { compactMoney, fmtDate, money, pct } from "../format.js";
 import { PALETTE } from "../theme.js";
 
@@ -73,22 +73,23 @@ export default function EarningsHistory({ financials, earnings, analyst, theme }
           {metric === "margins" ? (
             <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid vertical={false} stroke={C.grid} />
-              <XAxis dataKey="label" {...axis} axisLine={{ stroke: C.line }} minTickGap={16} />
+              <XAxis dataKey="label" {...axis} axisLine={false} tickMargin={8} minTickGap={16} />
               <YAxis tickFormatter={(v) => pct(v, 0)} width={48} axisLine={false} {...axis} />
-              <Tooltip content={<Tip metric="margins" />} />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Tooltip content={<Tip metric="margins" />} cursor={{ stroke: C.line, strokeWidth: 1 }} />
+              <Legend wrapperStyle={{ fontSize: 12, color: C.muted }} iconType="plainline" />
               {MARGINS.map(([k, l], i) => (
-                <Line key={k} dataKey={k} name={l} dot={false} strokeWidth={2} isAnimationActive={false}
+                <Line key={k} type="monotone" dataKey={k} name={l} dot={false} strokeWidth={2} isAnimationActive={false}
+                  activeDot={{ r: 4, stroke: C.surface, strokeWidth: 2 }}
                   stroke={[C.s1, C.s2, C.s2][i]} strokeDasharray={i === 1 ? "5 4" : undefined} connectNulls />
               ))}
             </LineChart>
           ) : (
             <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid vertical={false} stroke={C.grid} />
-              <XAxis dataKey="label" {...axis} axisLine={{ stroke: C.line }} minTickGap={16} />
+              <XAxis dataKey="label" {...axis} axisLine={false} tickMargin={8} minTickGap={16} />
               <YAxis tickFormatter={(v) => (metric === "eps" ? `$${v}` : compactMoney(v))} width={56} axisLine={false} {...axis} />
-              <Tooltip content={<Tip metric={metric} />} cursor={{ fill: C.grid }} />
-              <Bar dataKey={metric} fill={C.bar} isAnimationActive={false} />
+              <Tooltip content={<Tip metric={metric} />} cursor={{ fill: C.grid, fillOpacity: 0.6 }} />
+              <Bar dataKey={metric} fill={C.bar} radius={[2, 2, 0, 0]} maxBarSize={40} isAnimationActive={false} />
             </BarChart>
           )}
         </ResponsiveContainer>
@@ -102,24 +103,24 @@ export default function EarningsHistory({ financials, earnings, analyst, theme }
   return (
     <Card
       title="Earnings history"
+      className="sheet"
       action={
-        <button className="btn" onClick={() => setFull(!full)} disabled={!f}>
+        <button type="button" className="ghost" onClick={() => setFull(!full)} disabled={!f}>
           {full ? "Show last 5 years" : "Expand to full history"}
         </button>
       }
     >
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0 16px" }}>
-        <Tabs options={METRICS} value={metric} onChange={setMetric} label="Metric" />
-        <Tabs options={[["quarterly", "Quarterly"], ["annual", "Annual"]]} value={period} onChange={setPeriod} label="Period" />
+      <div className="controls chart-controls">
+        <Segmented options={METRICS} value={metric} onChange={setMetric} label="Metric" />
+        <Segmented options={[["quarterly", "Quarterly"], ["annual", "Annual"]]} value={period} onChange={setPeriod} label="Period" />
       </div>
       {body}
       <p className="note">
-        Reported figures from SEC filings. Q4 is the annual figure minus the first three quarters. Beat or miss against
-        the consensus EPS estimate covers the last 4 quarters, the history Finnhub&apos;s free tier keeps.
+        Beat or miss against the consensus EPS estimate covers the last 4 quarters.
       </p>
 
       {reports.length > 0 && (
-        <div className="scroll" style={{ marginTop: 16 }}>
+        <div className="scroll" style={{ marginTop: 24 }}>
           <table className="tight">
             <thead>
               <tr>
@@ -145,7 +146,7 @@ export default function EarningsHistory({ financials, earnings, analyst, theme }
                       const s = surpriseFor(r.released, quarters);
                       if (!s) return <span className="muted">n/a</span>;
                       return (
-                        <span className={s.beat ? "up" : "down"} title={`Adjusted EPS ${money(s.actual)} vs consensus ${money(s.estimate)}`}>
+                        <span className={s.beat ? "up" : "bad"} title={`Adjusted EPS ${money(s.actual)} vs consensus ${money(s.estimate)}`}>
                           {s.beat ? "Beat" : "Miss"} <span className="muted num">{money(s.estimate)}</span>
                         </span>
                       );

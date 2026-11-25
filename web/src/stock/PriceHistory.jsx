@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   Area,
   CartesianGrid,
   ComposedChart,
-  Line,
   ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
@@ -12,7 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { paths, usePoll } from "../api.js";
-import { Card, Placeholder, Toggle } from "../components/ui.jsx";
+import { Card, Placeholder, Segmented } from "../components/ui.jsx";
 import { money } from "../format.js";
 import { MeasureLabel, hasSpan, spanColor, useMeasure } from "../components/measure.jsx";
 import { PALETTE } from "../theme.js";
@@ -128,10 +127,8 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
     setRange(r);
     setSel(null);
   };
-  const flip = (k) => setShow((s) => ({ ...s, [k]: !s[k] }));
   const [cmp, setCmp] = useState(null); // ticker drawn against this one, or null
   const [cmpText, setCmpText] = useState("");
-  const pickCompare = (t) => setCmp((c) => (c === t ? null : t));
   const submitCompare = (e) => {
     e.preventDefault();
     const t = cmpText.trim().toUpperCase();
@@ -139,6 +136,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
     setCmpText("");
   };
   const C = PALETTE[theme];
+  const wash = `wash${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   const intraday = INTRADAY.has(range);
   // intraday bars refresh every 15s while trading; daily bars only when a new session settles (asOf changes)
@@ -151,11 +149,24 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
   let label = (r) => r.t;
   const h = hist.data;
   if (h && h.points.length) {
-    const axis = { tick: { fill: C.muted, fontSize: 12 }, tickLine: false };
-    const grid = <CartesianGrid vertical={false} stroke={C.grid} />;
-    const tip = (mode) => <Tooltip content={<Tip mode={mode} />} cursor={{ stroke: C.muted, strokeDasharray: "3 3" }} />;
+    const axis = { tick: { fill: C.muted, fontSize: 12 }, tickLine: false, axisLine: false, tickMargin: 8 };
+    const grid = (
+      <>
+        <defs>
+          <linearGradient id={wash} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={C.accent} stopOpacity={0.18} />
+            <stop offset="100%" stopColor={C.accent} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid vertical={false} stroke={C.grid} />
+      </>
+    );
+    const tip = (mode) => <Tooltip content={<Tip mode={mode} />} cursor={{ stroke: C.line, strokeWidth: 1 }} />;
     // the price line wears the forecast blue: it is what the bands forecast; up and down live in the change figures
-    const line = () => <Line dataKey="close" stroke={C.accent} dot={false} strokeWidth={2} isAnimationActive={false} />;
+    const line = () => (
+      <Area type="monotone" dataKey="close" stroke={C.accent} strokeWidth={2} fill={`url(#${wash})`} dot={false}
+        activeDot={{ r: 4, fill: C.accent, stroke: C.surface, strokeWidth: 2 }} isAnimationActive={false} />
+    );
     const shade = (key) => {
       if (!hasSpan(sel)) return null;
       const c = spanColor(sel, key, C);
@@ -182,8 +193,8 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
         <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...measure(rows)}>
           {grid}
           <XAxis dataKey="x" type="number" scale="time" domain={[open, close]} ticks={ticks}
-            tickFormatter={(t) => timeET.format(t)} axisLine={{ stroke: C.line }} {...axis} />
-          <YAxis domain={domain} width={64} tickFormatter={yTick} axisLine={false} {...axis} allowDataOverflow />
+            tickFormatter={(t) => timeET.format(t)} {...axis} />
+          <YAxis domain={domain} width={64} tickFormatter={yTick} {...axis} allowDataOverflow />
           {todayBand && show.p95 && <ReferenceArea y1={todayBand["95"][0]} y2={todayBand["95"][1]} fill={C.band95} fillOpacity={1} />}
           {todayBand && show.p68 && <ReferenceArea y1={todayBand["68"][0]} y2={todayBand["68"][1]} fill={C.band68} fillOpacity={1} />}
           {prev != null && (
@@ -204,8 +215,8 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
         <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...measure(rows)}>
           {grid}
           <XAxis dataKey="i" type="number" domain={[0, Math.max(rows.length - 1, 1)]} ticks={ticks}
-            tickFormatter={(i) => (rows[i] ? dayET.format(rows[i].x) : "")} axisLine={{ stroke: C.line }} {...axis} />
-          <YAxis domain={yDomain(rows.map((r) => r.close))} width={64} tickFormatter={yTick} axisLine={false} {...axis} />
+            tickFormatter={(i) => (rows[i] ? dayET.format(rows[i].x) : "")} {...axis} />
+          <YAxis domain={yDomain(rows.map((r) => r.close))} width={64} tickFormatter={yTick} {...axis} />
           {shade("i")}
           {tip("5D")}
           {line()}
@@ -216,15 +227,14 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
       const hi = show.p95 ? "95" : "68";
       const domain = yDomain(rows.flatMap((r) => [r.close, r[`lo${hi}`], r[`lo${hi}`] != null ? r[`lo${hi}`] + r[`w${hi}`] : null]));
       const area = (key, stack, fill) => (
-        <Area dataKey={key} stackId={stack} stroke="none" fill={fill} fillOpacity={1} connectNulls isAnimationActive={false} activeDot={false} />
+        <Area type="monotone" className="fan" dataKey={key} stackId={stack} stroke="none" fill={fill} fillOpacity={1} connectNulls isAnimationActive={false} activeDot={false} />
       );
       label = (r) => fmtDate(r.t, { month: "short", day: "numeric", year: "numeric" });
       chart = (
         <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...measure(rows)}>
           {grid}
-          <XAxis dataKey="t" tickFormatter={range === "5Y" || range === "1Y" ? shortMonth : shortDay} minTickGap={48}
-            axisLine={{ stroke: C.line }} {...axis} />
-          <YAxis domain={domain} width={64} tickFormatter={yTick} axisLine={false} {...axis} allowDataOverflow />
+          <XAxis dataKey="t" tickFormatter={range === "5Y" || range === "1Y" ? shortMonth : shortDay} minTickGap={48} {...axis} />
+          <YAxis domain={domain} width={64} tickFormatter={yTick} {...axis} allowDataOverflow />
           {tip("daily")}
           {show.p95 && area("lo95", "a", "transparent")}
           {show.p95 && area("w95", "a", C.band95)}
@@ -242,22 +252,21 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
   const noDayBand = range === "1D" && !!b && !!h?.sessions?.[0] && b.sessions[0] !== h.sessions[0].date;
   const bandControlsOff = bandsOff || noDayBand;
   return (
-    <Card title="Price history">
-      <div className="tabs" role="group" aria-label="Range">
-        {RANGES.map((r) => (
-          <Toggle key={r} on={range === r} onClick={() => pickRange(r)}>{r}</Toggle>
-        ))}
+    <Card title="Price history" className="sheet">
+      <div className="controls chart-controls">
+        <Segmented options={RANGES} value={range} onChange={pickRange} label="Range" />
+        <form className="compare-row" onSubmit={submitCompare}>
+          <span className="muted small">Compare with</span>
+          <Segmented
+            label="Compare with"
+            options={[["", "None"], ...BENCHMARKS, ...(cmp && !BENCHMARKS.some(([t]) => t === cmp) ? [[cmp, cmp]] : [])]}
+            value={cmp ?? ""}
+            onChange={(t) => setCmp(t || null)}
+          />
+          <input className="field compare-field" value={cmpText} onChange={(e) => setCmpText(e.target.value)} placeholder="Any ticker"
+            aria-label="Compare with another ticker" />
+        </form>
       </div>
-
-      <form className="compare-row" onSubmit={submitCompare} role="group" aria-label="Compare with">
-        <span className="muted small">Compare with</span>
-        {BENCHMARKS.map(([t, name]) => (
-          <Toggle key={t} on={cmp === t} onClick={() => pickCompare(t)}>{name}</Toggle>
-        ))}
-        {cmp && !BENCHMARKS.some(([t]) => t === cmp) && <Toggle on onClick={() => setCmp(null)}>{cmp}</Toggle>}
-        <input className="tab" value={cmpText} onChange={(e) => setCmpText(e.target.value)} placeholder="Any ticker"
-          aria-label="Compare with another ticker" style={{ width: 110, cursor: "text" }} />
-      </form>
 
       {cmp ? (
         <div className="chart-wrap" style={{ minHeight: HEIGHT }}>
@@ -289,24 +298,34 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
         </p>
       ) : (
       <>
-      <div className="band-toggles" role="group" aria-label="Expected-move band">
-        <span className="muted">Expected-move band:</span>
-        <Toggle on={show.d1 && !bandControlsOff} onClick={() => flip("d1")} disabled={bandControlsOff}>1 day</Toggle>
-        <Toggle on={show.d5 && !bandControlsOff && range !== "1D"} onClick={() => flip("d5")} disabled={bandControlsOff || range === "1D"}>5 day</Toggle>
-        <Toggle on={show.p68 && !bandControlsOff} onClick={() => flip("p68")} disabled={bandControlsOff}>
-          <span className="swatch" style={{ background: C.band68 }} />68%
-        </Toggle>
-        <Toggle on={show.p95 && !bandControlsOff} onClick={() => flip("p95")} disabled={bandControlsOff}>
-          <span className="swatch" style={{ background: C.band95, outline: `1px solid ${C.line}` }} />95%
-        </Toggle>
-      </div>
+      {!bandControlsOff && !bands.error && (
+        <div className="controls band-controls">
+          <span className="muted small">Expected move</span>
+          <Segmented
+            label="Expected-move horizon"
+            options={range === "1D" ? [["1", "Today"], ["off", "Off"]] : [["1", "Next session"], ["5", "Next 5 sessions"], ["off", "Off"]]}
+            value={!show.d1 && !(show.d5 && range !== "1D") ? "off" : show.d5 && range !== "1D" ? "5" : "1"}
+            onChange={(v) => setShow((s) => ({ ...s, d1: v !== "off", d5: range === "1D" ? s.d5 : v === "5" }))}
+          />
+          <Segmented
+            label="Expected-move band"
+            options={[
+              ["68", <><span className="swatch" style={{ background: C.band68 }} />68%</>],
+              ["95", <><span className="swatch" style={{ background: C.band95 }} />95%</>],
+              ["both", "Both"],
+            ]}
+            value={show.p68 && show.p95 ? "both" : show.p95 ? "95" : "68"}
+            onChange={(v) => setShow((s) => ({ ...s, p68: v !== "95", p95: v !== "68" }))}
+          />
+        </div>
+      )}
       <p className="muted chart-note">
         {bands.error
           ? `No expected-move band: ${bands.error.message}.`
           : noDayBand
             ? `Click, hold and drag across the chart to measure the move between two points. No band on this chart: the session has closed and the model now forecasts ${fmtDate(b.sessions[0], { month: "short", day: "numeric" })}. Switch to a daily range to see it.`
             : range === "1D"
-            ? "Click, hold and drag across the chart to measure the move between two points. Shaded: where today's close is expected to land, from the volatility model. The price closes inside the 68% band about 2 days in 3, and inside the 95% band about 19 in 20."
+            ? "Click, hold and drag across the chart to measure the move between two points. Shaded: where today's close is expected to land. The price closes inside the 68% band about 2 days in 3, and inside the 95% band about 19 in 20."
             : bandsOff
               ? "Bands show on the 1D and daily ranges."
               : "Click, hold and drag across the chart to measure the move between two points. Shaded fan: expected range over the next session and the next 5 sessions. It shows how big a move is likely, not which direction."}

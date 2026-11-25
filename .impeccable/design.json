@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-24T18:00:00Z",
+  "generatedAt": "2026-11-24T19:00:00Z",
   "title": "Design System: Expected Move",
   "extensions": {
     "colorMeta": {
@@ -23,52 +23,57 @@
         "role": "neutral",
         "displayName": "Light Sheet",
         "canonical": "#FFFFFF",
-        "cssVar": "--surface"
+        "cssVar": "--surface",
+        "purpose": "Every surface that holds content (sheets), menus, tooltips, toasts, and the on-state thumb of a segmented control."
       },
       "tinted-panel": {
         "role": "neutral",
         "displayName": "Shaded Panel",
         "canonical": "#ECF0F8",
-        "cssVar": "--tint / --accent-soft"
+        "cssVar": "--tint / --accent-soft",
+        "purpose": "Segmented-control track, filled inputs, chips, hover fills on ghost buttons and table rows, split-bar tracks."
       },
       "hairline": {
         "role": "neutral",
         "displayName": "Hairline",
         "canonical": "#D9DFEB",
-        "cssVar": "--line"
+        "cssVar": "--line",
+        "purpose": "Only the faint row line in long tables (at 60%) and the 1px edge of floating layers. No other lines."
       },
       "ink": {
         "role": "primary",
         "displayName": "Midnight Ink",
         "canonical": "#0E1424",
         "cssVar": "--ink / --rule / --accent / --s1",
-        "purpose": "17.3:1 on the paper."
+        "purpose": "Body type, titles, key figures, the price mark on the range strip, the first factual series (s1). 17.3:1 on the paper."
       },
       "muted-ink": {
         "role": "neutral",
         "displayName": "Faded Ink",
         "canonical": "#4F5870",
         "cssVar": "--muted",
-        "purpose": "6.7:1 on the paper."
+        "purpose": "Secondary text, labels, table headings, axis labels, notes. 6.7:1 on the paper."
       },
       "masthead": {
         "role": "neutral",
         "displayName": "Midnight Masthead",
         "canonical": "#0E1424",
-        "cssVar": "--nav-bg"
+        "cssVar": "--nav-bg",
+        "purpose": "The midnight top bar, the one navigation. No rule beneath it."
       },
       "masthead-muted": {
         "role": "neutral",
         "displayName": "Masthead Links",
         "canonical": "#A9B3C7",
-        "cssVar": "--nav-muted"
+        "cssVar": "--nav-muted",
+        "purpose": "Resting top-bar links and the search placeholder and submit."
       },
       "masthead-accent": {
         "role": "secondary",
         "displayName": "Masthead Blue",
         "canonical": "#5C9BFF",
         "cssVar": "--nav-accent",
-        "purpose": "Current-link underline and focus ring on the midnight bar."
+        "purpose": "Focus ring on the top bar."
       },
       "electric-blue": {
         "role": "secondary",
@@ -83,7 +88,7 @@
           "#A9C3FF",
           "#D6E3FF"
         ],
-        "purpose": "The forecast only: expected move, 68/95 bands, price line, focus, selection, masthead search and rule. 5.5:1 on the paper."
+        "purpose": "The forecast only: expected move, 68/95 bands, price line, focus ring, selection. Never controls, links or factual series. 5.5:1 on the paper."
       },
       "band-68": {
         "role": "secondary",
@@ -102,14 +107,14 @@
         "displayName": "Rise Green",
         "canonical": "#007A4B",
         "cssVar": "--up / --good",
-        "purpose": "Rises, insider buys, analyst buy share, live dot, good flags and zone. 4.7:1 on the paper, 4.6:1 on the tint."
+        "purpose": "Up: change figures, index and sparkline lines and their gradient wash, measure span, buys, live dot, good flags. Always with the triangle and sign."
       },
       "fall": {
         "role": "direction",
         "displayName": "Fall Red",
         "canonical": "#D9102B",
         "cssVar": "--down",
-        "purpose": "Falls, insider sells, analyst sell share. 4.9:1 on the paper."
+        "purpose": "Down: change figures, index lines and their gradient wash, measure span, sells. Always with the triangle and sign."
       },
       "amber": {
         "role": "tertiary",
@@ -153,7 +158,8 @@
         "role": "neutral",
         "displayName": "Night Hairline",
         "canonical": "#2A3550",
-        "cssVar": "--line (dark)"
+        "cssVar": "--line (dark)",
+        "purpose": "Faint long-table row line in dark mode, and the raised on-state thumb of a segmented control (a step above its night-tint track)."
       },
       "night-ink": {
         "role": "primary",
@@ -231,75 +237,67 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The stock headline stating the expected move; home hero. Max 24ch."
+        "purpose": "600, clamp 30-48px. The stock headline stating the expected move; home hero. Max 24ch."
       },
       "page-title": {
         "displayName": "Page Title",
-        "purpose": "List page titles over a 4px ink rule."
+        "purpose": "600, 30px. List and browse pages."
       },
       "figure": {
         "displayName": "Figure",
-        "purpose": "The four figures-row numbers and big index values; 24px under 760px."
-      },
-      "headline": {
-        "displayName": "Headline",
-        "purpose": "Home section heads opened by a 4px ink rule."
+        "purpose": "600, 28px (24px under 760px). Key figures: price, change, expected move, index levels."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Every section head under its 2px ink rule."
+        "purpose": "600, 18px. The head of every sheet."
       },
       "dek": {
         "displayName": "Dek",
-        "purpose": "Muted sentence under a headline; lining proportional numerals; max 68ch."
-      },
-      "story": {
-        "displayName": "Story",
-        "purpose": "News headlines in lists."
+        "purpose": "400, 18px, muted. The sentence under a headline; lining proportional numerals; max 68ch."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Running text and table cells; 36em cap inside sections."
+        "purpose": "400, 15px. Running text and table cells; 36em cap."
       },
       "small": {
         "displayName": "Small",
-        "purpose": "Notes, byline, chart notes, card-head links."
+        "purpose": "400, 13px. Notes, captions, facts beside a title."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Uppercase table headings, figure labels, group rows, status, flags."
+        "purpose": "500, 13px, sentence case. Table headings, figure labels, segmented items, buttons, chips, tickers."
       },
       "nav": {
         "displayName": "Nav",
-        "purpose": "Uppercase masthead links and section tabs."
+        "purpose": "500, 14px, sentence case. Top-bar links."
       },
       "wordmark": {
         "displayName": "Wordmark",
-        "purpose": "Masthead nameplate; 20px under 600px."
+        "purpose": "600, 18px (17px under 600px)."
       }
     },
     "shadows": [
       {
         "name": "raise",
-        "value": "0 8px 24px rgba(14, 20, 36, .16)",
-        "purpose": "Floating layers only: suggestions, menus, tooltips, toasts. Night: 0 8px 24px rgba(0, 0, 0, .55)."
+        "value": "0 1px 2px rgba(14, 20, 36, .04), 0 4px 16px -4px rgba(14, 20, 36, .08)",
+        "purpose": "The one shadow level: sheets, segmented thumb, menus, suggestions, tooltips, toasts. Night: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -8px rgba(0, 0, 0, .5)."
       }
     ],
     "motion": [
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.23, 1, 0.32, 1)",
-        "purpose": "Press scale, popover entry, range mark slide, tick flash, settle."
+        "purpose": "Every transition: hover fills, press scale, segmented thumb, popover entry, range mark."
       },
       {
         "name": "fast",
         "value": "150ms",
-        "purpose": "Hover colour changes, press scale (0.97), popover pop-in."
+        "purpose": "Hover fills, press scale (0.97), the segmented thumb sliding between items, popover pop-in."
       },
       {
         "name": "tick-flash",
         "value": "600ms",
-        "purpose": "22% wash of the direction colour (green up, red down) behind a live price when it ticks."
+        "purpose": "22% wash of the direction colour behind a live price when it ticks."
       },
       {
         "name": "range-slide",
@@ -307,19 +305,9 @@
         "purpose": "Price mark moving along the range strip."
       },
       {
-        "name": "settle",
-        "value": "420ms",
-        "purpose": "Stock header settles in once, staggered 0-220ms."
-      },
-      {
-        "name": "unfold",
-        "value": "900ms",
-        "purpose": "Forecast fan sweeps open left to right on first show."
-      },
-      {
         "name": "reduced-motion",
         "value": "none",
-        "purpose": "All animation and transition disabled under prefers-reduced-motion."
+        "purpose": "Transitions and movement off under prefers-reduced-motion."
       }
     ],
     "breakpoints": [
@@ -332,164 +320,177 @@
         "value": "760px"
       },
       {
-        "name": "column-rule",
-        "value": "1100px"
+        "name": "two-up",
+        "value": "1000px"
+      }
+    ],
+    "radii": [
+      {
+        "name": "control",
+        "value": "8px",
+        "purpose": "Buttons, inputs, nav links, icon buttons, tooltips."
       },
       {
-        "name": "rail",
-        "value": "1200px"
+        "name": "surface",
+        "value": "12px",
+        "purpose": "Sheets, menus, suggestion lists."
+      },
+      {
+        "name": "pill",
+        "value": "9999px",
+        "purpose": "Segmented controls and chips."
       }
     ]
   },
   "components": [
     {
-      "name": "Ruled Button",
+      "name": "Sheet",
+      "kind": "container",
+      "refersTo": "sheet",
+      "description": "Every section sits on a sheet: white on paper, 12px corners, the one subtle shadow, 24px padding, no border. Title row 16px above content.",
+      "html": "<section class=\"ds-sheet\"><div class=\"ds-sheet-head\"><h2>NYSE</h2><span>3,258 listed companies</span></div><p>Content separated by space, never by lines.</p></section>",
+      "css": ".ds-sheet { font-family: IBM Plex Sans, system-ui, sans-serif; background: var(--surface, #FFFFFF); border-radius: 12px; box-shadow: 0 1px 2px rgba(14,20,36,.04), 0 4px 16px -4px rgba(14,20,36,.08); padding: 24px; color: var(--ink, #0E1424); } .ds-sheet-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; } .ds-sheet-head h2 { font: 600 18px/1.3 IBM Plex Sans, system-ui, sans-serif; letter-spacing: -.01em; margin: 0; } .ds-sheet-head span { font-size: 13px; color: var(--muted, #4F5870); } .ds-sheet p { margin: 0; font-size: 15px; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "control",
+      "refersTo": "segmented",
+      "description": "The one control for filters and ranges: a pill track in the shaded panel; the on item is ink on a raised thumb that slides to it over 150ms ease-out.",
+      "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"Chart range\"><button>1D</button><button>1M</button><button aria-pressed=\"true\">1Y</button><button>5Y</button></div>",
+      "css": ".ds-seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--tint, #ECF0F8); border-radius: 9999px; } .ds-seg button { font-family: IBM Plex Sans, system-ui, sans-serif; border: 0; background: transparent; color: var(--muted, #4F5870); font-size: 13px; font-weight: 500; padding: 5px 14px; border-radius: 9999px; cursor: pointer; transition: color 150ms cubic-bezier(0.23,1,0.32,1), background-color 150ms cubic-bezier(0.23,1,0.32,1), transform 150ms cubic-bezier(0.23,1,0.32,1); } .ds-seg button:hover:not([aria-pressed=\"true\"]) { color: var(--ink, #0E1424); } .ds-seg button:active { transform: scale(.97); } .ds-seg button[aria-pressed=\"true\"] { color: var(--ink, #0E1424); background: var(--seg-thumb, #FFFFFF); box-shadow: 0 1px 2px rgba(14,20,36,.04), 0 4px 16px -4px rgba(14,20,36,.08); } .ds-seg button:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
       "kind": "button",
-      "refersTo": "button",
-      "description": "Ink-bordered ghost button; fills with ink when pressed.",
-      "html": "<button class=\"ds-btn\">Compare</button> <button class=\"ds-btn\" aria-pressed=\"true\">On watchlist</button>",
-      "css": ".ds-btn { font-family: 'IBM Plex Sans', system-ui, sans-serif; border: 1px solid var(--rule, #0E1424); color: var(--ink, #0E1424); background: transparent; border-radius: 2px; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 14px; transition: background-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn:hover:not([aria-pressed=\"true\"]) { background: var(--tint, #ECF0F8); } .ds-btn:active { transform: scale(.97); } .ds-btn:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 2px; } .ds-btn[aria-pressed=\"true\"] { background: var(--accent, #0E1424); color: var(--on-accent, #F7F8FC); }"
+      "refersTo": "ghost-button",
+      "description": "Actions are ghosts: no border, 8px corner, 500 weight; a shaded-panel fill on hover, 0.97 on press. Disabled at 40%.",
+      "html": "<button class=\"ds-ghost\">Previous</button> <button class=\"ds-ghost\">Next</button> <button class=\"ds-ghost\" disabled>Disabled</button>",
+      "css": ".ds-ghost { font-family: IBM Plex Sans, system-ui, sans-serif; border: 0; background: transparent; color: var(--ink, #0E1424); font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: background-color 150ms cubic-bezier(0.23,1,0.32,1), transform 150ms cubic-bezier(0.23,1,0.32,1); } .ds-ghost:hover:not(:disabled) { background: var(--tint, #ECF0F8); } .ds-ghost:active:not(:disabled) { transform: scale(.97); } .ds-ghost:disabled { opacity: .4; cursor: not-allowed; } .ds-ghost:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 2px; }"
     },
     {
-      "name": "Value Toggles",
-      "kind": "chip",
-      "refersTo": "toggle",
-      "description": "Hairline boxes for picking a value; the chosen one fills with ink.",
-      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" aria-pressed=\"false\">1M</button><button class=\"ds-tab\" aria-pressed=\"true\">6M</button><button class=\"ds-tab\" aria-pressed=\"false\">1Y</button></div>",
-      "css": ".ds-tabs { display: flex; gap: 6px; } .ds-tab { font-family: 'IBM Plex Sans', system-ui, sans-serif; border: 1px solid var(--line, #D9DFEB); background: transparent; color: var(--ink, #0E1424); padding: 4px 11px; border-radius: 2px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-tab:hover:not([aria-pressed=\"true\"]) { border-color: var(--rule, #0E1424); } .ds-tab:active { transform: scale(.97); } .ds-tab:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 2px; } .ds-tab[aria-pressed=\"true\"] { background: var(--accent, #0E1424); border-color: var(--accent, #0E1424); color: var(--on-accent, #F7F8FC); }"
+      "name": "Top Bar",
+      "kind": "navigation",
+      "refersTo": "top-bar",
+      "description": "The one navigation: a midnight bar with no rule, sentence-case 500 links that take a soft paper fill when current, a soft search field, ghost Alerts and Watchlist with count pills, an icon-only theme toggle.",
+      "html": "<header class=\"ds-bar\"><strong>Expected Move</strong><nav><a>Home</a><a aria-current=\"page\">Browse by family</a><a>Most traded</a></nav><span class=\"ds-bar-sp\"></span><button>Alerts <span class=\"ds-count\">1</span></button><button>Watchlist <span class=\"ds-count\">0</span></button></header>",
+      "css": ".ds-bar { font-family: IBM Plex Sans, system-ui, sans-serif; display: flex; align-items: center; gap: 16px; background: var(--nav-bg, #0E1424); color: #F7F8FC; padding: 10px 24px; } .ds-bar strong { font: 600 18px/1 IBM Plex Sans, system-ui, sans-serif; letter-spacing: -.015em; } .ds-bar nav { display: flex; gap: 2px; } .ds-bar a { color: #A9B3C7; font-size: 14px; font-weight: 500; padding: 6px 12px; border-radius: 8px; } .ds-bar a[aria-current=\"page\"] { color: #F7F8FC; background: rgba(247,248,252,.12); } .ds-bar-sp { flex: 1; } .ds-bar button { font-family: IBM Plex Sans, system-ui, sans-serif; display: inline-flex; gap: 6px; align-items: center; border: 0; background: transparent; color: #F7F8FC; font-size: 14px; font-weight: 500; padding: 6px 10px; border-radius: 8px; cursor: pointer; } .ds-bar button:hover { background: rgba(247,248,252,.12); } .ds-count { min-width: 20px; padding: 0 6px; border-radius: 9999px; background: rgba(247,248,252,.14); font-size: 12px; line-height: 18px; text-align: center; }"
     },
     {
-      "name": "Section Tabs",
-      "kind": "nav",
-      "refersTo": "section-tab",
-      "description": "The stock page's section names over an ink rule; current one underlined in ink.",
-      "html": "<nav class=\"ds-page-tabs\"><a class=\"ds-ptab\" aria-current=\"page\" href=\"#\">Overview</a><a class=\"ds-ptab\" href=\"#\">Financials &amp; risk</a><a class=\"ds-ptab\" href=\"#\">Ownership &amp; filings</a></nav>",
-      "css": ".ds-page-tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--rule, #0E1424); } .ds-ptab { font-family: 'IBM Plex Sans', system-ui, sans-serif; padding: 10px 0; margin-bottom: -1px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted, #4F5870); text-decoration: none; box-shadow: inset 0 -3px 0 transparent; } .ds-ptab:hover:not([aria-current=\"page\"]) { color: var(--ink, #0E1424); box-shadow: inset 0 -3px 0 var(--line, #D9DFEB); } .ds-ptab:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 2px; } .ds-ptab[aria-current=\"page\"] { color: var(--ink, #0E1424); box-shadow: inset 0 -3px 0 var(--rule, #0E1424); }"
-    },
-    {
-      "name": "Masthead",
-      "kind": "nav",
-      "refersTo": "masthead",
-      "description": "Midnight bar with the wordmark and uppercase links, ruled off by a 3px electric-blue line; search button wears the signal.",
-      "html": "<header class=\"ds-nav\"><a class=\"ds-logo\" href=\"#\">Expected Move</a><a class=\"ds-nav-link\" aria-current=\"page\" href=\"#\">Home</a><a class=\"ds-nav-link\" href=\"#\">Browse by family</a><a class=\"ds-nav-link\" href=\"#\">Earnings</a><form class=\"ds-nav-search\"><input placeholder=\"Ticker or company\" /><button>Go</button></form></header>",
-      "css": ".ds-nav { display: flex; align-items: center; gap: 22px; padding: 12px 24px; background: var(--nav-bg, #0E1424); color: var(--nav-ink, #F7F8FC); border-bottom: 3px solid var(--signal, #0B4FFF); font-family: 'IBM Plex Sans', system-ui, sans-serif; } .ds-logo { font: 700 23px/1 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: -.01em; color: var(--nav-ink, #F7F8FC); text-decoration: none; margin-right: 6px; } .ds-nav-link { color: var(--nav-muted, #A9B3C7); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 6px 0 4px; border-bottom: 2px solid transparent; text-decoration: none; transition: color 150ms ease; } .ds-nav-link:hover { color: var(--nav-ink, #F7F8FC); } .ds-nav a:focus-visible, .ds-nav input:focus-visible, .ds-nav button:focus-visible { outline: 2px solid var(--nav-accent, #5C9BFF); outline-offset: 2px; } .ds-nav-link[aria-current=\"page\"] { color: var(--nav-ink, #F7F8FC); border-bottom-color: var(--nav-accent, #5C9BFF); } .ds-nav-search { display: flex; margin-left: auto; } .ds-nav-search input { font: inherit; padding: 8px 12px; border: 1px solid transparent; border-radius: 2px 0 0 2px; background: var(--surface, #FFFFFF); color: var(--ink, #0E1424); } .ds-nav-search button { font: inherit; font-weight: 600; padding: 8px 16px; border: 1px solid var(--signal, #0B4FFF); border-radius: 0 2px 2px 0; background: var(--signal, #0B4FFF); color: #FFFFFF; cursor: pointer; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-nav-search button:active { transform: scale(.97); }"
-    },
-    {
-      "name": "Search Field",
+      "name": "Filled Input",
       "kind": "input",
-      "refersTo": "input-search",
-      "description": "Light-sheet input joined flush to an ink submit button; electric-blue focus, amber error.",
-      "html": "<form class=\"ds-search\"><input class=\"ds-search-input\" placeholder=\"Ticker or company\" /><button class=\"ds-search-go\">Go</button></form>",
-      "css": ".ds-search { display: flex; max-width: 420px; font-family: 'IBM Plex Sans', system-ui, sans-serif; } .ds-search-input { flex: 1; min-width: 0; font: inherit; padding: 8px 12px; border: 1px solid var(--rule, #0E1424); border-right: 0; border-radius: 2px 0 0 2px; background: var(--surface, #FFFFFF); color: var(--ink, #0E1424); } .ds-search-input::placeholder { color: var(--muted, #4F5870); } .ds-search-input:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: -2px; } .ds-search-input[aria-invalid=\"true\"] { border-color: var(--bad, #A65800); } .ds-search-go { font: inherit; font-weight: 600; padding: 8px 16px; border: 1px solid var(--rule, #0E1424); border-radius: 0 2px 2px 0; background: var(--accent, #0E1424); color: var(--on-accent, #F7F8FC); cursor: pointer; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-search-go:active { transform: scale(.97); } .ds-search-go:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 2px; }"
+      "refersTo": "input",
+      "description": "Inputs are filled, never outlined: shaded panel, no border, 8px corner; focus adds the 2px blue ring.",
+      "html": "<input class=\"ds-field\" placeholder=\"Filter by ticker or name\">",
+      "css": ".ds-field { font-family: IBM Plex Sans, system-ui, sans-serif; width: 100%; max-width: 320px; background: var(--tint, #ECF0F8); color: var(--ink, #0E1424); border: 0; border-radius: 8px; padding: 8px 12px; font-size: 14px; } .ds-field::placeholder { color: var(--muted, #4F5870); } .ds-field:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 0; }"
     },
     {
-      "name": "Chips and Flags",
+      "name": "Chip",
       "kind": "chip",
       "refersTo": "chip",
-      "description": "Hairline-bordered uppercase tags; flags are green for good, faded for watch, amber for bad.",
-      "html": "<a class=\"ds-chip\" href=\"#\">NASDAQ</a><span class=\"ds-chip\">S&amp;P 500</span><span class=\"ds-chip ds-chip-on\">Dow 30</span> <span class=\"ds-flag ds-flag-good\">Strong</span> <span class=\"ds-flag ds-flag-watch\">Watch</span> <span class=\"ds-flag ds-flag-bad\">Weak</span>",
-      "css": ".ds-chip { display: inline-block; font-family: 'IBM Plex Sans', system-ui, sans-serif; border: 1px solid var(--line, #D9DFEB); color: var(--ink, #0E1424); padding: 1px 8px; border-radius: 2px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin: 0 6px 4px 0; text-decoration: none; transition: border-color 150ms ease; } a.ds-chip:hover { border-color: var(--rule, #0E1424); } a.ds-chip:focus-visible { outline: 2px solid var(--signal, #0B4FFF); outline-offset: 2px; } .ds-chip-on { background: var(--accent, #0E1424); border-color: var(--accent, #0E1424); color: var(--on-accent, #F7F8FC); } .ds-flag { display: inline-block; font: 700 11px 'IBM Plex Sans', system-ui, sans-serif; padding: 0 7px; border: 1px solid; text-transform: uppercase; letter-spacing: .03em; } .ds-flag-good { color: var(--good, #007A4B); border-color: color-mix(in srgb, var(--good, #007A4B) 50%, transparent); } .ds-flag-watch { color: var(--muted, #4F5870); border-color: var(--line, #D9DFEB); } .ds-flag-bad { color: var(--bad, #A65800); border-color: color-mix(in srgb, var(--bad, #A65800) 50%, transparent); }"
+      "description": "Full pill, shaded-panel fill, 12-13px 500 ink. Linked chips darken their fill on hover.",
+      "html": "<span class=\"ds-chip\">NASDAQ</span> <a class=\"ds-chip\">S&amp;P 500</a>",
+      "css": ".ds-chip { font-family: IBM Plex Sans, system-ui, sans-serif; display: inline-block; background: var(--tint, #ECF0F8); color: var(--ink, #0E1424); border-radius: 9999px; padding: 2px 10px; font-size: 12.5px; font-weight: 500; text-decoration: none; transition: background-color 150ms cubic-bezier(0.23,1,0.32,1); } a.ds-chip:hover { background: #D9DFEB; }"
     },
     {
-      "name": "Ruled Section",
-      "kind": "card",
-      "refersTo": "card",
-      "description": "A section is a 2px ink rule and a bold title, never a box; rows split by hairlines.",
-      "html": "<section class=\"ds-section\"><h2 class=\"ds-h\">Key statistics</h2><div class=\"ds-kv\"><span>Market cap</span><span>$3.41T</span></div><div class=\"ds-kv\"><span>P/E</span><span>33.8</span></div><div class=\"ds-kv\"><span>Beta</span><span>1.21</span></div></section>",
-      "css": ".ds-section { border-top: 2px solid var(--rule, #0E1424); padding-top: 10px; font: 15px/1.5 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink, #0E1424); } .ds-h { font: 700 20px/1.2 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: -.005em; margin: 0 0 12px; } .ds-kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line, #D9DFEB); } .ds-kv:last-child { border-bottom: 0; } .ds-kv > span:first-child { color: var(--muted, #4F5870); } .ds-kv > span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }"
+      "name": "Key Figure",
+      "kind": "data",
+      "refersTo": "figure",
+      "description": "Above a chart: a 13px 500 muted label, the 28px 600 figure in tabular numerals, the move beside it with its arrow, sign and period.",
+      "html": "<div class=\"ds-keyfig\"><span class=\"l\">NYSE Composite</span><span class=\"v\">23,251</span><span class=\"m\"><b>▲ +9.3%</b> over 1Y</span></div>",
+      "css": ".ds-keyfig { font-family: IBM Plex Sans, system-ui, sans-serif; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; color: var(--ink, #0E1424); } .ds-keyfig .l { flex-basis: 100%; font-size: 13px; font-weight: 500; color: var(--muted, #4F5870); } .ds-keyfig .v { font: 600 28px/1.15 IBM Plex Sans, system-ui, sans-serif; letter-spacing: -.015em; font-variant-numeric: tabular-nums lining-nums; } .ds-keyfig .m { font-size: 14px; font-weight: 500; color: var(--muted, #4F5870); } .ds-keyfig .m b { color: var(--up, #007A4B); font-weight: 500; }"
     },
     {
-      "name": "Figures Row",
-      "kind": "custom",
-      "refersTo": "figure-cell",
-      "description": "Four ruled cells under the headline: uppercase label, big bold figure, muted note. Direction is green or red with a drawn triangle and sign; the expected move is electric blue.",
-      "html": "<div class=\"ds-figures\"><div><div class=\"ds-fig-label\">Price</div><span class=\"ds-fig\">$227.48</span><span class=\"ds-fig-sub\">Market closed</span></div><div><div class=\"ds-fig-label\">Nov 21 close</div><span class=\"ds-fig ds-down\"><svg viewBox=\"0 0 12 12\" width=\"0.8em\" height=\"0.8em\" aria-hidden=\"true\"><path d=\"M6 9.5 1.5 2.5h9Z\" fill=\"currentColor\"/></svg>−1.92 (−0.84%)<span class=\"ds-sr\">down</span></span></div><div><div class=\"ds-fig-label\">Expected move</div><span class=\"ds-fig ds-signal\">±1.4%</span><span class=\"ds-fig-sub\">68% of closes land inside it</span></div><div><div class=\"ds-fig-label\">Next earnings</div><span class=\"ds-fig\">Jan 29</span><span class=\"ds-fig-sub\">Thursday, 2027</span></div></div>",
-      "css": ".ds-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule, #0E1424); font-family: 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink, #0E1424); } .ds-figures > div { padding: 8px 16px 0 16px; border-right: 1px solid var(--line, #D9DFEB); min-width: 0; } .ds-figures > div:first-child { padding-left: 0; } .ds-figures > div:last-child { border-right: 0; } .ds-fig-label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted, #4F5870); font-weight: 700; } .ds-fig { display: block; font: 700 30px/1.15 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: -.01em; margin-top: 2px; font-variant-numeric: tabular-nums lining-nums; } .ds-fig svg { vertical-align: -0.06em; } .ds-fig-sub { font-size: 13px; color: var(--muted, #4F5870); } .ds-signal { color: var(--signal, #0B4FFF); } .ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ds-up { color: var(--up, #007A4B); } .ds-down { color: var(--down, #D9102B); }"
+      "name": "Table on a Sheet",
+      "kind": "table",
+      "refersTo": "table",
+      "description": "Sentence-case 13px 500 muted headings, no rules, 10px by 12px cells, right-aligned tabular numbers, a soft row fill on hover. Long tables alone keep a faint 60% hairline between rows.",
+      "html": "<table class=\"ds-table\"><thead><tr><th>Top movers today</th><th class=\"r\">Price</th><th class=\"r\">Change</th></tr></thead><tbody><tr><td><b>NVDA</b> Nvidia Corp</td><td class=\"r\">$165.05</td><td class=\"r up\">▲ +31.5%</td></tr><tr><td><b>CRWD</b> CrowdStrike</td><td class=\"r\">$208.97</td><td class=\"r down\">▼ −8.9%</td></tr></tbody></table>",
+      "css": ".ds-table { font-family: IBM Plex Sans, system-ui, sans-serif; border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; color: var(--ink, #0E1424); } .ds-table th { text-align: left; font-size: 13px; font-weight: 500; color: var(--muted, #4F5870); padding: 0 12px 6px; } .ds-table td { padding: 9px 12px; font-size: 15px; } .ds-table td b { font-weight: 500; } .ds-table tbody tr:hover td { background: var(--tint, #ECF0F8); } .ds-table td:first-child { border-radius: 8px 0 0 8px; } .ds-table td:last-child { border-radius: 0 8px 8px 0; } .ds-table .r { text-align: right; } .ds-table .up { color: var(--up, #007A4B); } .ds-table .down { color: var(--down, #D9102B); }"
     },
     {
       "name": "Range Strip",
-      "kind": "custom",
+      "kind": "data",
       "refersTo": "range-strip",
-      "description": "Where the price sits inside the electric-blue 68% and 95% bands, each labelled at its ends.",
-      "html": "<div class=\"ds-range\"><div class=\"ds-range-track\"><div class=\"ds-r95\"></div><div class=\"ds-r68\"></div><div class=\"ds-rmark\"></div></div><div class=\"ds-range-ends\"><span>95% $221.10</span><span>$233.90</span></div></div>",
-      "css": ".ds-range { font: 12px 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted, #4F5870); font-variant-numeric: tabular-nums; } .ds-range-track { position: relative; height: 16px; margin: 3px 0 4px; } .ds-r95 { position: absolute; top: 2px; bottom: 2px; left: 0; right: 0; background: var(--band95, #D6E3FF); } .ds-r68 { position: absolute; top: 2px; bottom: 2px; left: 25%; width: 50%; background: var(--band68, #A9C3FF); } .ds-rmark { position: absolute; top: -2px; bottom: -2px; left: 46%; width: 3px; margin-left: -1.5px; background: var(--ink, #0E1424); transition: left 250ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-range-ends { display: flex; justify-content: space-between; }"
+      "description": "A 12px track with 2px corners: the 95% band, the 68% band inside it, a 3px ink price mark that slides over 250ms. 68% ends above in 12px 500, 95% ends below in muted 12px.",
+      "html": "<div class=\"ds-range\"><div class=\"t\"><span class=\"b95\"></span><span class=\"b68\"></span><span class=\"mk\"></span></div></div>",
+      "css": ".ds-range { padding: 8px 0; } .ds-range .t { position: relative; height: 12px; } .ds-range .b95 { position: absolute; inset: 0; background: var(--band95, #D6E3FF); border-radius: 2px; } .ds-range .b68 { position: absolute; top: 0; bottom: 0; left: 25%; right: 25%; background: var(--band68, #A9C3FF); border-radius: 2px; } .ds-range .mk { position: absolute; top: -3px; bottom: -3px; left: 58%; width: 3px; margin-left: -1.5px; background: var(--ink, #0E1424); transition: left 250ms cubic-bezier(0.23,1,0.32,1); }"
     }
   ],
   "narrative": {
-    "northStar": "Tomorrow's Market Report",
-    "overview": "Every stock page is set as a financial newspaper's report on that stock: the expected move is the headline sentence, a dek explains it in plain words, a byline names the company, and the evidence follows in dense, ruled columns. The world is \"Electric\": midnight ink on bright paper, colour at full strength, a solid midnight masthead ruled off from the page by a 3px electric-blue line, and electric blue reserved for the forecast alone. Structure comes from rules, not boxes: a heavy ink line opens every section, hairlines separate rows, and a thin column rule divides the main column from the side column on wide screens.\n\nDensity is a newspaper's density. Tables are agate-small with uppercase headings, figures are big bold numerals in a ruled row, and white space is spent on rhythm between sections rather than padding inside cards. One family, IBM Plex Sans, sets everything; hierarchy is size and weight. The world rejects the category's grid of identical white rounded cards with one blue brand accent on every control: here blue is the forecast and nothing else, and controls are ink.\n\nDark mode is a deep blue-black where the colours glow: page, panels and masthead sit on three distinct steps (the masthead a step below the page) so every layer reads; blue, green, red, amber and violet lift to brighter tones and the bands deepen so they still read apart.",
+    "northStar": "A Calm Instrument",
+    "overview": "The site is a quiet, precise instrument for one question: how far is this stock likely to move? It is built to the polish of the best product dashboards (Linear, Stripe, Robinhood): content sits on white sheets that float on bright paper, separated by space and soft shade instead of lines. Nothing shouts. Type is regular until it has to carry a title or a key figure; controls recede until touched; charts are smooth lines over a soft wash of colour with no axis furniture.\n\nCalm is not grey. The palette stays at full strength where it means something: electric blue for the forecast, vivid green and red for direction, amber for attention. Because everything around them is quiet, those few colours read at once.\n\nDark mode is a deep blue-black where the same sheets sit a shade above the page and the colours glow.",
     "keyCharacteristics": [
-      "Bright paper, midnight ink, a midnight masthead edged with a 3px electric-blue rule.",
-      "Electric blue (the signal) belongs to the forecast alone: the expected-move figure, the 68/95 bands, the price line, focus, selection, the masthead's search button and rule. Blue never reads as up or down.",
-      "Direction is the market's convention, vivid green up and vivid red down, always with the drawn triangle, a sign and screen-reader text.",
-      "Amber marks what needs attention: errors and weak scores.",
-      "Factual chart series are ink and violet; bars are square.",
-      "IBM Plex Sans throughout, hierarchy by size and weight; tabular lining numerals in data.",
-      "Heavy ink rules open sections; hairlines between rows; no card boxes.",
-      "Corners are square or barely softened (2px); shadows only on floating layers."
+      "Sheets on paper: white 12px-cornered surfaces on bright paper, 24 to 32px inside, 24px apart.",
+      "No rules: no section rules, column rules or row hairlines. Long tables alone keep one faint hairline between rows.",
+      "One top bar, midnight, holding the wordmark, pages, search, Alerts, Watchlist and theme. No side rail.",
+      "Controls are soft: one segmented pill control for filters and ranges, ghost and icon buttons for actions, filled inputs. No outlined boxes.",
+      "Weights 400 / 500 / 600: body, labels, titles and key figures. Sentence case everywhere; no uppercase tracking.",
+      "Charts are smooth monotone lines with a gradient wash fading to transparent, faint gridlines, no axis lines, muted labels.",
+      "Electric blue belongs to the forecast. Green and red belong to direction, always with an arrow.",
+      "One subtle shadow, 150ms ease-out transitions."
     ],
     "rules": [
       {
         "name": "The Signal Rule",
-        "body": "Ink carries text and controls; electric blue carries the forecast; green and red carry direction; amber carries what needs attention; ink and violet carry factual series. Blue on anything that is not the forecast dilutes the one thing the page is for, and because it is blue it can never be mistaken for a move. No other hue appears.",
-        "section": "colors"
+        "section": "colors",
+        "body": "Ink carries text and controls; electric blue carries the forecast; green and red carry direction; amber carries what needs attention; ink and violet carry factual series. Blue on anything that is not the forecast dilutes the one thing the page is for, and because it is blue it can never be mistaken for a move. No other hue appears."
       },
       {
         "name": "The Arrow Rule",
-        "body": "Direction is colour plus shape, never colour alone: every rise is green and every fall red, each carried by the drawn up or down triangle and the sign (+ or −), with screen-reader text. A live tick flashes a 22% wash of its direction's colour.",
-        "section": "colors"
+        "section": "colors",
+        "body": "Direction is colour plus shape, never colour alone: every rise is green and every fall red, each carried by the drawn up or down triangle and the sign (+ or −), with screen-reader text. A live tick flashes a 22% wash of its direction's colour."
       },
       {
         "name": "The Night Edition Rule",
-        "body": "Dark mode swaps every role for its night-* token, never reinvents roles. The ground is a deep blue-black, not true black, with page, panels and masthead on three distinct steps; blue, green, red, amber and violet brighten; bands deepen so they still read apart.",
-        "section": "colors"
-      },
-      {
-        "name": "Why not the newsprint",
-        "body": "The site used to sit on salmon newsprint with teal and claret: the Financial Times' own house colours, so it read as borrowed branding rather than its own product. A neutral grey pass followed and read as generic (warm off-white plus serif is the default AI-product look). The editorial structure (ruled columns, no cards) stayed throughout.",
-        "section": "colors"
-      },
-      {
-        "name": "History",
-        "body": "Signal Violet (2026-11-22): blue-black ink, violet forecast, green rises, coral-red falls, a serif pairing. Red Line (2026-11-24): black and red, red as the forecast, direction in ink, IBM Plex Sans; dropped the same day because in finance red reads as \"down\", and its true-black dark mode lacked contrast. Graphite & Steel (2026-11-24): graphite ink, steel-blue forecast, charcoal dark mode; dropped the same day as too muted. Electric (2026-11-24): the current world.",
-        "section": "colors"
-      },
-      {
-        "name": "The Weight Carries the Story Rule",
-        "body": "One family, so hierarchy is size and weight alone. The story (headlines, section heads, the big figures) is bold, tight-tracked and large; deks and body are regular; labels, headings of tables and navigation are small, bold or semibold, uppercase and tracked. Never add a second face, italic display or a decorative weight to make a level stand out.",
-        "section": "typography"
+        "section": "colors",
+        "body": "Dark mode swaps every role for its night-* token, never reinvents roles. The ground is a deep blue-black, not true black, with top bar, page and sheets on distinct steps; blue, green, red, amber and violet brighten; bands deepen so they still read apart."
       },
       {
         "name": "The Tabular Numbers Rule",
-        "body": "Every figure, table and key-value uses tabular lining numerals so columns align. Only the dek sets proportional lining numerals, because it is prose.",
-        "section": "typography"
+        "section": "typography",
+        "body": "Every figure, table and key-value uses tabular lining numerals so columns align. Only the dek sets proportional lining numerals, because it is prose."
       },
       {
-        "name": "The Rules Not Boxes Rule",
-        "body": "A section is a heavy rule and a heading, never a bordered or shadowed card. If it lies on the page, it is flat.",
-        "section": "elevation"
+        "name": "The Three Weights Rule",
+        "section": "typography",
+        "body": "400 reads, 500 labels and operates, 600 names a section or states a key figure. Nothing else earns 600; nothing is bold."
+      },
+      {
+        "name": "The Space Not Lines Rule",
+        "section": "layout",
+        "body": "Content is separated by space first and a shade step second. Never by a rule: no section rules, column rules, heading underlines or row hairlines. The one exception is a faint hairline (60% hairline) between rows of a long table (more than about 12 rows)."
+      },
+      {
+        "name": "The One Shadow Rule",
+        "section": "elevation",
+        "body": "There is one shadow and it whispers. No second, heavier level, no coloured glows, no hard offsets."
       }
     ],
     "dos": [
-      "**Do** open every section with a 2px ink rule and a 20px bold title, and page-level breaks with a 4px ink rule.",
-      "**Do** separate rows with 1px hairlines and remove the rule on the last row.",
-      "**Do** fill active and pressed controls with ink and paper text.",
-      "**Do** keep electric blue for the forecast: the expected move, its bands, the price line, focus, selection and the masthead's search and rule.",
-      "**Do** show every rise in green and every fall in red, always with the drawn triangle icon, a sign and screen-reader text.",
+      "**Do** put every section on a sheet: 12px corners, the raise shadow, 24 to 32px padding, 24px between sheets.",
+      "**Do** separate groups inside a sheet with space (24px) and, when needed, a shade step.",
+      "**Do** use the segmented pill control for every filter and range, and ghost or icon buttons for actions.",
+      "**Do** fill inputs with the shaded panel instead of outlining them.",
+      "**Do** keep weights to 400 body, 500 labels and nav, 600 for titles and key figures, all in sentence case.",
+      "**Do** draw charts as smooth monotone lines with a gradient wash, faint horizontal gridlines and muted axis labels.",
+      "**Do** keep electric blue for the forecast: the expected move, its bands, the price line, focus and selection.",
+      "**Do** show every rise in green and every fall in red, always with the drawn triangle, a sign and screen-reader text.",
       "**Do** use amber for errors and weak scores, and ink and violet (s1-s3) for every factual chart series.",
-      "**Do** draw icons from the shared 12-unit SVG set (1.6 stroke or solid fill, 0.8em, sitting on the baseline).",
-      "**Do** use the light sheet, a 1px ink border and the floating-layer shadow for anything that floats.",
-      "**Do** cap running text at 36em in sections, the hero dek at 62ch and deks at 68ch."
+      "**Do** draw icons from the shared 12-unit SVG set (1.6 stroke or solid fill).",
+      "**Do** transition at 150ms ease-out, on colour, opacity and transform only."
     ],
     "donts": [
-      "**Don't** box sections as rounded, bordered or shadowed white cards.",
-      "**Don't** use blue or any brand accent for controls or factual series; controls are ink, blue is the forecast.",
-      "**Don't** let blue mean up or down, or use green and red for anything but direction and the good end of scores.",
-      "**Don't** use red for errors or warnings; those are amber.",
-      "**Don't** round corners beyond 2px, or round bars, tracks or bands at all.",
-      "**Don't** put shadows on anything that lies on the page.",
-      "**Don't** add a second typeface; hierarchy is size and weight in IBM Plex Sans.",
-      "**Don't** signal direction with colour alone."
+      "**Don't** draw section rules, column rules, heading underlines or row hairlines; only long tables keep one faint row line.",
+      "**Don't** outline controls: no bordered toggles, buttons or inputs.",
+      "**Don't** add a side rail or a second navigation; the top bar is the only one.",
+      "**Don't** use uppercase or letter-spaced labels, or bold (700) anywhere.",
+      "**Don't** stack shadows or add a heavier level; one subtle shadow only.",
+      "**Don't** nest sheets or border them.",
+      "**Don't** draw axis lines, tick marks or vertical gridlines on charts, or jagged straight-segment lines.",
+      "**Don't** use blue for controls, links or factual series, or let blue mean up or down.",
+      "**Don't** use green and red for anything but direction and the good end of scores, or red for errors (those are amber).",
+      "**Don't** signal direction with colour alone.",
+      "**Don't** add a second typeface."
     ]
   }
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { paths, quoteEvery, useData, usePoll } from "../api.js";
 import { navigate, stockPath, typing } from "../router.js";
 import { Link } from "../components/Link.jsx";
-import { remember } from "../components/SideRail.jsx";
+import { remember } from "../recent.js";
 import UnknownTicker from "./UnknownTicker.jsx";
 import Financials from "./Financials.jsx";
 import Ownership from "./Ownership.jsx";

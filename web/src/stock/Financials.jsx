@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { paths, useData } from "../api.js";
-import { Card, Icon, KV, Loading, Tabs } from "../components/ui.jsx";
+import { Card, Icon, KV, Loading, Segmented } from "../components/ui.jsx";
 import { compactMoney, compactNumber, fmtDate, money, pct, signedPct, companyName } from "../format.js";
 import { PALETTE } from "../theme.js";
 
@@ -85,7 +85,7 @@ function Flag({ level }) {
 
 function AltmanCard({ z, classified }) {
   return (
-    <Card title="Altman Z-score">
+    <Card className="sheet" title="Altman Z-score">
       {!z ? (
         <p className="muted small">
           {classified ? "Not enough balance sheet data to compute." : "Not meaningful for banks and insurers, which don't report current assets and liabilities."}
@@ -93,7 +93,7 @@ function AltmanCard({ z, classified }) {
       ) : (
         <>
           <div className="score-row">
-            <span className="num big">{z.score.toFixed(2)}</span>
+            <span className="figure">{z.score.toFixed(2)}</span>
             <span className={`flag flag-${z.zone === "safe" ? "good" : z.zone === "grey" ? "watch" : "bad"}`}>
               {z.zone === "safe" ? "Safe zone" : z.zone === "grey" ? "Grey zone" : "Distress zone"}
             </span>
@@ -102,7 +102,12 @@ function AltmanCard({ z, classified }) {
             <span className="zone zone-bad" /><span className="zone zone-watch" /><span className="zone zone-good" />
             <span className="zone-mark" style={{ left: `${Math.min(Math.max(z.score / 6, 0), 1) * 100}%` }} />
           </div>
-          <div className="range-ends"><span>0</span><span>1.81</span><span>2.99</span><span>6+</span></div>
+          <div className="zone-ends num" aria-hidden="true">
+            <span style={{ left: 0 }}>0</span>
+            <span style={{ left: `${(1.81 / 6) * 100}%` }}>1.81</span>
+            <span style={{ left: `${(2.99 / 6) * 100}%` }}>2.99</span>
+            <span style={{ right: 0 }}>6+</span>
+          </div>
           <p className="note">
             Bankruptcy-risk score from working capital, retained earnings, operating profit, market value and sales, each
             scaled by assets. Below 1.81 has historically flagged distress within two years. Built for industrial companies.
@@ -115,13 +120,13 @@ function AltmanCard({ z, classified }) {
 
 function PiotroskiCard({ f, classified }) {
   return (
-    <Card title="Piotroski F-score">
+    <Card className="sheet" title="Piotroski F-score">
       {!f ? (
         <p className="muted small">{classified ? "Needs two years of comparable data." : "Not meaningful for banks and insurers."}</p>
       ) : (
         <>
           <div className="score-row">
-            <span className="num big">{f.score}<span className="muted" style={{ fontSize: 18 }}> / {f.out_of}</span></span>
+            <span className="figure">{f.score}<span className="muted out-of"> / {f.out_of}</span></span>
             <span className={`flag flag-${f.score >= 7 ? "good" : f.score >= 4 ? "watch" : "bad"}`}>
               {f.score >= 7 ? "Strong" : f.score >= 4 ? "Middling" : "Weak"}
             </span>
@@ -129,7 +134,7 @@ function PiotroskiCard({ f, classified }) {
           <ul className="checks">
             {f.tests.map((t) => (
               <li key={t.test} className={t.pass == null ? "muted" : ""}>
-                <span aria-hidden="true" className={t.pass ? "up" : t.pass === false ? "down" : ""}>
+                <span aria-hidden="true" className={t.pass ? "up" : t.pass === false ? "bad" : ""}>
                   <Icon name={t.pass ? "check" : t.pass === false ? "cross" : "dash"} />
                 </span>{" "}
                 {t.test}
@@ -150,7 +155,7 @@ function PriceRisk({ risk, beta, short, shares }) {
   const dd = (d) => (d ? <>{signedPct(d.max)} <span className="muted small">({fmtDate(d.peak, { month: "short", year: "numeric" })} to {fmtDate(d.trough, { month: "short", year: "numeric" })})</span></> : null);
   const day = (d) => (d ? <>{signedPct(d.move)} <span className="muted small">{fmtDate(d.date)}</span></> : null);
   return (
-    <Card title="Price risk">
+    <Card className="sheet" title="Price risk">
       <KV label="Volatility, 1 year" hint="Annualized standard deviation of daily returns.">{pct(r.volatility_1y)}</KV>
       <KV label="Downside volatility, 1 year" hint="Volatility of the down days only.">{pct(r.downside_volatility_1y)}</KV>
       <KV label="1-day value at risk (95%)" hint="On 1 day in 20 over the past year, the stock fell at least this much.">{r.var95_1d != null ? `−${pct(r.var95_1d)}` : null}</KV>
@@ -160,7 +165,7 @@ function PriceRisk({ risk, beta, short, shares }) {
       <KV label="Max drawdown, 5 years">{dd(r.drawdown_5y)}</KV>
       <KV label="From 52-week high">{signedPct(r.from_52w_high)}</KV>
       <KV label="Beta vs S&P 500" hint="5 years of monthly returns against SPY. Above 1 moves more than the market.">{beta?.toFixed(2)}</KV>
-      <KV label="Short interest" hint={short?.settlement_date ? `FINRA, settled ${fmtDate(short.settlement_date)}` : undefined}>
+      <KV label="Short interest" hint={short?.settlement_date ? `Settled ${fmtDate(short.settlement_date)}` : undefined}>
         {short?.shares_short ? `${shares ? `${pct(short.shares_short / shares)} of shares, ` : ""}${short.days_to_cover} days to cover` : null}
       </KV>
     </Card>
@@ -169,7 +174,7 @@ function PriceRisk({ risk, beta, short, shares }) {
 
 function Valuation({ v, cap, label }) {
   return (
-    <Card title="Valuation" action={<span className="muted small">Today's price on {label} results</span>}>
+    <Card className="sheet" title="Valuation" action={<span className="muted small">Today's price on {label} results</span>}>
       <KV label="Market cap">{compactMoney(cap)}</KV>
       <KV label="Enterprise value" hint="Market cap plus net debt.">{compactMoney(v?.ev)}</KV>
       <KV label="Price to earnings">{x(v?.pe, 1)}</KV>
@@ -191,17 +196,17 @@ function TrendChart({ years, keys, theme, height = 220 }) {
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={years} margin={{ top: 6, right: 6, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke={C.grid} />
-          <XAxis dataKey="label" tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={{ stroke: C.line }} />
+          <XAxis dataKey="label" tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} tickMargin={8} />
           <YAxis width={60} tick={{ fill: C.muted, fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={compactMoney} />
-          <Tooltip cursor={{ fill: C.grid }} content={({ active, payload, label }) => active && payload?.length ? (
+          <Tooltip cursor={{ fill: C.grid, fillOpacity: 0.6 }} content={({ active, payload, label }) => active && payload?.length ? (
             <div className="chart-tip num">
               <div className="muted">{label}</div>
               {payload.map((p) => <div key={p.dataKey}>{p.name}: {compactMoney(p.value)}</div>)}
             </div>
           ) : null} />
-          <Legend wrapperStyle={{ fontSize: 12, color: C.muted }} itemSorter={(item) => keys.findIndex(([k]) => k === item.dataKey)} />
+          <Legend wrapperStyle={{ fontSize: 12, color: C.muted }} iconSize={10} formatter={(v) => <span style={{ color: C.muted }}>{v}</span>} itemSorter={(item) => keys.findIndex(([k]) => k === item.dataKey)} />
           {keys.map(([k, name], i) => (
-            <Bar key={k} dataKey={k} name={name} fill={colors[i]}  isAnimationActive={false} />
+            <Bar key={k} dataKey={k} name={name} fill={colors[i]} radius={[2, 2, 0, 0]} maxBarSize={28} isAnimationActive={false} />
           ))}
         </BarChart>
       </ResponsiveContainer>
@@ -212,8 +217,8 @@ function TrendChart({ years, keys, theme, height = 220 }) {
 function RatioCard({ years }) {
   const [explain, setExplain] = useState(false);
   return (
-    <Card title="Ratios over time" action={
-      <button type="button" className="btn btn-small" aria-pressed={explain} onClick={() => setExplain(!explain)}>
+    <Card className="sheet wide sheet-gap" title="Ratios over time" action={
+      <button type="button" className="ghost" aria-pressed={explain} onClick={() => setExplain(!explain)}>
         {explain ? "Hide definitions" : "Show what each ratio means"}
       </button>
     }>
@@ -226,7 +231,7 @@ function RatioTable({ years, explain }) {
   const last = years.at(-1);
   return (
     <div className="scroll">
-      <table className="fin-table">
+      <table className="fin-table long">
         <thead>
           <tr>
             <th>Ratio</th>
@@ -236,7 +241,7 @@ function RatioTable({ years, explain }) {
         </thead>
         <tbody>
           {RATIOS.map(([group, rows]) => [
-            <tr key={group} className="group-row"><td colSpan={years.length + 2}>{group}</td></tr>,
+            <tr key={group} className="group-row"><td colSpan={years.length + 2}><span className="group-label">{group}</span></td></tr>,
             ...rows.map(([k, label, fmt, hint, flag]) => (
               <tr key={k}>
                 <td>
@@ -258,10 +263,12 @@ function Statements({ years }) {
   const [which, setWhich] = useState("income");
   const [title, rows] = STATEMENTS[which];
   return (
-    <Card title="Financial statements" action={<span className="muted small">Fiscal years, as filed with the SEC</span>}>
-      <Tabs options={Object.entries(STATEMENTS).map(([k, [t]]) => [k, t])} value={which} onChange={setWhich} label="Statement" />
+    <Card className="sheet wide sheet-gap" title="Financial statements" action={<span className="muted small">Fiscal years, as filed with the SEC</span>}>
+      <div className="seg-row">
+        <Segmented options={Object.entries(STATEMENTS).map(([k, [t]]) => [k, t])} value={which} onChange={setWhich} label="Statement" />
+      </div>
       <div className="scroll">
-        <table className="fin-table" aria-label={title}>
+        <table className={`fin-table${rows.length > 12 ? " long" : ""}`} aria-label={title}>
           <thead>
             <tr><th>Line item</th>{years.map((y) => <th key={y.label} className="r">{y.label}</th>)}</tr>
           </thead>
@@ -283,14 +290,15 @@ function Statements({ years }) {
 function RiskFactors({ ticker }) {
   const { data, error } = useData(paths.riskFactors(ticker));
   const [open, setOpen] = useState(false);
-  if (!data) return <Card title="Risk factors, in the company's words"><Loading error={error} /></Card>;
+  if (!data) return <Card className="sheet wide sheet-gap" title="Risk factors, in the company's words"><Loading error={error} /></Card>;
   const shown = open ? data.groups : data.groups.slice(0, 2);
   return (
     <Card
+      className="sheet wide sheet-gap"
       title="Risk factors, in the company's words"
       action={data.source && (
         <a href={data.source} target="_blank" rel="noreferrer" className="small">
-          {data.count} risks from the 10-K filed {fmtDate(data.filed)}
+          {data.count} risks, read the filing
         </a>
       )}
     >
@@ -312,7 +320,7 @@ function RiskFactors({ ticker }) {
             ))}
           </div>
           {data.groups.length > 2 && (
-            <button className="link-btn small" onClick={() => setOpen(!open)}>
+            <button type="button" className="ghost more" onClick={() => setOpen(!open)}>
               {open ? "Show fewer" : `Show all ${data.groups.length} groups`}
             </button>
           )}
@@ -337,7 +345,7 @@ function Highlights({ years, z, f }) {
   const order = { bad: 0, watch: 1, good: 2 };
   out.sort((a, b) => order[a[0]] - order[b[0]]);
   return (
-    <Card title={`What stands out in ${y.label}`}>
+    <Card className="sheet" title={`What stands out in ${y.label}`}>
       {out.length ? (
         <ul className="highlights">
           {out.map(([level, text]) => (
@@ -355,12 +363,12 @@ export default function Financials({ ticker, theme }) {
   const { data, error } = useData(paths.risk(ticker));
   const short = useData(paths.short(ticker));
   const stats = useData(paths.stats(ticker));
-  if (!data) return <Card title="Financials & risk"><Loading height={300} error={error} /></Card>;
+  if (!data) return <Card className="sheet" title="Financials & risk"><Loading height={300} error={error} /></Card>;
   const years = data.years;
   if (!years.length) {
     return (
-      <Card title="Financials & risk">
-        <p className="muted">No annual XBRL financials on file with the SEC for {ticker}.</p>
+      <Card className="sheet" title="Financials & risk">
+        <p className="muted">No annual financials on file for {ticker}.</p>
       </Card>
     );
   }
@@ -368,52 +376,31 @@ export default function Financials({ ticker, theme }) {
   return (
     <>
       {!data.classified && (
-        <p className="note" style={{ marginTop: 0 }}>
+        <p className="split-note lead-note">
           {companyName(data.name)} reports like a bank or insurer (no current assets or liabilities), so liquidity ratios, the Altman Z
           and Piotroski scores don't apply, and cash-flow figures move with deposits and loans rather than operations.
         </p>
       )}
-      <div className="grid3">
+      <div className="sheet-grid three pack">
         <Highlights years={years} z={data.altman_z} f={data.piotroski} />
         <AltmanCard z={data.altman_z} classified={data.classified} />
         <PiotroskiCard f={data.piotroski} classified={data.classified} />
       </div>
 
-      <div className="row">
-        <div className="half"><PriceRisk risk={data.price_risk} beta={data.beta} short={short.data} shares={stats.data?.shares} /></div>
-        <div className="half"><Valuation v={data.valuation} cap={data.market_cap} label={last.label} /></div>
+      <div className="sheet-grid two pack">
+        <PriceRisk risk={data.price_risk} beta={data.beta} short={short.data} shares={stats.data?.shares} />
+        <Valuation v={data.valuation} cap={data.market_cap} label={last.label} />
+        <Card className="sheet" title="Revenue, profit and free cash flow">
+          <TrendChart years={years} theme={theme} keys={[["revenue", "Revenue"], ["net_income", "Net income"], ["fcf", "Free cash flow"]]} />
+        </Card>
+        <Card className="sheet" title="Debt against cash">
+          <TrendChart years={years} theme={theme} keys={[["debt", "Total debt"], ["cash_and_investments", "Cash and short-term investments"]]} />
+        </Card>
       </div>
 
-      <div className="row">
-        <div className="half">
-          <Card title="Revenue, profit and free cash flow">
-            <TrendChart years={years} theme={theme} keys={[["revenue", "Revenue"], ["net_income", "Net income"], ["fcf", "Free cash flow"]]} />
-          </Card>
-        </div>
-        <div className="half">
-          <Card title="Debt against cash">
-            <TrendChart years={years} theme={theme} keys={[["debt", "Total debt"], ["cash_and_investments", "Cash and short-term investments"]]} />
-          </Card>
-        </div>
-      </div>
-
-      <div className="row">
-        <div className="main">
-          <RatioCard years={years} />
-        </div>
-      </div>
-
-      <div className="row">
-        <div className="main"><Statements years={years} /></div>
-      </div>
-
-      <div className="row">
-        <div className="main"><RiskFactors ticker={ticker} /></div>
-      </div>
-      <p className="note">
-        Source: annual 10-K XBRL data from SEC EDGAR, as filed (restated figures replace originals). Flags are rules of
-        thumb, not verdicts: a "Watch" on leverage means something different for a utility than for a software company.
-      </p>
+      <RatioCard years={years} />
+      <Statements years={years} />
+      <RiskFactors ticker={ticker} />
     </>
   );
 }

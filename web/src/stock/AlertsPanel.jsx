@@ -39,18 +39,18 @@ export default function AlertsPanel({ ticker, price }) {
 
   return (
     <div className="menu" ref={ref}>
-      <button type="button" className="btn btn-small" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)}>
-        Alerts{mine.length ? ` (${mine.length})` : ""}
+      <button type="button" className="ghost" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)}>
+        Alerts{mine.length > 0 && <> <span className="count num">{mine.length}</span></>}
       </button>
       {open && (
         <div className="menu-list alert-panel">
           <form onSubmit={add} className="alert-form">
-            <select className="tab" value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Alert type">
+            <select className="field" value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Alert type">
               {Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </select>
             {needs && (
               <input
-                className="tab"
+                className="field"
                 inputMode="decimal"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
@@ -59,7 +59,7 @@ export default function AlertsPanel({ ticker, price }) {
                 style={{ width: 90, cursor: "text" }}
               />
             )}
-            <button type="submit" className="btn btn-small" disabled={!valid}>Add</button>
+            <button type="submit" className="ghost" disabled={!valid}>Add</button>
           </form>
           {mine.length > 0 ? (
             <ul className="list">

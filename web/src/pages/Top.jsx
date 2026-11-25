@@ -10,18 +10,18 @@ export function TopPage() {
   const { data, error } = usePoll(paths.marketTop, marketEvery);
   return (
     <main className="wrap">
-      <h1 className="page-h">Most traded today</h1>
-      <Card title="The 10 busiest stocks" action={<span className="muted small">By share volume; funds and stocks under $5 left out</span>}>
+      <h1 className="page-title">Most traded today</h1>
+      <Card className="sheet wide sheet-gap" title="The 10 busiest stocks" action={<span className="muted small">By share volume; funds and stocks under $5 left out</span>}>
         {data ? (
           <TopTable
             rows={data.rows}
             extra={{
-              head: [<th key="f" className="hide-sm">Family</th>, <th key="e" className="r">Next earnings</th>],
+              head: [<th key="f" className="hide-sm">Family</th>, <th key="e" className="r hide-sm">Next earnings</th>],
               cell: (r) => [
                 <td key="f" className="hide-sm">
                   <Link to={`/browse?family=${encodeURIComponent(r.exchange)}`} className="chip">{r.exchange}</Link>
                 </td>,
-                <td key="e" className="r small num" style={{ whiteSpace: "nowrap" }}>
+                <td key="e" className="r small num hide-sm" style={{ whiteSpace: "nowrap" }}>
                   {r.move?.next_earnings
                     ? `${day(r.move.next_earnings)}${r.move.earnings_estimated ? " (est.)" : ""}`
                     : <span className="muted">{r.move ? "n/a" : "…"}</span>}
@@ -33,9 +33,8 @@ export function TopPage() {
           <Loading error={error} />
         )}
       </Card>
-      <p className="note">
-        Expected move: the volatility model&apos;s range the next close lands inside about two days in three. Every
-        company in a family is on <Link to="/browse">markets by family</Link>.
+      <p className="page-foot">
+        Every company in a family is on <Link to="/browse">markets by family</Link>.
       </p>
     </main>
   );
@@ -44,8 +43,13 @@ export function TopPage() {
 export function EarningsPage() {
   return (
     <main className="wrap">
-      <h1 className="page-h">Earnings, next 7 days</h1>
-      <EarningsWeek tall title={null} />
+      <h1 className="page-title">Earnings, next 7 days</h1>
+      <EarningsWeek
+        tall
+        className="sheet wide sheet-gap"
+        title="By report day"
+        action={(n, d) => <span className="muted small">The {n} largest by expected revenue, over {d} {d === 1 ? "day" : "days"}</span>}
+      />
     </main>
   );
 }
