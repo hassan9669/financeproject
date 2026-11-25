@@ -14,6 +14,11 @@ Models, all refit once a year on data before that year (walk-forward):
   +aci     any model with self-correcting bands: each stock's band multiplier moves up after a miss and down after a
            hit (adaptive conformal inference), so a stock whose moves outgrow its forecast gets wider bands within days
 
+Served configs: what the website actually runs (backend/vol/precompute.py), scored as is. Under 300 prices the base is
+the 22-day average; from 300 it is the HAR as served. Both get level weight 0.01 and band step 0.02 starting at
+0.90 / 2.01. The 5-day bands are 5-day HAR (or 5 x the 22-day average) times the 1-day level correction, with fixed
+0.87 / 1.91 multipliers, scored against the next 5 sessions.
+
 Scoring: QLIKE loss against next-day Garman-Klass variance (robust to the noise in that proxy), close-to-close
 coverage of the 68% / 95% bands, band width, and per-stock calibration (share of stock-years whose 68% coverage
 is within 5 points of 68%). Paired comparisons use the daily cross-sectional mean loss difference with Newey-West
@@ -42,6 +47,8 @@ VALID = range(2022, 2027)
 FLOOR = 1e-7  # daily variance floor (0.03% sd): flat, halted days
 SITE_MIN = 300  # the website's minimum price history
 SITE_MULT = (0.90, 2.01)
+SITE_MULT5 = (0.87, 1.91)
+SERVED_ALPHA, SERVED_STEP = 0.01, 0.02  # backend/vol/selfcorrect.py
 XGB_FEATURES = ["d", "w", "m", "q", "jmax", "lron", "lneg", "absr", "ldv", "lpx", "age", "mkt_d", "mkt_w", "mkt_m", "dow"]
 XGB_ROWS = 2_000_000
 ACI_STEPS = (0.0, 0.005, 0.01, 0.02, 0.05, 0.1)
@@ -56,7 +63,7 @@ def log(msg: str) -> None:
 
 
 CHUNK = 800  # symbols per database read: the whole table never sits in memory at once
-KEEP = ["d", "w", "m", "q", "jmax", "lron", "lneg", "absr", "ldv", "lpx", "age", "naive", "y", "gk_next", "r_next"]
+KEEP = ["d", "w", "m", "q", "jmax", "lron", "lneg", "absr", "ldv", "lpx", "age", "naive", "y", "gk_next", "r_next", "gk5", "r5"]
 
 
 def symbols() -> list[str]:
@@ -122,11 +129,15 @@ def chunk_features(df: pd.DataFrame, offset: int) -> pd.DataFrame:
     f["age"] = np.log1p(pos)
     f["naive"] = roll(df["gk"], g, pos, 22)  # 22-day average variance: the simplest forecast
     # tomorrow: target, its return, its proxy variance, its weekday; drop gaps of more than a week (halts)
-    nxt = lambda s: pd.Series(s).groupby(g).shift(-1).to_numpy()  # noqa: E731
+    nxt = lambda s, k=1: pd.Series(s).groupby(g).shift(-k).to_numpy()  # noqa: E731
     f["y"] = nxt(lg.to_numpy())
     f["gk_next"] = np.exp(f["y"])
     f["r_next"] = nxt(df["ret"].to_numpy())
     dnext = pd.Series(df["date"]).groupby(g).shift(-1)
+    # the next 5 sessions: summed variance and return, dropped if they span more than 12 calendar days
+    f["gk5"] = sum(nxt(df["gk"].to_numpy(), k) for k in range(1, 6))
+    f["r5"] = sum(nxt(df["ret"].to_numpy(), k) for k in range(1, 6))
+    f.loc[((pd.Series(df["date"]).groupby(g).shift(-5) - df["date"]).dt.days > 12).to_numpy(), "gk5"] = np.nan
     f["dow"] = dnext.dt.day_of_week.to_numpy()
     f["year"] = dnext.dt.year.to_numpy()
     keep = f["y"].notna() & ((dnext - df["date"]).dt.days <= 7).to_numpy() & f["m"].notna()
@@ -157,16 +168,17 @@ def features(sample: int | None = None) -> pd.DataFrame:
 # ---- models -----------------------------------------------------------------------------------------------------
 
 
-def site_model(f: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-    """Per-stock HAR, refit yearly. Returns log-variance forecasts and the as-served variance (exp(pred + mse/2))."""
+def site_model(f: pd.DataFrame, horizon: int = 1) -> tuple[np.ndarray, np.ndarray]:
+    """Per-stock HAR, refit yearly. Returns log-variance forecasts and the as-served variance (h * exp(pred + mse/2)).
+    For horizon 5 the target is log mean variance over the next 5 sessions, as in backend/vol/model.fit_har."""
     pred = np.full(len(f), np.nan, dtype=np.float32)
     served = np.full(len(f), np.nan, dtype=np.float32)
     X = np.c_[np.ones(len(f)), f[["d", "w", "m"]].to_numpy()]
-    y = f["y"].to_numpy()
+    y = f["y"].to_numpy() if horizon == 1 else np.log(f["gk5"].to_numpy() / 5)
     g = f["g"].to_numpy()
     ng = g.max() + 1
     for year in YEARS:
-        tr = f["year"].to_numpy() < year
+        tr = (f["year"].to_numpy() < year) & np.isfinite(y)
         te = f["year"].to_numpy() == year
         # per-symbol normal equations from grouped sums: X'X (4x4), X'y, y'y, n
         xtx = np.zeros((ng, 4, 4))
@@ -184,7 +196,7 @@ def site_model(f: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
         mse = ssr / np.maximum(n - 4, 1)
         p = (X[te] * b[g[te]]).sum(1)
         pred[te] = p
-        served[te] = np.exp(p + 0.5 * mse[g[te]])
+        served[te] = horizon * np.exp(p + 0.5 * mse[g[te]])
     return pred, served
 
 
@@ -243,12 +255,12 @@ def mults(f, var, rows):
     return float(np.quantile(z, 0.68)), float(np.quantile(z, 0.95))
 
 
-def interval_score(f, var, mult, level, rows):
+def interval_score(f, var, mult, level, rows, r=None):
     """Winkler score of the symmetric band: its width plus 2/alpha times any miss. Lower is better; it rewards
     narrow bands only when they still hold the move, so a jittery multiplier cannot game it."""
     m = rows & np.isfinite(var)
     h = (mult[m] if np.ndim(mult) else mult) * np.sqrt(var[m])
-    r = np.abs(f["r_next"].to_numpy()[m])
+    r = np.abs((f["r_next"].to_numpy() if r is None else r)[m])
     return float(np.mean(2 * h + (2 / (1 - level)) * np.maximum(r - h, 0)) * 100)
 
 
@@ -283,10 +295,12 @@ def level_correct(f, var, alpha):
     return (var * k.to_numpy()).astype(np.float32)
 
 
-def score(f, var, m68, m95, rows):
-    m = rows & np.isfinite(var)
-    m68_full = m68
-    gk, r, v = f["gk_next"].to_numpy()[m], np.abs(f["r_next"].to_numpy()[m]), var[m]
+def score(f, var, m68, m95, rows, horizon=1):
+    cols = ("gk_next", "r_next") if horizon == 1 else ("gk5", "r5")
+    gk, r = (f[c].to_numpy() for c in cols)
+    m = rows & np.isfinite(var) & np.isfinite(gk)
+    m68_full, r_full = m68, r
+    gk, r, v = gk[m], np.abs(r[m]), var[m]
     m68 = m68[m] if np.ndim(m68) else m68
     m95 = m95[m] if np.ndim(m95) else m95
     ratio = gk / v
@@ -295,22 +309,22 @@ def score(f, var, m68, m95, rows):
     sy = pd.DataFrame({"g": f["g"].to_numpy()[m], "y": f["year"].to_numpy()[m], "h": hit}).groupby(["g", "y"])["h"]
     cov_sy = sy.mean()[sy.size() >= 100]
     return {"rows": int(m.sum()), "qlike": float(np.mean(ratio - np.log(ratio) - 1)),
-            "is68": interval_score(f, var, m68_full, 0.68, rows),
+            "is68": interval_score(f, var, m68_full, 0.68, m, r_full),
             "cov68": float(hit.mean()), "cov95": float((r <= m95 * sd).mean()),
             "width68": float(np.mean(m68 * sd) * 100),
             "calibrated": float((np.abs(cov_sy - 0.68) <= 0.05).mean())}  # fmt: skip
 
 
-def qlike(f, var):
-    ratio = f["gk_next"].to_numpy() / var
+def qlike(f, var, horizon=1):
+    ratio = f["gk_next" if horizon == 1 else "gk5"].to_numpy() / var
     return ratio - np.log(ratio) - 1
 
 
-def dm(f, loss_a, loss_b, rows):
+def dm(f, loss_a, loss_b, rows, maxlags=5):
     """t-stat of the daily cross-sectional mean of (a - b); negative means a beats b."""
     m = rows & np.isfinite(loss_a) & np.isfinite(loss_b)
     daily = pd.Series(loss_a[m] - loss_b[m]).groupby(f["date"].to_numpy()[m]).mean()
-    return float(daily.mean()), hac_tstat(daily.to_numpy(), maxlags=5)
+    return float(daily.mean()), hac_tstat(daily.to_numpy(), maxlags=maxlags)
 
 
 def table(title, rows):
@@ -407,6 +421,45 @@ def main():
         table(f"VALIDATION segment: {label}",
               [(k, score(f, models[k]["var"], models[k]["m68"], models[k]["m95"], valid & common & seg))
                for k in ("site as served", "site +sc+aci", "pooled +sc+aci", "xgb +sc+aci")])
+
+    # 5) what the site actually serves, constants as shipped. Age as the site counts it: prices through that day
+    n_prices = np.expm1(f["age"].to_numpy()) + 2
+    est, yng = n_prices >= SITE_MIN, n_prices < SITE_MIN
+    served = {}
+    for name, base in (("served young", naive), ("served HAR", site_served)):
+        k = level_correct(f, base, SERVED_ALPHA) / base
+        var = base * k
+        served[name] = {"var": var, "k": k, "m68": aci(f, var, SITE_MULT[0], 0.68, SERVED_STEP),
+                        "m95": aci(f, var, SITE_MULT[1], 0.95, SERVED_STEP)}  # fmt: skip
+    sv = lambda k, rows: score(f, served[k]["var"], served[k]["m68"], served[k]["m95"], rows)  # noqa: E731
+    md = lambda k, rows: score(f, models[k]["var"], models[k]["m68"], models[k]["m95"], rows)  # noqa: E731
+    table("GAP 1: VALIDATION, under 300 prices (what the site serves young stocks)",
+          [("served young", sv("served young", valid & yng))]
+          + [(k, md(k, valid & yng)) for k in ("naive 22-day", "pooled +sc+aci", "xgb +sc+aci")])
+    table("VALIDATION, 300+ prices (what the site serves established stocks)",
+          [("served HAR", sv("served HAR", valid & est))]
+          + [(k, md(k, valid & est)) for k in ("site as served", "site +sc+aci")])
+    log("paired QLIKE, validation, under 300 prices")
+    sy = qlike(f, served["served young"]["var"])
+    for a, la, lb in (("served young vs naive 22-day", sy, qlike(f, naive)),
+                      ("xgb +sc vs served young", qlike(f, models["xgb +sc"]["var"]), sy),
+                      ("pooled +sc vs served young", qlike(f, models["pooled +sc"]["var"]), sy)):  # fmt: skip
+        d, t = dm(f, la, lb, valid & yng)
+        print(f"  {a:30} mean diff {d:+.4f}  t = {t:+.1f}")
+    del sy
+
+    # 6) 5-day bands: base x the 1-day level correction (as served) vs base alone, fixed 0.87 / 1.91
+    log("5-day per-stock HAR")
+    _, har5 = site_model(f, horizon=5)
+    rows5, tests5 = [], []
+    for label, base5, k, seg in (("HAR", har5, served["served HAR"]["k"], est),
+                                 ("young", 5 * naive, served["served young"]["k"], yng)):  # fmt: skip
+        for name, v in ((f"5d {label}", base5), (f"5d {label} x k (served)", base5 * k)):
+            rows5.append((name, score(f, v, *SITE_MULT5, valid & seg, horizon=5)))
+        tests5.append((label, *dm(f, qlike(f, base5 * k, 5), qlike(f, base5, 5), valid & seg, maxlags=10)))
+    table("GAP 2: VALIDATION, 5-day bands", rows5)
+    for label, d, t in tests5:
+        print(f"  5d {label} x k vs 5d {label}: mean diff {d:+.4f}  t = {t:+.1f} (overlapping windows, HAC 10 lags)")
 
 
 if __name__ == "__main__":
