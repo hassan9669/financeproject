@@ -68,3 +68,10 @@ def test_site_serves_young_stocks_and_established_ones_from_the_nightly_row(monk
     assert market._stored_bands("OLD", old, as_of)["as_of"] == as_of  # on by default: the nightly row serves it
     monkeypatch.setenv("EXPECTED_MOVE_SELF_CORRECT", "0")
     assert market._stored_bands("OLD", old, as_of) is None  # switched off: the old model serves it
+
+
+def test_level_correction_scales_the_1_day_band_only():
+    row = pc.forecast_symbol("OLD", prices(900), None)
+    plain, scaled = pc.bands_from_row({**row, "k": 1.0}), pc.bands_from_row({**row, "k": 4.0})
+    assert scaled["1d"]["68"][1] > plain["1d"]["68"][1]
+    assert scaled["5d"] == plain["5d"]

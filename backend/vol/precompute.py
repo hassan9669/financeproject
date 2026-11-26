@@ -83,12 +83,13 @@ def forecast_symbol(symbol: str, prices: pd.DataFrame, row: dict | None) -> dict
 
 
 def bands_from_row(row: dict) -> dict:
-    """The /bands response shape, from a stored row: 68% and 95% price ranges for the next session and the next 5."""
+    """The /bands response shape, from a stored row: 68% and 95% price ranges for the next session and the next 5.
+    The level correction k scales the 1-day band only: on 5-day bands it made QLIKE worse (universe_model t = +2.0)."""
     price, k = row["price"], row["k"]
     out = {"ticker": row["symbol"], "price": round(price, 2), "as_of": row["as_of"]}
     for h, var, mults in (
         ("1d", row["base_var1"] * k, (math.exp(row["lm68"]), math.exp(row["lm95"]))),
-        ("5d", row["base_var5"] * k, (BAND_MULT[(5, 68)], BAND_MULT[(5, 95)])),
+        ("5d", row["base_var5"], (BAND_MULT[(5, 68)], BAND_MULT[(5, 95)])),
     ):
         sd = math.sqrt(var)
         out[h] = {str(lv): (round(price * math.exp(-m * sd), 2), round(price * math.exp(m * sd), 2))
