@@ -104,8 +104,8 @@ def update_forecasts(end) -> None:
         out = []
         for sym, prices in histories(chunk).items():
             row = rows.get(sym)
-            if row and row["as_of"] >= end:
-                continue  # already up to date
+            if row and row["as_of"] >= end and row["lm5_68"] is not None:
+                continue  # already up to date (a row without 5-day state is re-warmed)
             try:
                 new = forecast_symbol(sym, prices, row)
             except (ValueError, ArithmeticError, KeyError):

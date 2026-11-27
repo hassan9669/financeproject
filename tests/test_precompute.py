@@ -75,3 +75,13 @@ def test_level_correction_scales_the_1_day_band_only():
     plain, scaled = pc.bands_from_row({**row, "k": 1.0}), pc.bands_from_row({**row, "k": 4.0})
     assert scaled["1d"]["68"][1] > plain["1d"]["68"][1]
     assert scaled["5d"] == plain["5d"]
+
+
+def test_5_day_corrections_warm_up_and_old_rows_are_rewarmed():
+    p = prices(900)
+    row = pc.forecast_symbol("OLD", p, None)
+    assert row["lm5_68"] != math.log(sc.START_MULT5[68])
+    stale = pc.forecast_symbol("OLD", p.iloc[:899], None) | {"lm5_68": None, "lm5_95": None, "k": 9.0}
+    rewarmed = pc.forecast_symbol("OLD", p, stale)
+    assert rewarmed["k"] != 9.0 and rewarmed["lm5_68"] == row["lm5_68"]
+    assert pc.bands_from_row(stale)["5d"]["68"][0] < stale["price"]  # an old row still serves 5-day bands

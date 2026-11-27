@@ -89,6 +89,8 @@ CREATE TABLE IF NOT EXISTS expected_moves (
     model text NOT NULL,
     updated timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE expected_moves ADD COLUMN IF NOT EXISTS lm5_68 double precision;
+ALTER TABLE expected_moves ADD COLUMN IF NOT EXISTS lm5_95 double precision;
 """
 
 UPSERT = """
@@ -329,16 +331,17 @@ def holders(ticker: str, period, prev_period, limit: int) -> dict | None:
         return {"totals": totals, "top": cur.fetchall()}
 
 
-EM_COLS = ("symbol", "as_of", "price", "base_var1", "base_var5", "k", "lm68", "lm95", "model")
+EM_COLS = ("symbol", "as_of", "price", "base_var1", "base_var5", "k", "lm68", "lm95", "lm5_68", "lm5_95", "model")
 EM_SELECT = """
-SELECT symbol, as_of, price, base_var1, base_var5, k, lm68, lm95, model FROM expected_moves WHERE symbol = ANY(%s)
+SELECT symbol, as_of, price, base_var1, base_var5, k, lm68, lm95, lm5_68, lm5_95, model
+FROM expected_moves WHERE symbol = ANY(%s)
 """
 EM_UPSERT = """
-INSERT INTO expected_moves (symbol, as_of, price, base_var1, base_var5, k, lm68, lm95, model)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+INSERT INTO expected_moves (symbol, as_of, price, base_var1, base_var5, k, lm68, lm95, lm5_68, lm5_95, model)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 ON CONFLICT (symbol) DO UPDATE SET as_of = EXCLUDED.as_of, price = EXCLUDED.price, base_var1 = EXCLUDED.base_var1,
     base_var5 = EXCLUDED.base_var5, k = EXCLUDED.k, lm68 = EXCLUDED.lm68, lm95 = EXCLUDED.lm95,
-    model = EXCLUDED.model, updated = now()
+    lm5_68 = EXCLUDED.lm5_68, lm5_95 = EXCLUDED.lm5_95, model = EXCLUDED.model, updated = now()
 """
 
 
