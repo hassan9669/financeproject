@@ -1,6 +1,6 @@
 import { marketEvery, paths, useData, usePoll, useStockRows } from "../api.js";
 import SearchBox from "../components/SearchBox.jsx";
-import { Card, Loading, Move, SortTh, useSort } from "../components/ui.jsx";
+import { Card, Loading, Pending, Move, SortTh, useSort } from "../components/ui.jsx";
 import IndexTiles from "../components/IndexTiles.jsx";
 import { compactMoney, fmtDate, money, companyName } from "../format.js";
 import { stockPath } from "../router.js";
@@ -10,10 +10,10 @@ import { NewsList } from "../stock/Sentiment.jsx";
 const HOUR = { "before open": "Before open", "after close": "After close", "during market hours": "During trading" };
 const plusMinus = (x) => (x != null ? `±${(x * 100).toFixed(1)}%` : null);
 
-// A figure from the per-stock rows: "…" while its call is out, "n/a" once it answered without one
+// A figure from the per-stock rows: a Pending bar while its call is out, "n/a" once it answered without one
 function Fig({ value, loading, signal = false }) {
   if (value != null) return <span className={signal ? "signal" : undefined}>{value}</span>;
-  return <span className="muted">{loading ? "…" : "n/a"}</span>;
+  return loading ? <Pending /> : <span className="muted">n/a</span>;
 }
 
 // The next 7 days' biggest reporters by expected revenue (Finnhub calendar), grouped by day, each with the move our

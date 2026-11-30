@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { marketEvery, paths, useData, usePoll } from "../api.js";
-import { Card, Loading, Move, Segmented, SortTh, useSort } from "../components/ui.jsx";
+import { Card, Loading, Move, Pending, Segmented, SortTh, useSort } from "../components/ui.jsx";
 import { fmtDate, money, companyName } from "../format.js";
 import { navigate, stockPath, useLocation } from "../router.js";
 import { Link } from "../components/Link.jsx";
@@ -224,7 +224,7 @@ function MembersList({ index }) {
 function FamilyCard({ f, range, theme, wide }) {
   const count = useData(f.exchange ? paths.family(f.exchange, "", 1) : null);
   return (
-    <Card className={wide ? "sheet wide" : "sheet"} title={f.key} action={<span className="muted small">{f.exchange ? (count.data ? `${count.data.count.toLocaleString()} listed companies` : "…") : `${f.count} companies`}</span>}>
+    <Card className={wide ? "sheet wide" : "sheet"} title={f.key} action={<span className="muted small">{f.exchange ? (count.data ? `${count.data.count.toLocaleString()} listed companies` : <Pending w="9em" />) : `${f.count} companies`}</span>}>
       <IndexChart index={f.key} range={range} theme={theme} />
       <div style={{ marginTop: 24 }}>
         {f.exchange ? <MoversTable exchange={f.exchange} /> : <MoversTable index={f.key} />}

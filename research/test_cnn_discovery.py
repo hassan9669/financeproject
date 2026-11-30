@@ -31,7 +31,7 @@ controls |IC t| < 3. "Adds over GBM" is a second verdict: paired IC t > 2.
     python research/test_cnn_discovery.py                       # real data from stock_5min/
     python research/test_cnn_discovery.py --synthetic           # one planted pattern, quick pipeline check
     python research/test_cnn_discovery.py --suite               # sensitivity: null, 3 strengths, a changing effect
-    options: --device cpu|cuda|xla  --shuffles N  --seeds N  --out PATH
+    options: --device cpu|cuda  --shuffles N  --seeds N  --out PATH
 Real and --synthetic runs save every row's scores to research/.cache/ for research/cnn_diagnostics.py.
 """
 
@@ -242,18 +242,7 @@ class Net(nn.Module):
         return self.head(torch.cat([z.mean(2), z[:, :, -4:].flatten(1), a], 1)).squeeze(1)
 
 
-def sync():
-    if DEVICE == "xla":
-        import torch_xla
-
-        torch_xla.sync()
-
-
 def dev():
-    if DEVICE == "xla":
-        import torch_xla
-
-        return torch_xla.device()
     return torch.device(DEVICE)
 
 
@@ -296,7 +285,6 @@ def train_cnn(X, A, target, kind, cut, seed):
             opt.zero_grad()
             loss.backward()
             opt.step()
-            sync()
         p = predict(net, X[cut:], A[cut:])
         if kind == "clf":
             q = np.clip(1 / (1 + np.exp(-p)), 1e-6, 1 - 1e-6)
@@ -469,7 +457,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--synthetic", action="store_true")
     ap.add_argument("--suite", action="store_true")
-    ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    ap.add_argument("--device", choices=["cpu", "cuda"], default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--shuffles", type=int, default=3)
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--out", default=None, help="prediction dump (default research/.cache/cnn_preds[_synthetic].parquet)")

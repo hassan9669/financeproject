@@ -80,3 +80,19 @@ Written 2026-11-21, before any earnings event data was built or looked at.
   **Result (run once, 2026-11-30): FAIL.** 7,944 validation events, 247 weeks. Gain over price-only -0.0051
   (t -0.64); with the volume control t -0.38. Event-level gains by year are +0.0005 to +0.0066 (2026: -0.0014), against
   +0.0125 on discovery. Short interest adds nothing to earnings move size out of sample.
+- **2026-11-30, three more families for reaction direction, written before their data was built.**
+  1. *Congress* (`congress.py`): House PTR stock trades by filing date, 180 days to asof: buys, sells, net
+     (buys - sells) / (buys + sells), members. Senate not included. Scored like the other families in `families.py`
+     (discovery, one family at a time); validation once for anything with discovery t > 3.
+  2. *Release tone* (`tone.py`): the text of the company's previous earnings release, scored by TF-IDF ridge models
+     refit every year on earlier years only (an LLM is not used: it has read what happened next). Two scores:
+     trained on the release's own reaction, and trained on the next release's reaction. Same protocol as 1.
+  3. *Options skew* (`options_skew.py`), separate protocol, because Alpaca option history starts February 2024 and
+     there are no discovery years. No fitting, so the whole 2024-2026 sample is one test of two fixed signals, each
+     from daily option closes on the pre-event close, first expiry on or after the reaction day, Black-Scholes IV:
+     - skew = IV of the out-of-the-money put nearest K/S 0.95 (0.90-0.975) minus the mean IV of the call and put
+       nearest the money (0.975-1.025). Hypothesis (Xing, Zhang & Zhao 2010): higher skew, lower reaction.
+     - cpiv = mean over strikes in 0.95-1.05 with both a call and a put of IV(call) - IV(put). Hypothesis (Cremers &
+       Weinbaum 2010): higher cpiv, higher reaction.
+     Pass: weekly Spearman IC with the market-adjusted reaction in the stated direction, HAC t > 3, and a positive
+     net quintile spread (10 bps per side, breakpoints from the previous 13 weeks). Each signal is scored once.

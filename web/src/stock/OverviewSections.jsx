@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { paths, useData } from "../api.js";
-import { Card, KV } from "../components/ui.jsx";
+import { Card, KV, Pending } from "../components/ui.jsx";
 import { compactMoney, fmtDate, money, pct, companyName } from "../format.js";
 import { Guidance, Segments } from "./Regulatory.jsx";
 
@@ -69,7 +69,8 @@ export function NextEarnings({ earnings, analyst, implied, analystLoading = fals
         <>
           <div className="figure">{fmtDate(a.date)}</div>
           <div className="muted small fig-under">
-            {a.hour ? `${a.hour[0].toUpperCase()}${a.hour.slice(1)}` : "Timing not announced"}, confirmed
+            {a.hour ? `${a.hour[0].toUpperCase()}${a.hour.slice(1)}` : "Timing not announced"}{" "}
+            <span className={`stamp inline${a.hour ? "" : " est"}`}>Date confirmed</span>
           </div>
         </>
       ) : next ? (
@@ -81,7 +82,7 @@ export function NextEarnings({ earnings, analyst, implied, analystLoading = fals
         </>
       ) : (
         <div className="muted small fig-under">
-          {earnings.loading ? "…" : earnings.error ? earnings.error.message : "No recent earnings releases to estimate from"}
+          {earnings.loading ? <Pending w="10em" /> : earnings.error ? earnings.error.message : "No recent earnings releases to estimate from"}
         </div>
       )}
       <KV loading={analystLoading} label="Expected EPS" hint="Analysts' consensus">{a?.eps_estimate != null ? money(a.eps_estimate) : null}</KV>

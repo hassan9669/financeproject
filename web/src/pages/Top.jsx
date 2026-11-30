@@ -1,6 +1,6 @@
 import { marketEvery, paths, usePoll } from "../api.js";
 import { Link } from "../components/Link.jsx";
-import { Card, Loading } from "../components/ui.jsx";
+import { Card, Loading, Pending } from "../components/ui.jsx";
 import { fmtDate } from "../format.js";
 import { EarningsWeek, TopTable } from "./Home.jsx";
 
@@ -24,7 +24,7 @@ export function TopPage() {
                 <td key="e" className="r small num hide-sm" style={{ whiteSpace: "nowrap" }}>
                   {r.move?.next_earnings
                     ? `${day(r.move.next_earnings)}${r.move.earnings_estimated ? " (est.)" : ""}`
-                    : <span className="muted">{r.move ? "n/a" : "…"}</span>}
+                    : (r.move ? <span className="muted">n/a</span> : <Pending w="5em" />)}
                 </td>,
               ],
             }}

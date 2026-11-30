@@ -8,19 +8,21 @@ related_targets: []
 # Surface brief: the whole web app (web/src)
 
 Mode: Operate. A stock research tool; the stock page answers "how big a move should I expect" first.
-Audience: the builder now, retail investors later. Task: look up a stock, read the expected move, check the evidence.
-Constraints: PRODUCT.md (free data, no placeholders, arrows with colour, sources shown). Pages and routes unchanged.
+Audience: the builder and retail investors equally: impressive at first glance, still fast for daily use.
+Constraints: PRODUCT.md (free data, no placeholders, arrows with colour, sources shown). Every page, route and feature
+stays; the expected-move-first story stays; light and dark editions; the side navigation stays.
+Redesign 2026-11-30: the Electric "calm instrument" look was rejected as generic, flat, boxy and amateur in type.
 
 ## Direction contract
 
-THESIS: A calm instrument for one question, how far this stock is likely to move. Product-dashboard polish (Linear, Stripe, Robinhood): content on white sheets floating on bright paper, separated by space and soft shade, never by rules. Quiet everywhere except where colour carries meaning.
+THESIS: The stock page as a certificate face. Each stock carries its own engraved seal and its expected move is printed like a banknote denomination. Refuses the category's soft white cards with a blue accent and system sans.
 
-OWN-WORLD: Calm Instrument on the Electric palette (DESIGN.md, 2026-11-24). Bright paper #F7F8FC, white sheets #FFFFFF with 12px corners, 24-32px padding and one subtle shadow; midnight ink #0E1424 for type; a midnight top bar (no rule) as the only navigation, no navigation rail (Browse alone gets a 320px content rail at 1600px and wider). Electric blue #0B4FFF (#5C9BFF dark) for the forecast only (expected-move figure, 68/95 bands #A9C3FF/#D6E3FF, price line, focus, selection); blue never reads as up or down and never marks a control. Direction is the market convention, vivid green up #007A4B and red down #D9102B, always with the drawn triangle, a sign and screen-reader text; amber #A65800 marks errors and weak scores; factual series are ink and violet (#0E1424, #7A3CFF, #BBA5FF). IBM Plex Sans, weights 400 body / 500 labels and nav / 600 titles and key figures, sentence case, no uppercase tracking. Controls: one segmented pill control for filters and ranges, ghost and icon buttons, filled inputs; nothing outlined. Corners 8px on controls, full pill on segmented controls and chips. No section, column or row rules; long tables alone keep a faint row line. Charts: smooth monotone lines over a gradient wash, faint horizontal gridlines, no axis lines, muted labels. 150ms ease-out. Dark mode is deep blue-black (#060914 bar, #0B1020 page, #141B2E sheet, #1A2238 tint).
+OWN-WORLD: Security printing. Cool bond paper #F4F5F0 and engraving-blue ink #14224F; forecast blue #2F6BFF for the expected move, its bands and the price line; certificate violet #6B3FD1 for factual series; stamp gold #B8862E for stamps and attention; green up and red down only for direction, with triangles. Panels are framed like certificates: hairline frame plus an inner rule, square-ish 4px corners, no soft shadows. Bodoni Moda (didone) for headlines and key figures, Schibsted Grotesk for UI and tables with tabular figures. Dark edition: night note, ink #0A0F22 paper, light engraving lines.
 
-STORY: The visitor reads the expected move first, as a headline and a key figure, sees the range strip, then scans sheets of evidence: chart, earnings comparison, financials, ownership, news. They search from the top bar, switch filters and ranges with pill controls, and sort tables by their headings.
+STORY: The visitor sees the seal and the denomination (expected move) first, reads the engraved range band, then works through framed panels of evidence with standard tabs, segmented filters, sortable tables and charts.
 
-FIRST VIEWPORT: Top bar (wordmark, page links, search with "/" hint, Alerts, Watchlist, theme icon). Stock page: display headline with the expected move, muted dek, byline with chips and ghost actions, key figures (price, today, expected move, next earnings) spaced without dividers, the range strip. Below: section switcher, then sheets for the chart and the side facts.
+FIRST VIEWPORT: Ink top bar (Bodoni wordmark with seal mark, search, alerts, watchlist, theme), paper side rail. Stock page: certificate face panel with guilloche underprint, the stock's seal at right (drawn from its ticker and expected move), the headline, the expected move as a 100px+ didone denomination with the range sentence beside it, the engraved 68/95 band with the price pin, an earnings stamp; below it a ruled row of four key figures, then section tabs.
 
-ROLLOUT: Every page and route is on the new system (tracked in design/TODO.md, completed 2026-11-24): sheets, Segmented, ghost and field primitives in theme.css and ui.jsx. The legacy ruled classes (.card without .sheet, .btn, .page-h, .row/.half; .tab survives only inside .page-tabs) remain in theme.css only as unused fallbacks and can be pruned.
+FORM: Certificate (engraved stock certificates and banknote security printing), position 6 of 7 on the grounded list; seed:6cc3bc54dd571a07. Signature move: the per-stock guilloche seal whose petals and amplitude come from the stock's expected move. Raises: one figure owns the first viewport; one numeral face at strict steps; states stamp on; fixed scale across small multiples; changed digits update in place.
 
-FINISH: each page that moves over ends with light, dark and phone screenshots checked against DESIGN.md.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

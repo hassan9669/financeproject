@@ -60,7 +60,9 @@ export function Guidance({ ticker, compact = false }) {
   const lines = compact ? data.lines.slice(0, 8) : data.lines;
   return (
     <div className="guidance">
-      {data.kind === "none" && <p className="muted">The latest earnings release gives no forward guidance.</p>}
+      {data.kind === "none" && (
+        <p className="muted"><span className="stamp inline est">No guidance</span> The latest earnings release gives no forward guidance.</p>
+      )}
       {data.kind === "call" && <p className="muted" style={{ marginTop: 0 }}>{data.lines[0]}</p>}
       {(data.kind === "section" || data.kind === "sentences") && (
         <>

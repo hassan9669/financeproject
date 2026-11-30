@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Card, Loading, Move, Segmented } from "../components/ui.jsx";
+import { Card, Hatch, Loading, Move, Segmented } from "../components/ui.jsx";
 import { compactMoney, fmtDate, money, pct } from "../format.js";
 import { PALETTE } from "../theme.js";
 
@@ -89,7 +89,8 @@ export default function EarningsHistory({ financials, earnings, analyst, theme }
               <XAxis dataKey="label" {...axis} axisLine={false} tickMargin={8} minTickGap={16} />
               <YAxis tickFormatter={(v) => (metric === "eps" ? `$${v}` : compactMoney(v))} width={56} axisLine={false} {...axis} />
               <Tooltip content={<Tip metric={metric} />} cursor={{ fill: C.grid, fillOpacity: 0.6 }} />
-              <Bar dataKey={metric} fill={C.bar} radius={[2, 2, 0, 0]} maxBarSize={40} isAnimationActive={false} />
+              <defs><Hatch id="hatch-earnings" color={C.bar} /></defs>
+              <Bar dataKey={metric} fill="url(#hatch-earnings)" stroke={C.bar} strokeWidth={1} radius={[1, 1, 0, 0]} maxBarSize={40} animationDuration={700} animationEasing="ease-out" />
             </BarChart>
           )}
         </ResponsiveContainer>

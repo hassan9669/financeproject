@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { paths, useData } from "../api.js";
-import { Card, Icon, Loading, Segmented } from "../components/ui.jsx";
+import { Card, Hatch, Icon, Loading, Pending, Segmented } from "../components/ui.jsx";
 import { fmtDate, pct, timeAgo } from "../format.js";
 import { PALETTE } from "../theme.js";
 import { Guidance, PoliticalRisk, RegulatoryPressure } from "./Regulatory.jsx";
@@ -70,7 +70,8 @@ function News({ ticker, theme }) {
               <Tooltip cursor={{ fill: C.grid, fillOpacity: 0.6 }} content={({ active, payload }) => active && payload?.length ? (
                 <div className="chart-tip">{fmtDate(payload[0].payload.day)}: {payload[0].value} article{payload[0].value === 1 ? "" : "s"}</div>
               ) : null} />
-              <Bar dataKey="count" fill={C.bar} radius={[2, 2, 0, 0]} maxBarSize={20} isAnimationActive={false} />
+              <defs><Hatch id="hatch-news" color={C.bar} gap={3} /></defs>
+              <Bar dataKey="count" fill="url(#hatch-news)" stroke={C.bar} strokeWidth={1} radius={[1, 1, 0, 0]} maxBarSize={20} animationDuration={700} animationEasing="ease-out" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -110,7 +111,7 @@ function FilingToneGauge({ tone }) {
       <h2 className="tile-label">Filing tone</h2>
       {!data ? (
         <>
-          <strong className="tile-value">{error ? "Unavailable" : "…"}</strong>
+          <strong className="tile-value">{error ? "Unavailable" : <Pending w="7em" />}</strong>
           <div className="muted small">{error ? error.message : "Reading recent 8-Ks"}</div>
         </>
       ) : data.lean ? (
@@ -184,7 +185,7 @@ function WallStreetGauge({ analyst }) {
     return (
       <div className="sheet glance">
         <h2 className="tile-label">Wall Street</h2>
-        <strong className="tile-value">{analyst.loading ? "…" : "No ratings"}</strong>
+        <strong className="tile-value">{analyst.loading ? <Pending w="7em" /> : "No ratings"}</strong>
         <div className="muted small">{analyst.loading ? "Reading analyst ratings" : "No analyst ratings for this stock"}</div>
       </div>
     );
@@ -208,7 +209,7 @@ function RegulatoryGauge({ ticker }) {
     return (
       <div className="sheet glance">
         <h2 className="tile-label">Regulatory pressure</h2>
-        <strong className="tile-value">{error ? "Unavailable" : "…"}</strong>
+        <strong className="tile-value">{error ? "Unavailable" : <Pending w="7em" />}</strong>
         <div className="muted small">{error ? error.message : "Loading regulatory records"}</div>
       </div>
     );

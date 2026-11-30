@@ -41,6 +41,8 @@ FAMILIES = {
     "fund": ["rev_yoy", "rev_accel", "margin_chg", "sue_last", "sue_mean4", "eps_unc", "accruals"],
     "short": ["si_pct", "l_dtc", "si_chg"],
     "insider": ["ins_net90", "ins_net180", "ins_buy90", "ins_sell90", "ins_buyers180"],
+    "congress": ["cong_buys", "cong_sells", "cong_net", "cong_members"],  # congress.py
+    "tone": ["tone_own", "tone_next"],  # tone.py
 }
 MIN_TRAIN = 500
 
@@ -48,12 +50,17 @@ MIN_TRAIN = 500
 def load(validation: bool = False) -> pd.DataFrame:
     df = features()  # price features and the website baseline, only events where the baseline exists
     df["past_reaction"] = df.groupby("instrument")["x_ret"].transform(lambda s: s.shift(1).rolling(4, min_periods=4).mean())
-    for fam in FAMILIES:
+    for fam in list(FAMILIES):
+        if not F.out_path(fam).exists():  # caches come from features.py, congress.py and tone.py
+            del FAMILIES[fam]
+            continue
         f = pd.read_parquet(F.out_path(fam)).drop(columns=["react_date"])
         df = df.merge(f, on=["instrument", "accession"], how="left")
-    df["l_eps_unc"] = np.log(df["eps_unc"].clip(lower=1e-5))
-    df["si_pct"] = df["si_pct"].clip(upper=1.0)  # a few share counts are stale or in the wrong units
-    FAMILIES["fund"] = [c if c != "eps_unc" else "l_eps_unc" for c in FAMILIES["fund"]]
+    if "fund" in FAMILIES:
+        df["l_eps_unc"] = np.log(df["eps_unc"].clip(lower=1e-5))
+        FAMILIES["fund"] = [c if c != "eps_unc" else "l_eps_unc" for c in FAMILIES["fund"]]
+    if "short" in FAMILIES:
+        df["si_pct"] = df["si_pct"].clip(upper=1.0)  # a few share counts are stale or in the wrong units
     years = (DISCOVERY[0], VALIDATION[1]) if validation else DISCOVERY
     return df[df["year"].between(*years)].sort_values("react_date").reset_index(drop=True)
 
@@ -159,8 +166,7 @@ def main():
           f"years {df['year'].min()}-{df['year'].max()}")
     cover = df[[c for cols in FAMILIES.values() for c in cols]].notna().groupby(df["year"]).mean()
     print(f"feature coverage by year:\n{cover.T.round(2).to_string()}")
-    nz = (df[["ins_buy90", "ins_sell90"]] > 0).groupby(df["year"]).mean()
-    print(f"share of events with any insider buy / sell in the 90 days before:\n{nz.T.round(2).to_string()}\n")
+    print(f"families: {', '.join(FAMILIES)}\n")
 
     sets = {"price": [], **{f"+{k}": v for k, v in FAMILIES.items()}, "+all": sum(FAMILIES.values(), [])}
     price_cols = {"move": PRICE_MOVE, "runup": PRICE_RUNUP, "react": PRICE_REACT}

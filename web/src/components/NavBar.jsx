@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { stockPath, useLocation } from "../router.js";
 import { Link } from "./Link.jsx";
+import Seal from "./Seal.jsx";
 import SearchBox from "./SearchBox.jsx";
 import { Icon } from "./ui.jsx";
 import { describe, useAlerts } from "../alerts.js";
@@ -53,15 +54,20 @@ function AlertsMenu() {
   );
 }
 
-export default function NavBar({ theme, onToggleTheme, onMenu }) {
+export default function NavBar({ theme, onToggleTheme, onMenu, menuOpen }) {
   const { path } = useLocation();
   return (
     <header className="nav">
       <div className="nav-in">
-        <button type="button" className="nav-btn icon-btn nav-menu" onClick={onMenu} aria-label="Open navigation">
+        <button type="button" className="nav-btn icon-btn nav-menu" onClick={onMenu} aria-label="Show or hide the menu"
+          aria-expanded={menuOpen} aria-keyshortcuts="[" title="Show or hide the menu ([)">
           <Icon name="menu" size={16} />
         </button>
-        <Link to="/" className="logo" aria-current={path === "/" ? "page" : undefined}>Expected Move</Link>
+        <Link to="/" className="logo" aria-current={path === "/" ? "page" : undefined}>
+          {/* the mark is a seal, like every stock's: this one belongs to the site */}
+          <Seal ticker="EM" move={0.025} mini size={26} className="logo-mark" />
+          Expected Move
+        </Link>
         {path !== "/" && <SearchBox />}
         <span className="spacer" />
         <div className="nav-tools">

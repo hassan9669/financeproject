@@ -62,7 +62,28 @@ export function Placeholder({ height, children, needs }) {
   );
 }
 
-// `loading`: the source has not answered yet, so an empty value is "…", not a claim that there is no data
+// Engraved fill for chart marks: diagonal line work in the series colour over a faint wash, like the shading on a
+// certificate. Put it inside the chart's <defs> and fill with url(#id).
+export function Hatch({ id, color, gap = 4, wash = 0.18 }) {
+  return (
+    <pattern id={id} width={gap} height={gap} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width={gap} height={gap} fill={color} fillOpacity={wash} />
+      <line x1="0" y1="0" x2="0" y2={gap} stroke={color} strokeWidth={gap / 2.2} />
+    </pattern>
+  );
+}
+
+// A value still on its way: a shimmering bar the width of a typical answer, read out as "Loading". It holds the
+// value's place without claiming anything, unlike "n/a", which means the source answered without one.
+export function Pending({ w = "4em" }) {
+  return (
+    <span className="skel" style={{ width: w }}>
+      <span className="sr-only">Loading</span>
+    </span>
+  );
+}
+
+// `loading`: the source has not answered yet, so an empty value is a Pending bar, not a claim that there is no data
 // `hint`: what the figure means, behind a small "?" that opens it under the row
 export function KV({ label, children, hint, loading = false }) {
   const [open, setOpen] = useState(false);
@@ -76,7 +97,7 @@ export function KV({ label, children, hint, loading = false }) {
           </button>
         )}
       </span>
-      <span className="num">{children ?? <span className="muted">{loading ? "…" : "n/a"}</span>}</span>
+      <span className="num">{children ?? (loading ? <Pending /> : <span className="muted">n/a</span>)}</span>
       {hint && open && <p className="kv-hint">{hint}</p>}
     </div>
   );

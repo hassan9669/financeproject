@@ -10,6 +10,7 @@ import { navigate, stockPath, typing, useLocation } from "./router.js";
 import StockPage from "./stock/StockPage.jsx";
 import { useTheme } from "./theme.js";
 import { useWatchlist } from "./watchlist.js";
+import { useScrollReveal } from "./motion.js";
 
 const STOCK = /^\/stock\/([^/]+)(?:\/(financials|ownership|sentiment))?\/?$/;
 
@@ -29,6 +30,7 @@ export default function App() {
   const watchlist = useWatchlist();
   const { path, query } = useLocation();
   const [collapsed, setCollapsed] = useCollapsed();
+  useScrollReveal(); // panels rise into place as they scroll into view
   const [drawer, setDrawer] = useState(false);
   const closeDrawer = useCallback(() => setDrawer(false), []);
 
@@ -72,7 +74,10 @@ export default function App() {
 
   return (
     <>
-      <NavBar theme={theme} onToggleTheme={toggleTheme} onMenu={() => setDrawer(true)} />
+      <NavBar theme={theme} onToggleTheme={toggleTheme} menuOpen={!collapsed}
+        // one menu button: on a wide window it folds the side menu to an icon strip and back; on a narrow one it
+        // opens the menu as a drawer
+        onMenu={() => (window.matchMedia("(min-width: 900px)").matches ? setCollapsed(!collapsed) : setDrawer(true))} />
       <div className={`shell${collapsed ? " rail-collapsed" : ""}`}>
         <SideNav watchlist={watchlist} collapsed={collapsed} onCollapse={setCollapsed} open={drawer} onClose={closeDrawer} />
         <div className="layout-main">{page}</div>

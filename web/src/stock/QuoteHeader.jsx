@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Change, Icon } from "../components/ui.jsx";
+import { Change, Icon, Pending } from "../components/ui.jsx";
 import { money, companyName } from "../format.js";
 import { useRoll } from "../motion.js";
 import { paths, useData } from "../api.js";
 import AlertsPanel from "./AlertsPanel.jsx";
 import { Link } from "../components/Link.jsx";
+import Seal from "../components/Seal.jsx";
 
 const timeET = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
@@ -14,6 +15,16 @@ const timeET = new Intl.DateTimeFormat("en-US", {
 });
 const dayLabel = (d) =>
   new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+
+// The expected move counts up from zero when it lands, so the figure arrives rather than appears
+function RollMove({ value }) {
+  const shown = useRoll(value, { intro: 1200, start: 0 });
+  return (
+    <span aria-label={`plus or minus ${pct1(value)}%`}>
+      <span aria-hidden="true">±{pct1(shown ?? value)}%</span>
+    </span>
+  );
+}
 
 // Rolls up to the price on first show, rolls to each new trade, and flashes a faint tint as it ticks
 function TickingPrice({ value }) {
@@ -152,28 +163,33 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
 
   return (
     <section className="quote">
+      {/* the certificate face: the stock's seal, the headline, the expected move set as the denomination, the range */}
+      <div className="cert">
+      <div className="cert-under" aria-hidden="true" />
+      <Seal ticker={ticker} move={f?.move} className="cert-seal" />
+      <div className="cert-body">
       {/* keyed so the headline settles in again when the forecast sentence replaces the ticker */}
       <h1 className="quote-headline" key={f ? "story" : "plain"} aria-busy={!f && !bandsError}>
         {f ? (
           <>
-            {who} expected to move <span className="signal">{pct1(f.move)}%</span> {when}
+            {who} is expected to move {when}
             {f.earnings ? " on earnings" : ""}
+            <span className="sr-only">: {pct1(f.move)}%</span>
           </>
         ) : bandsError ? (
           p ? companyName(p.name) : ticker
         ) : (
-          // the sentence keeps its shape while the model's range loads, so nothing jumps when the number lands
-          <>
-            {who} expected to move <span className="pending">…</span>
-          </>
+          <>{who} is expected to move</>
         )}
       </h1>
+      <div className="denom">
+        <span className="denom-fig signal num" aria-hidden="true">
+          {f ? <RollMove value={f.move} /> : bandsError ? null : <Pending w="2.6em" />}
+        </span>
 
-      {!f && (
+      {!f && bandsError && (
         <p className="quote-dek">
-          {bandsError
-            ? `No expected move for ${ticker}: ${bandsError.status === 404 ? "too little price history yet" : bandsError.message}.`
-            : "Working out the range…"}
+          No expected move for {ticker}: {bandsError.status === 404 ? "too little price history yet" : bandsError.message}.
         </p>
       )}
 
@@ -197,11 +213,21 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
         </p>
       )}
 
+      </div>
+      </div>
+      {q && f && <RangeStrip q={q} f={f} />}
+      {ne && (
+        <span className={`stamp${ne.est ? " est" : ""}`}>
+          Earnings {dayLabel(ne.date)} · {ne.est ? "estimated" : "confirmed"}
+        </span>
+      )}
+      </div>
+
       <SplitNote ticker={ticker} q={q} />
 
       <div className="byline">
         <span className="tk">{ticker}</span>
-        <span className="name">{p ? companyName(p.name) : profile.error ? null : "…"}</span>
+        <span className="name">{p ? companyName(p.name) : profile.error ? null : <Pending w="7em" />}</span>
         {p?.exchange && (
           <Link className="chip" to={`/browse?family=${encodeURIComponent(p.exchange)}`}>{p.exchange}</Link>
         )}
@@ -217,7 +243,7 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
         </span>
       </div>
 
-      <div className="sheet quote-sheet">
+      <div className="quote-figs">
       {q ? (
         <div className="figures">
           <div>
@@ -236,12 +262,12 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
           </div>
           <div>
             <div className="fig-label">{f?.earnings ? "Earnings-day move" : "Expected move"}{f && !f.today ? `, ${dayLabel(f.session)}` : ""}</div>
-            <span className="fig num signal">{f ? `±${pct1(f.move)}%` : bandsError ? "n/a" : "…"}</span>
+            <span className="fig num signal">{f ? <RollMove value={f.move} /> : bandsError ? "n/a" : <Pending w="3.5em" />}</span>
             <span className="fig-sub">68% of closes land inside it.</span>
           </div>
           <div>
             <div className="fig-label">Next earnings</div>
-            <span className="fig">{ne ? dayLabel(ne.date) : earnings?.data || earnings?.error ? "n/a" : "…"}</span>
+            <span className="fig">{ne ? dayLabel(ne.date) : earnings?.data || earnings?.error ? "n/a" : <Pending w="3.5em" />}</span>
             {ne && (
               <span className="fig-sub">
                 {fullDate(ne.date)} · {ne.est ? "estimated" : "confirmed"}
@@ -259,13 +285,12 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
           {["Price", "Today", "Expected move", "Next earnings"].map((label) => (
             <div key={label}>
               <div className="fig-label">{label}</div>
-              <span className="fig pending">…</span>
+              <span className="fig"><Pending w="3em" /></span>
             </div>
           ))}
         </div>
       )}
 
-      {q && f && <RangeStrip q={q} f={f} />}
       {q && quote.error && <div className="error small">Update failed, retrying</div>}
       </div>
     </section>

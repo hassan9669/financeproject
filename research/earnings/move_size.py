@@ -118,7 +118,7 @@ def log_trial(target: str, name: str, kind: str, cols: list[str], s: dict) -> No
 def validate_flag() -> bool:
     ap = argparse.ArgumentParser()
     ap.add_argument("--validate", action="store_true", help="score the frozen choice once on validation 2022-2026")
-    return ap.parse_args().validate
+    return ap.parse_known_args()[0].validate
 
 
 def main():

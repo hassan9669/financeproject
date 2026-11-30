@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { paths, useData } from "../api.js";
-import { Card, Icon, KV, Loading, Segmented } from "../components/ui.jsx";
+import { Card, Hatch, Icon, KV, Loading, Segmented } from "../components/ui.jsx";
 import { compactMoney, compactNumber, fmtDate, money, pct, signedPct, companyName } from "../format.js";
 import { PALETTE } from "../theme.js";
 
@@ -205,8 +205,9 @@ function TrendChart({ years, keys, theme, height = 220 }) {
             </div>
           ) : null} />
           <Legend wrapperStyle={{ fontSize: 12, color: C.muted }} iconSize={10} formatter={(v) => <span style={{ color: C.muted }}>{v}</span>} itemSorter={(item) => keys.findIndex(([k]) => k === item.dataKey)} />
+          <defs>{keys.map(([k], i) => <Hatch key={k} id={`hatch-fin-${i}`} color={colors[i]} />)}</defs>
           {keys.map(([k, name], i) => (
-            <Bar key={k} dataKey={k} name={name} fill={colors[i]} radius={[2, 2, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+            <Bar key={k} dataKey={k} name={name} fill={`url(#hatch-fin-${i})`} stroke={colors[i]} strokeWidth={1} radius={[1, 1, 0, 0]} maxBarSize={28} animationDuration={700} animationEasing="ease-out" />
           ))}
         </BarChart>
       </ResponsiveContainer>

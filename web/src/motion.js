@@ -40,6 +40,48 @@ export function useRoll(value, { intro = 650, step = 320, start = 0.985 } = {}) 
   return shown;
 }
 
+// Panels rise into place as they enter the window: each one fades up 16px, a short stagger between those arriving
+// together. Content is visible by default; this only hides what is still below the fold or about to be revealed,
+// and a safety timer reveals anything the observer missed.
+const REVEAL = ".sheet, .tile-row, .index-tile, .quote-figs .figures > div, .page-tabs, .hero-in > *";
+
+export function useScrollReveal() {
+  useEffect(() => {
+    if (reducedMotion() || !("IntersectionObserver" in window)) return undefined;
+    const seen = new WeakSet();
+    const io = new IntersectionObserver(
+      (entries) => {
+        let i = 0;
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const el = e.target;
+          el.style.transitionDelay = `${Math.min(i++, 6) * 70}ms`;
+          el.classList.add("revealed");
+          io.unobserve(el);
+          setTimeout(() => (el.style.transitionDelay = ""), 1400);
+        }
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.06 },
+    );
+    const scan = () => {
+      for (const el of document.querySelectorAll(REVEAL)) {
+        if (seen.has(el)) continue;
+        seen.add(el);
+        el.classList.add("reveal");
+        io.observe(el);
+        setTimeout(() => el.classList.add("revealed"), 2600);
+      }
+    };
+    scan();
+    const mo = new MutationObserver(scan);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
+  }, []);
+}
+
 // Wraps a DOM update in a View Transition where the browser has one, so pages crossfade instead of cutting.
 export function withTransition(update) {
   if (typeof document === "undefined" || !document.startViewTransition || reducedMotion()) {

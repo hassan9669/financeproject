@@ -1,6 +1,6 @@
 import { marketEvery, paths, useData, usePoll, useStockRows } from "../api.js";
 import { Link } from "../components/Link.jsx";
-import { Card, Loading, Move } from "../components/ui.jsx";
+import { Card, Loading, Move, Pending } from "../components/ui.jsx";
 import { companyName, fmtDate, money } from "../format.js";
 import { stockPath } from "../router.js";
 
@@ -87,7 +87,7 @@ function Earnings() {
                       <Link to={stockPath(r.ticker)} className="rail-row">
                         <strong>{r.ticker}</strong>
                         <span className="muted">{r.name ? companyName(r.name) : ""}</span>
-                        <span className={`num${m ? " signal" : " muted"}`}>{m ?? (moves.loading ? "…" : "n/a")}</span>
+                        <span className={`num${m ? " signal" : " muted"}`}>{m ?? (moves.loading ? <Pending w="3em" /> : "n/a")}</span>
                       </Link>
                     </li>
                   );

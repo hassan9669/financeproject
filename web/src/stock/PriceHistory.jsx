@@ -153,10 +153,20 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
     const grid = (
       <>
         <defs>
-          <linearGradient id={wash} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={C.accent} stopOpacity={0.18} />
-            <stop offset="100%" stopColor={C.accent} stopOpacity={0} />
+          {/* engraved shading under the price: fine horizontal line work, as on a certificate's vignette */}
+          {/* the forecast fan: two smooth washes of forecast blue that deepen as the range widens into the future,
+              each edged with a fine line so the range reads exactly; 95% lighter and dashed, 68% deeper and solid */}
+          <linearGradient id={`${wash}h95`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor={C.accent} stopOpacity={0.05} />
+            <stop offset="100%" stopColor={C.accent} stopOpacity={0.14} />
           </linearGradient>
+          <linearGradient id={`${wash}h68`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor={C.accent} stopOpacity={0.22} />
+            <stop offset="100%" stopColor={C.accent} stopOpacity={0.38} />
+          </linearGradient>
+          <pattern id={`${wash}p`} width="6" height="3" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0.5" x2="6" y2="0.5" stroke={C.accent} strokeOpacity={0.32} strokeWidth={0.8} />
+          </pattern>
         </defs>
         <CartesianGrid vertical={false} stroke={C.grid} />
       </>
@@ -164,8 +174,9 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
     const tip = (mode) => <Tooltip content={<Tip mode={mode} />} cursor={{ stroke: C.line, strokeWidth: 1 }} />;
     // the price line wears the forecast blue: it is what the bands forecast; up and down live in the change figures
     const line = () => (
-      <Area type="monotone" dataKey="close" stroke={C.accent} strokeWidth={2} fill={`url(#${wash})`} dot={false}
-        activeDot={{ r: 4, fill: C.accent, stroke: C.surface, strokeWidth: 2 }} isAnimationActive={false} />
+      <Area type="monotone" dataKey="close" stroke={C.accent} strokeWidth={2} fill={`url(#${wash}p)`} dot={false}
+        activeDot={{ r: 4, fill: C.accent, stroke: C.surface, strokeWidth: 2 }}
+        isAnimationActive={intro} animationDuration={1100} animationEasing="ease-out" />
     );
     const shade = (key) => {
       if (!hasSpan(sel)) return null;
@@ -195,8 +206,8 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           <XAxis dataKey="x" type="number" scale="time" domain={[open, close]} ticks={ticks}
             tickFormatter={(t) => timeET.format(t)} {...axis} />
           <YAxis domain={domain} width={64} tickFormatter={yTick} {...axis} allowDataOverflow />
-          {todayBand && show.p95 && <ReferenceArea y1={todayBand["95"][0]} y2={todayBand["95"][1]} fill={C.band95} fillOpacity={1} />}
-          {todayBand && show.p68 && <ReferenceArea y1={todayBand["68"][0]} y2={todayBand["68"][1]} fill={C.band68} fillOpacity={1} />}
+          {todayBand && show.p95 && <ReferenceArea y1={todayBand["95"][0]} y2={todayBand["95"][1]} fill={C.accent} fillOpacity={0.08} stroke={C.accent} strokeOpacity={0.4} strokeDasharray="3 3" />}
+          {todayBand && show.p68 && <ReferenceArea y1={todayBand["68"][0]} y2={todayBand["68"][1]} fill={C.accent} fillOpacity={0.2} stroke={C.accent} strokeOpacity={0.75} />}
           {prev != null && (
             <ReferenceLine y={prev} stroke={C.muted} strokeDasharray="4 4"
               label={<PrevCloseLabel text={`Prev close ${money(prev)}`} fill={C.muted} bg={C.surface} />} />
@@ -226,8 +237,11 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
       const rows = dailyRows(h, quote, b, show);
       const hi = show.p95 ? "95" : "68";
       const domain = yDomain(rows.flatMap((r) => [r.close, r[`lo${hi}`], r[`lo${hi}`] != null ? r[`lo${hi}`] + r[`w${hi}`] : null]));
-      const area = (key, stack, fill) => (
-        <Area type="monotone" className="fan" dataKey={key} stackId={stack} stroke="none" fill={fill} fillOpacity={1} connectNulls isAnimationActive={false} activeDot={false} />
+      // stacked: the transparent base area's top edge is the band's low end, the width area's top edge its high end
+      const area = (key, stack, fill, edge) => (
+        <Area type="monotone" className="fan" dataKey={key} stackId={stack} fill={fill} fillOpacity={1} connectNulls
+          stroke={edge ? C.accent : "none"} strokeOpacity={edge === "95" ? 0.45 : 0.8} strokeWidth={1}
+          strokeDasharray={edge === "95" ? "3 3" : undefined} isAnimationActive={false} activeDot={false} />
       );
       label = (r) => fmtDate(r.t, { month: "short", day: "numeric", year: "numeric" });
       chart = (
@@ -236,10 +250,10 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           <XAxis dataKey="t" tickFormatter={range === "5Y" || range === "1Y" ? shortMonth : shortDay} minTickGap={48} {...axis} />
           <YAxis domain={domain} width={64} tickFormatter={yTick} {...axis} allowDataOverflow />
           {tip("daily")}
-          {show.p95 && area("lo95", "a", "transparent")}
-          {show.p95 && area("w95", "a", C.band95)}
-          {show.p68 && area("lo68", "b", "transparent")}
-          {show.p68 && area("w68", "b", C.band68)}
+          {show.p95 && area("lo95", "a", "transparent", "95")}
+          {show.p95 && area("w95", "a", `url(#${wash}h95)`, "95")}
+          {show.p68 && area("lo68", "b", "transparent", "68")}
+          {show.p68 && area("w68", "b", `url(#${wash}h68)`, "68")}
           {shade("t")}
           {line()}
         </ComposedChart>
