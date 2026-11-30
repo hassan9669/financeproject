@@ -19,6 +19,14 @@ def trail_std(a):
 def trail_mean(a):
     return pd.Series(a).rolling(LOOKBACK).mean().shift(1).to_numpy()
 
+def split_verdict(fade, year):
+    """Discovery gross > 0, then validation net of costs > 0 with t > VAL_T on validation years alone."""
+    disc, val = fade[year < SPLIT_YEAR], fade[year >= SPLIT_YEAR] - COST_BPS
+    ok = disc.mean() > 0 and val.mean() > 0 and tstat(val) > VAL_T
+    print(f"discovery gross {disc.mean():.2f} (n={len(disc)}) | validation net {val.mean():.2f} (n={len(val)}), "
+          f"t={tstat(val):.2f} -> {'PASS' if ok else 'FAIL'}")
+
+
 def load_days(sym):
     m = load_minutes(sym)
     return m.o, m.h, m.l, m.c, m.v, m.vw, m.dates, m.consecutive
@@ -133,9 +141,8 @@ def part_b(D):
     by = ev.groupby("year")["fade_cc"].agg(["size", "mean"])
     by.columns = ["n", "fade_bps"]
     print(by.round(2).to_string())
-    net = ev["fade_cc"] - COST_BPS
-    print(f"B RESULT (net > 0 and t > {VAL_T}): gross {ev['fade_cc'].mean():.2f}, net {net.mean():.2f}, "
-          f"t(net)={tstat(net):.2f} -> {'PASS' if net.mean() > 0 and tstat(net) > VAL_T else 'FAIL'}")
+    print("B RESULT", end=" ")
+    split_verdict(ev["fade_cc"], ev["year"])
 
 def part_c(D):
     o, h, l, c, v, vw, dates, ok = D
@@ -155,9 +162,8 @@ def part_c(D):
     print("\nC2. Big gaps by direction")
     g2 = ev.groupby("up").agg(n=("fade", "size"), fill_rate=("filled", "mean"), fade_bps=("fade", "mean"))
     print(g2.round(3).to_string())
-    net = ev["fade"] - COST_BPS
-    print(f"C RESULT (net > 0 and t > {VAL_T}): gross {ev['fade'].mean():.2f}, net {net.mean():.2f}, "
-          f"t(net)={tstat(net):.2f} -> {'PASS' if net.mean() > 0 and tstat(net) > VAL_T else 'FAIL'}")
+    print("C RESULT", end=" ")
+    split_verdict(ev["fade"], ev["year"])
 
 def main():
     for sym in SYMBOLS:

@@ -78,6 +78,23 @@ Note: Yahoo's adjusted prices differ by up to a cent between identical downloads
 pattern-detection studies move in the second decimal from run to run, which is itself a warning about how
 fragile hand-defined chart patterns are.
 
+### Stocks, crypto and earnings (re-run after the November 2026 methodology review)
+
+An outside review found lookahead in sample selection, full-sample verdicts and loose execution rules. Every
+affected script was fixed and re-run. No verdict changed, and none could have: each fix makes a test stricter, and
+every affected test had already failed.
+
+| Script | Test | Verdict |
+|---|---|---|
+| `test_strategy_rotation.py` | 20 decile long-short stock signals (top 150 by dollar volume); each Friday hold the 5 with the best trailing net Sharpe, correlation-filtered, vs a fixed discovery-best strategy, an equal-weight ensemble and 1,000 random-selection histories. Holdings built first, then 5 bps per side on their change and 0.25%/yr borrow; trade at the next open | **FAIL.** Validation top5 -18.4%/yr, Sharpe -0.87 (block-bootstrap 95%: -1.81 to -0.09). Trailing-Sharpe selection does worse than just holding the fixed strategy in both periods (paired t -2.35 / -1.65). A t > 3 pass would need a true Sharpe of about 1.75 |
+| `test_cnn_discovery.py` | 1D CNN on raw 5-minute bars vs XGBoost on 13 hand features, rank stocks over the next hour, 3 decisions a day, walk-forward from 2020; eligibility only from information known at the decision, early stopping on whole dates | **FAIL.** Validation IC 0.0028 (t 0.80), GBM 0.0042 (t 1.46), paired t -0.28. Gross edge under 1 bp per trade against 6 bps of costs, so net -15.5 bps/day. One of 3 shuffled controls reached IC t 3.25: a randomly trained net can carry chance exposure to whatever weak signal the inputs hold, so this is not leakage, but it means the control is no clean null |
+| `test_cnn_discovery.py --suite` | Sensitivity on synthetic data (market factor, volatility clustering): no signal, AR(1) reversal at -0.05 / -0.15 / -0.3, and one that fades, 3 seeds each | Null never detected, controls clean. **The CNN is less sensitive than the GBM:** at -0.15 the GBM finds the pattern (t 6-8) and the CNN does not (t 1.0-2.3, paired t -3.3 to -5.4). Both find -0.3. So a CNN null on real data is weak evidence on its own; the GBM null carries the result |
+| `cnn_diagnostics.py` | Re-run of the CNN on the full top 150 (cloud), every prediction dumped and compared with ridge on the hand features, 1/6/12-bar reversal and random scores; by decision moment, year, decile, cost grid; HAC and drop-one-year checks | **FAIL, line closed.** Validation IC +0.003 (t 1.04). Best gross edge about 1.6 bps per trade, break-even cost at most 0.4 bps per side. Ridge and reversal equally null, controls reach t of about 2. A stock's own 5-minute bars carry no usable information about its next hour |
+| `crypto/short_term_tests.py` | BTC/ETH intraday momentum, funding carry, cross-coin weekly reversal (coins delisted mid-week now held to their last close) | Momentum and reversal **FAIL**. Funding carry passes its rule but earns 6.5% (BTC) / 5.9% (ETH) a year in validation before entry costs and extra collateral, close to T-bill rates; the timed version (1.6-2.0%) loses to cash |
+| `crypto/trend.py` | 20/60-day trend, BTC/ETH and top 30 perps (long/flat holds spot, long/short holds the perp and pays its funding) | **FAIL**, all six. Best validation t = 1.43 |
+| `earnings/surprise.py` | Post-earnings drift on seasonal SUE or the announcement return; quintile breakpoints from the previous 13 weeks only | **FAIL.** Frozen x_ret, validation -12.8 bps net per 5 days, t -0.20. The SUE uses 10-Q EPS filed after the 8-K, not checked against the press release |
+| `earnings/families.py` | Top 500 earnings events (18,957, delisted names included), non-price features added one family at a time on top of the price model: fundamentals (XBRL), FINRA short interest, Form 4 insider trades. Targets: move size (QLIKE), run-up and reaction direction (IC, net quintile spread) | **FAIL.** On discovery, fundamentals and insiders add nothing, and both direction targets are null for every family. Short interest helped move size (t 3.32; an earlier t 4.05 came from missing-value flags acting as a year proxy). Frozen and scored once on validation: t -0.64 vs price-only. Details and the freeze in `PREREG_earnings.md` |
+
 ## Paper replication: ML return prediction and risk early warning
 
 Si, Wu & Zhang (2025), *Proc. SPIE* 14170, 1417039. The paper claims (1) XGBoost, RF, SVR and LSTM predict

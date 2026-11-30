@@ -11,7 +11,9 @@ import numpy as np
 import pandas as pd
 
 from research.common import DISCOVERY, VALIDATION
-from research.earnings.move_size import EVENTS
+from research.earnings.events import events_path
+
+EVENTS = events_path(150)  # the site's multipliers were calibrated and validated on the top-150 events
 
 
 def main():

@@ -43,15 +43,19 @@ def single_coin():
     res = {}
     for sym in ["BTC", "ETH"]:
         c = load("spot", "klines", f"{sym}USDT", "1d").set_index("t")["c"].asfreq("D")
+        perp = load("futures/um", "klines", f"{sym}USDT", "1d", start=(2019, 9)).set_index("t")["c"].reindex(c.index)
         f = daily_funding(sym).reindex(c.index).fillna(0.0)
         r = c.pct_change(fill_method=None)
+        rp = perp.pct_change(fill_method=None)
         bh = stats(r.dropna(), 365)
         print(f"\n{sym}: {line('buy and hold', bh)}")
         for L in LOOKBACKS:
             sig = np.sign(c / c.shift(L) - 1)
             for name, pos in [("long/short", sig), ("long/flat", sig.clip(lower=0))]:
                 p = pos.shift(1)                                   # decided at yesterday's close
-                net = (p * (r - f) - p.diff().abs() * COST).dropna()
+                # one instrument per strategy: long/flat holds spot, long/short holds the perp and pays its funding
+                gross = p.clip(lower=0) * r if name == "long/flat" else p * (rp - f)
+                net = (gross - p.diff().abs() * COST).dropna()
                 s = stats(net, 365)
                 print(f"  L={L:2d} {name:10s} {line('', s)}  time long {(p > 0).mean():.0%}")
                 if name == "long/short":
@@ -72,6 +76,7 @@ def cross_coin():
     F = pd.DataFrame(funds).reindex(C.index).fillna(0.0)
     vol30 = V.rolling(30, min_periods=30).sum()
     sundays = C.index[C.index.day_of_week == 6]
+    last_px = C.ffill()
     res = {}
     print(f"\nCross-coin trend, top 30 of {C.shape[1]} perps by volume, weekly")
     for L in LOOKBACKS:
@@ -79,9 +84,8 @@ def cross_coin():
         past = (C / C.shift(L) - 1).where(full)
         rows, prev = [], pd.Series(dtype=float)
         for t0, t1 in zip(sundays[:-1], sundays[1:], strict=True):
-            nxt = C.loc[t1] / C.loc[t0] - 1
-            elig = past.loc[t0].dropna().index.intersection(nxt.dropna().index).intersection(
-                vol30.loc[t0].dropna().index)
+            nxt = last_px.loc[t1] / C.loc[t0] - 1      # delisted mid-week: held to its last close, not dropped
+            elig = past.loc[t0].dropna().index.intersection(vol30.loc[t0].dropna().index)
             if len(elig) < 30:
                 continue
             univ = vol30.loc[t0, elig].nlargest(30).index

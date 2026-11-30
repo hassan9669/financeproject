@@ -179,11 +179,14 @@ def test_weekly_reversal(n_univ=30, n_leg=6, cost_side=7e-4):
     full = C.notna().rolling(8).sum() == 8
     wk_ret = (C / C.shift(7) - 1).where(full)
     mondays_close = C.index[C.index.day_of_week == 6]                   # Sunday bar closes at Monday 00:00
+    # Next week's return must not decide who is in the universe: a coin delisted mid-week (LUNA, FTT) is held
+    # to its last traded close, so the eligibility test only uses data known at t0.
+    last_px = C.ffill()
     vol30 = V.rolling(30, min_periods=30).sum()
     rows, prev_w = [], pd.Series(dtype=float)
     for t0, t1 in zip(mondays_close[:-1], mondays_close[1:], strict=True):
-        past, nxt = wk_ret.loc[t0], wk_ret.loc[t1]
-        elig = past.dropna().index.intersection(nxt.dropna().index).intersection(vol30.loc[t0].dropna().index)
+        past, nxt = wk_ret.loc[t0], last_px.loc[t1] / C.loc[t0] - 1
+        elig = past.dropna().index.intersection(vol30.loc[t0].dropna().index)
         if len(elig) < n_univ:
             continue
         univ = vol30.loc[t0, elig].nlargest(n_univ).index

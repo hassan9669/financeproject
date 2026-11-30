@@ -217,8 +217,9 @@ def report(sym, name, rows):
         if mk.sum() > 2:
             print(f"  {lab}: n={mk.sum()}, gross {pnl[mk].mean():.2f}, excess {ex[mk].mean():.2f}")
     print(f"  net of costs: @0.2bp {pnl.mean() - 0.2:.2f} | @1bp {pnl.mean() - 1:.2f} | @3bps {pnl.mean() - 3:.2f}")
-    ok = ex.mean() > 0 and t > VAL_T and pnl.mean() > 0 and ex[dm].mean() > 0 and ex[~dm].mean() > 0
-    print(f"  PRE-REGISTERED (excess > 0, t > {VAL_T}, gross > 0, positive in both halves): {'PASS' if ok else 'FAIL'}")
+    ok = ex[dm].mean() > 0 and tstat(ex[~dm]) > VAL_T and pnl[~dm].mean() - 1 > 0
+    print(f"  VERDICT (discovery excess > 0, validation excess t > {VAL_T}, validation net @1bp > 0): "
+          f"{'PASS' if ok else 'FAIL'}  [pooled t {t:.2f} is descriptive only]")
     print("  Examples to check on a chart (entry bar start time, New York):")
     pick = np.random.default_rng(1).choice(len(df), size=min(5, len(df)), replace=False)
     print(df.iloc[sorted(pick)][["date", "dir", "time", "entry", "stop_bps", "pnl"]].round(1).to_string(index=False))

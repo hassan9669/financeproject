@@ -21,7 +21,7 @@ import pandas as pd
 
 from research.common import DISCOVERY, T_CRIT, VALIDATION, hac_tstat, verdict
 from research.earnings import events as E
-from research.earnings.move_size import EVENTS, log_trial
+from research.earnings.move_size import EVENTS, log_trial, validate_flag
 from research.earnings.runup import COST
 
 GAP = 1.0  # seconds between uncached SEC requests: the 8-K downloader already uses 8 of the SEC's 10 a second
@@ -99,22 +99,32 @@ def build() -> pd.DataFrame:
     return ev
 
 
+BREAK_WEEKS = 13  # quintile breakpoints come from the previous quarter's events, never from later in the same week
+
+
 def spread(ev: pd.DataFrame, signal: str, target: str, cost: float) -> pd.Series:
+    """Weekly top-minus-bottom quintile spread. Each event is sorted at its own entry against breakpoints from the
+    previous BREAK_WEEKS weeks of events, so it never waits for, or is ranked against, events later in the week."""
     d = ev.dropna(subset=[signal, target])
     out = {}
     for wk, g in d.groupby("week"):
-        if len(g) < 10:
+        past = d.loc[(d["week"] < wk) & (d["week"] >= wk - pd.Timedelta(weeks=BREAK_WEEKS)), signal]
+        if len(past) < 50:
             continue
-        q = pd.qcut(g[signal].rank(method="first"), 5, labels=False)
-        out[wk] = g.loc[q == 4, target].mean() - g.loc[q == 0, target].mean() - cost
+        lo, hi = past.quantile([0.2, 0.8])
+        top, bot = g.loc[g[signal] >= hi, target], g.loc[g[signal] <= lo, target]
+        if len(top) < 2 or len(bot) < 2:
+            continue
+        out[wk] = top.mean() - bot.mean() - cost
     return pd.Series(out)
 
 
 def main():
+    show_val = validate_flag()
     ev = build()
     print(f"\n{len(ev):,} events, {ev['sue'].notna().mean():.0%} with a SUE")
     disc, val = ev[ev["year"].between(*DISCOVERY)], ev[ev["year"].between(*VALIDATION)]
-    for label, part in [("discovery", disc), ("validation", val)]:
+    for label, part in [("discovery", disc), ("validation", val)][: 2 if show_val else 1]:
         s = spread(part, "sue", "x_ret", 0.0)
         c = part[["sue", "x_ret"]].dropna().corr(method="spearman").iloc[0, 1]
         print(f"A. {label:10s} SUE vs reaction: rank corr {c:+.3f}, top-minus-bottom {s.mean() * 1e4:+.0f} bps, "
@@ -128,6 +138,9 @@ def main():
         print(f"B. {signal:6s} discovery: {len(s)} weeks, net spread {s.mean() * 1e4:+.1f} bps per 5 days, t {t:.2f}")
         if best is None or t > best[1]:
             best = (signal, t)
+    if not show_val:
+        print(f"\nbest on discovery: {best[0]}. Validation not run (--validate).")
+        return
     s = spread(val, best[0], "x_drift", COST)
     t = hac_tstat(s.to_numpy(), 4)
     gross = spread(val, best[0], "x_drift", 0.0).mean()

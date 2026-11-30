@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 from research.common import DISCOVERY, T_CRIT, VALIDATION, hac_tstat, verdict
-from research.earnings.move_size import EVENTS, log_trial
+from research.earnings.move_size import EVENTS, log_trial, validate_flag
 
 COST = 2 * 2 * 0.0010           # 10 bps per side, both legs, in and out
 
@@ -48,15 +48,18 @@ def spread(ev: pd.DataFrame, signal: str) -> pd.Series:
 
 
 def main():
+    show_val = validate_flag()
     ev = load()
     disc, val = ev[ev["year"].between(*DISCOVERY)], ev[ev["year"].between(*VALIDATION)]
     print(f"{len(ev):,} events: discovery {len(disc):,}, validation {len(val):,}\n")
 
-    for label, part in [("discovery", disc), ("validation", val)]:
+    for label, part in [("discovery", disc), ("validation", val)][: 2 if show_val else 1]:
         m, t = premium(part)
         print(f"A. premium, {label}: mean 5-day market-adjusted run-up {m * 1e4:+.1f} bps, weekly HAC t {t:.2f}")
-    m, t = premium(val)
-    print(f"   {verdict(t > T_CRIT)} (pre-registered, one test, no selection)\n")
+    if show_val:
+        m, t = premium(val)
+        print(f"   {verdict(t > T_CRIT)} (pre-registered, one test, no selection)")
+    print()
 
     best = None
     for signal in ["past_size", "past_reaction"]:
@@ -67,6 +70,9 @@ def main():
         print(f"B. {signal:14s} discovery: {len(s)} weeks, net spread {s.mean() * 1e4:+.1f} bps/week, t {t:.2f}")
         if best is None or t > best[1]:
             best = (signal, t)
+    if not show_val:
+        print(f"\nbest on discovery: {best[0]}. Validation not run (--validate).")
+        return
     s = spread(val, best[0])
     t = hac_tstat(s.to_numpy(), 4)
     print(f"\nfrozen: {best[0]}; validation {len(s)} weeks, net spread {s.mean() * 1e4:+.1f} bps/week, t {t:.2f}")

@@ -32,7 +32,8 @@ FIRST_MIN, LAST_MIN = 9 * 60 + 30, 15 * 60 + 55  # bar start times kept, US/East
 COLS = ["instrument", "date", "t", "o", "h", "l", "c", "v"]
 
 
-def build_universe() -> pd.DataFrame:
+def build_universe(top_n: int = TOP_N, out: str | Path = "universe.csv") -> pd.DataFrame:
+    """Yearly top_n by 252-day dollar volume (close >= $5) at the previous year end, delisted names included."""
     df = pd.read_parquet("stock_daily.parquet", columns=["t", "c", "instrument", "symbol", "dv252"])
     df["t"] = pd.to_datetime(df["t"])
     span = df.groupby("instrument")["t"].agg(["min", "max"])
@@ -41,7 +42,7 @@ def build_universe() -> pd.DataFrame:
         cutoff = pd.Timestamp(f"{year - 1}-12-31")
         snap = df[(df["t"] <= cutoff) & (df["t"] > cutoff - pd.Timedelta(days=10))].sort_values("t")
         snap = snap.groupby("instrument").tail(1)
-        snap = snap[(snap["c"] >= 5) & snap["dv252"].notna()].nlargest(TOP_N, "dv252")
+        snap = snap[(snap["c"] >= 5) & snap["dv252"].notna()].nlargest(top_n, "dv252")
         for r in snap.itertuples():
             rows.append(
                 dict(
@@ -53,7 +54,7 @@ def build_universe() -> pd.DataFrame:
                 )
             )
     uni = pd.DataFrame(rows)
-    uni.to_csv("universe.csv", index=False)
+    uni.to_csv(out, index=False)
     return uni
 
 

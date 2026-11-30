@@ -7,8 +7,13 @@ which ranks forecasts like QLIKE). Only "before open" and "after close" events, 
 Protocol: variants are chosen on discovery (2017-2021, walk-forward by year), the best is refit on all of discovery,
 frozen and scored once on validation (2022-2026). Pass: Diebold-Mariano on QLIKE, losses averaged by week, HAC t > 3.
 
-    python -m research.earnings.move_size
+Events: the top-500 table (research/earnings/events.py). Validation is printed only with --validate, so a rerun
+for discovery never looks at 2022-2026 by accident.
+
+    python -m research.earnings.move_size              # discovery walk-forward only
+    python -m research.earnings.move_size --validate   # plus the frozen model's single validation score
 """
+import argparse
 from datetime import date
 from pathlib import Path
 
@@ -20,8 +25,9 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from research.common import DISCOVERY, T_CRIT, VALIDATION, alpaca_daily_closes, hac_tstat, verdict
+from research.earnings.events import events_path
 
-EVENTS = Path("research/.cache/earnings_events.parquet")
+EVENTS = events_path()
 TRIALS = Path("research/earnings_trials.csv")
 FLOOR = 1e-6                     # squared moves below 0.1% are floored, so the log loss stays finite
 
@@ -109,7 +115,14 @@ def log_trial(target: str, name: str, kind: str, cols: list[str], s: dict) -> No
     row.to_csv(TRIALS, mode="a", header=not TRIALS.exists(), index=False)
 
 
+def validate_flag() -> bool:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--validate", action="store_true", help="score the frozen choice once on validation 2022-2026")
+    return ap.parse_args().validate
+
+
 def main():
+    show_val = validate_flag()
     df = features()
     disc = df[df["year"].between(*DISCOVERY)]
     val = df[df["year"].between(*VALIDATION)]
@@ -135,6 +148,9 @@ def main():
                   f"t {s['t']:5.2f}  95% band covers {s['cov95_model']:.1%} (baseline {s['cov95_base']:.1%})")
 
     name, kind, cols, _ = min(results, key=lambda r: r[3]["qlike_model"])
+    if not show_val:
+        print(f"\nbest on discovery: {name} ({kind}). Validation not run (--validate).")
+        return
     print(f"\nfrozen: {name} ({kind}), refit on all of discovery, scored once on validation")
     s = score(val, fit_predict(kind, cols, disc, val))
     print(f"validation n={s['n']:,}: QLIKE {s['qlike_model']:.4f} vs baseline {s['qlike_base']:.4f}, "

@@ -54,9 +54,29 @@ Written 2026-11-21, before any earnings event data was built or looked at.
 - Feature families are added one at a time on top of the price baseline, each with its incremental discovery score,
   so we can see which family carries the signal.
 
+## Deviations
+
+- **2026-11-30, universe grown to the top 500.** Made after the price-only results at top 150 were seen (move size
+  validation t 2.95; run-up and drift null), so it is not the counts-only decision the universe section describes.
+  Reason: power. About 3,000 validation events at top 150 need an event-level IC of about 0.055 for t > 3; top 500
+  roughly triples the events. Consequences: the top-150 verdicts stand as scored. On the top-500 events the price
+  baselines are re-run as discovery only, and the new feature families (fundamentals, short interest, insiders, 13F)
+  are chosen on discovery and scored on validation once, as before. Validation for the 150 names already scored is
+  no longer untouched for price-only models; it is for every model with non-price features. Scripts print validation
+  only with `--validate`. Short interest (FINRA's free history starts December 2017) has discovery 2018-2021.
+
 ## Build order
 
 1. Event table: CIK map (including delisted names), 8-K times, timing class, reaction and run-up returns.
 2. Baselines for targets 1 and 2, plus the evaluation harness and trial log.
 3. Feature families in order of cost: price, then fundamentals, insiders, short interest, 13F, Congress.
 4. Text: guidance tone and news sentiment (the largest build, needs the sentiment model).
+- **2026-11-30, frozen move-size model before validation.** Chosen on discovery from the trials in
+  `earnings_trials.csv`: linear Gamma GLM, the price features plus short interest (si_pct, log days to cover, change),
+  no missing-value indicators, events from 2018 on with all three short features. Discovery gain over price-only:
+  t 3.32 (t 2.66 with a dollar-volume control). Validation (`families.py --validate`): walk-forward by year, primary
+  test is the weekly QLIKE gain over price-only at t > 3. The site band and the volume-controlled comparison are
+  reported as secondary. No permutation adjustment for the number of trials, so a pass is generous; a fail is final.
+  **Result (run once, 2026-11-30): FAIL.** 7,944 validation events, 247 weeks. Gain over price-only -0.0051
+  (t -0.64); with the volume control t -0.38. Event-level gains by year are +0.0005 to +0.0066 (2026: -0.0014), against
+  +0.0125 on discovery. Short interest adds nothing to earnings move size out of sample.
