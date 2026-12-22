@@ -96,7 +96,6 @@ function IndexChart({ index, range, theme }) {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <p className="hint">Drag across the chart to measure a move.</p>
     </>
   );
 }
@@ -191,7 +190,6 @@ function MembersList({ index }) {
           onChange={(e) => setQ(e.target.value)}
           aria-label={`Filter ${index} members`}
         />
-        <span className="muted small">Click a column heading to sort</span>
       </div>
       {!data ? <Loading error={error} /> : (
         <div className="scroll" style={{ maxHeight: 560, overflowY: "auto" }}>
@@ -278,11 +276,6 @@ export default function Browse({ theme, watchlist }) {
 
           {single?.exchange && <CompanyList exchange={single.exchange} />}
           {single && !single.exchange && <MembersList index={single.key} />}
-
-          <p className="page-foot">
-            Looking for the biggest names? See the <Link to="/top">most traded stocks</Link> or{" "}
-            <Link to="/earnings">this week's earnings</Link>.
-          </p>
         </div>
         {rail && <BrowseRail watchlist={watchlist} />}
       </div>

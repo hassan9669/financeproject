@@ -67,6 +67,8 @@ export function useScrollReveal() {
       for (const el of document.querySelectorAll(REVEAL)) {
         if (seen.has(el)) continue;
         seen.add(el);
+        // already on screen: hiding it now would blink it off and on
+        if (el.getBoundingClientRect().top < window.innerHeight) continue;
         el.classList.add("reveal");
         io.observe(el);
         setTimeout(() => el.classList.add("revealed"), 2600);

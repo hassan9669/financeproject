@@ -1,4 +1,4 @@
-"""Tone of a company's recent 8-Ks, scored by our own model (research/sentiment/eightk_model.py, frozen in
+"""Tone of a company's recent 8-Ks, scored by the site's own model (research/sentiment/eightk_model.py, frozen in
 sentiment_8k.joblib): TF-IDF words into a ridge fitted on each filing's market-adjusted reaction.
 
 Validated 2022-2026 on non-earnings 8-Ks (score vs the day's reaction, monthly IC +0.045, t 3.40). It failed on

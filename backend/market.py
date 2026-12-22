@@ -7,6 +7,7 @@ from backend.config import self_correcting_bands
 from backend.providers.alpaca import SIP_DELAY
 from backend.providers.cached import CachedProvider, TTLCache
 from backend.providers.calendar import next_sessions, opened_sessions
+from backend.vol import record as vol_record
 from backend.vol.precompute import bands_from_row, forecast_symbol
 from backend.vol.service import MIN_HISTORY, get_bands
 
@@ -21,6 +22,7 @@ RANGES = (*INTRADAY_RANGES, *DAILY_RANGES)
 LIVE_TTL, SETTLED_TTL = 15, 600  # seconds to keep intraday bars while trading / after
 
 _bands_cache = TTLCache(256)
+_record_cache = TTLCache(512)
 
 
 def _daily(md: CachedProvider, ticker: str) -> pd.DataFrame:
@@ -94,6 +96,8 @@ def quote(md: CachedProvider, ticker: str) -> dict:
         **_change(price, prev_close),
         "status": "open" if trading else "closed",
         "session": day,
+        "opens": open_,
+        "closes": close,
         "as_of": daily.index[-1].date(),  # last finished session in the database; the bands key off this
         "trade_time": snap["time"] if snap else None,
         "extended": extended,
@@ -128,3 +132,10 @@ def bands(md: CachedProvider, ticker: str) -> dict:
 
     result = _bands_cache.get((ticker.upper(), as_of), build, lambda _: 12 * 3600)
     return {**result, "sessions": next_sessions(as_of, 5)}
+
+
+def record(md: CachedProvider, ticker: str) -> dict:
+    """The last year's expected moves scored against what the price then did (backend/vol/record.py)."""
+    daily = _daily(md, ticker)
+    key = (ticker.upper(), daily.index[-1].date())
+    return _record_cache.get(key, lambda: vol_record.summary(ticker, daily), lambda _: 12 * 3600)

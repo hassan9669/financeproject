@@ -6,6 +6,10 @@ import { paths, useData } from "../api.js";
 import AlertsPanel from "./AlertsPanel.jsx";
 import { Link } from "../components/Link.jsx";
 import Seal from "../components/Seal.jsx";
+import { earningsForecast, forecast, weekday } from "./forecast.js";
+import { fundIndex } from "./funds.js";
+import { sectorOf } from "./industry.js";
+import { verdict } from "./normality.js";
 
 const timeET = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
@@ -57,51 +61,11 @@ function Status({ q }) {
   );
 }
 
-const weekday = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long" });
 const pct1 = (x) => (x * 100).toFixed(1);
 const fullDate = (d) =>
   new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" });
 // "Apple Inc." reads better in a headline as "Apple"
-const shortName = (n) => n.replace(/,?\s+(Inc\.?|Corp(oration)?\.?|Co\.?|Ltd\.?|plc|N\.V\.|S\.A\.|Holdings?|Group|Company)$/i, "");
-
-// The model's one-day forecast for the session it covers: the 68% half-width as a share of the range's middle
-function forecast(q, bands) {
-  const b = bands["1d"];
-  const [lo68, hi68] = b["68"];
-  const [lo95, hi95] = b["95"];
-  const session = bands.sessions[0];
-  return { lo68, hi68, lo95, hi95, session, today: session === q.session, move: (hi68 - lo68) / 2 / ((hi68 + lo68) / 2) };
-}
-
-// The session that first trades on the next earnings release: the release day itself before the open, the session
-// after it after the close. Finnhub writes the time as bmo/amc/dmh; our estimate writes it out in words.
-function earningsSession(earnings, analyst, sessions) {
-  const cal = analyst?.next;
-  const est = earnings?.next;
-  const date = cal?.date ?? est?.date;
-  if (!date) return null;
-  const hour = cal?.date ? cal.hour : est?.timing === "after close" ? "amc" : est?.timing === "before open" ? "bmo" : null;
-  const i = sessions.findIndex((s) => s >= date);
-  if (i < 0) return null;
-  return hour === "amc" ? (sessions[i] === date ? sessions[i + 1] ?? null : sessions[i]) : sessions[i];
-}
-
-// On an earnings reaction day the ordinary band covers about half of moves; the band from the stock's own last 8
-// earnings moves (multipliers calibrated in research/earnings/band_calibration.py) is the forecast shown instead
-function earningsForecast(f, q, earnings, analyst, sessions) {
-  const band = earnings?.earnings_band;
-  if (!f || !band || earningsSession(earnings, analyst, sessions) !== f.session) return f;
-  const mid = (f.lo68 + f.hi68) / 2;
-  return {
-    ...f,
-    earnings: true,
-    events: band.events,
-    move: band["68"],
-    lo68: mid * (1 - band["68"]), hi68: mid * (1 + band["68"]),
-    lo95: mid * (1 - band["95"]), hi95: mid * (1 + band["95"]),
-    ordinary: f.move,
-  };
-}
+const shortName = (n) => n.replace(/,?\s+(&\s+Co\.?|Inc\.?|Corp(oration)?\.?|Co\.?|Ltd\.?|plc|N\.V\.|S\.A\.|Holdings?|Group|Company)$/i, "");
 
 // Where the price sits inside the 68% and 95% ranges, each band labelled at its own ends
 function RangeStrip({ q, f }) {
@@ -110,7 +74,7 @@ function RangeStrip({ q, f }) {
   const at = (x) => ((x - lo) / (hi - lo)) * 100;
   const pos = (x) => `${at(x)}%`;
   return (
-    <div className="range" title="The close lands inside the 68% range about 2 days in 3, and inside the 95% range about 19 in 20">
+    <div className="range">
       <div className="range-labels num" aria-hidden="true">
         <span style={{ left: pos(f.lo68) }}>68% {money(f.lo68)}</span>
         <span style={{ left: pos(f.hi68) }}>{money(f.hi68)}</span>
@@ -128,7 +92,7 @@ function RangeStrip({ q, f }) {
   );
 }
 
-// Next earnings for the figures row: the confirmed Finnhub date first, else our estimate from last year's dates
+// Next earnings for the figures row: the confirmed Finnhub date first, else an estimate from last year's dates
 function nextEarnings(earnings, analyst) {
   const confirmed = analyst?.next?.date;
   const guess = earnings?.next?.date;
@@ -145,24 +109,26 @@ function SplitNote({ ticker, q }) {
   return (
     <p className="split-note">
       <strong>{s.ratio} {s.kind === "reverse" ? "reverse split" : "split"} on {dayLabel(s.date)}.</strong>{" "}
-      Every earlier price on this page is {factor > 1 ? `divided by ${factor}` : `multiplied by ${1 / factor}`} to
-      match today&apos;s shares{before ? `, so the stock traded near ${money(before)} before the split` : ""}.
+      Earlier prices are split-adjusted{before ? `; the stock traded near ${money(before)} before the split` : ""}.
     </p>
   );
 }
 
-export default function QuoteHeader({ ticker, quote, bands, bandsError, profile, indices, watchlist, earnings, analyst }) {
+export default function QuoteHeader({ ticker, quote, bands, bandsError, record, profile, indices, watchlist, earnings, analyst, fund = false }) {
   const q = quote.data;
   const p = profile.data;
   const saved = watchlist.has(ticker);
   const f = q && bands ? earningsForecast(forecast(q, bands), q, earnings?.data, analyst?.data, bands.sessions) : null;
-  const who = p ? shortName(companyName(p.name)) : ticker;
+  // a fund's legal name ("SPDR S&P 500 ETF Trust") reads badly in a headline; its ticker is how people say it
+  const who = p && !fund ? shortName(companyName(p.name)) : ticker;
   const when = f ? (f.today ? "today" : `on ${weekday(f.session)}`) : "";
   const fell = q && q.change < 0;
+  // the verdict on today's move; an earnings day is judged by its own band, so it gets none
+  const size = verdict(q, bands, record, f?.earnings && f.today);
   const ne = nextEarnings(earnings?.data, analyst?.data);
 
   return (
-    <section className="quote">
+    <section className={`quote${!f && !bandsError && !quote.error ? " waiting" : ""}`}>
       {/* the certificate face: the stock's seal, the headline, the expected move set as the denomination, the range */}
       <div className="cert">
       <div className="cert-under" aria-hidden="true" />
@@ -183,12 +149,14 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
         )}
       </h1>
       <div className="denom">
-        <span className="denom-fig signal num" aria-hidden="true">
-          {f ? <RollMove value={f.move} /> : bandsError ? null : <Pending w="2.6em" />}
-        </span>
+        {(f || !bandsError) && (
+          <span className="denom-fig signal num" aria-hidden="true">
+            {f ? <RollMove value={f.move} /> : <Pending w="2.6em" />}
+          </span>
+        )}
 
       {!f && bandsError && (
-        <p className="quote-dek">
+        <p className="quote-dek no-move">
           No expected move for {ticker}: {bandsError.status === 404 ? "too little price history yet" : bandsError.message}.
         </p>
       )}
@@ -197,9 +165,9 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
         <p className="quote-dek">
           {f.earnings ? (
             <>
-              {weekday(f.session)} is the first session after earnings, so the range is wider than the ordinary
-              ±{pct1(f.ordinary)}%: the close lands between{" "}
-              <strong>{money(f.lo68)} and {money(f.hi68)}</strong> about two times in three.
+              {f.today ? "Today's" : `${weekday(f.session)}'s`} close should land between{" "}
+              <strong>{money(f.lo68)} and {money(f.hi68)}</strong> about two times in three. An ordinary day is
+              ±{pct1(f.ordinary)}%.
             </>
           ) : (
             <>
@@ -207,7 +175,7 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
               <strong>{money(f.lo68)} and {money(f.hi68)}</strong> about two days in three.
             </>
           )}{" "}
-          The stock{" "}
+          The {fund ? "fund" : "stock"}{" "}
           {fell ? "fell" : "rose"} <strong>{Math.abs(q.change_pct).toFixed(2)}%</strong> to{" "}
           <strong>{money(q.price)}</strong> {q.status === "open" ? "so far today" : `on ${weekday(q.session)}`}.
         </p>
@@ -234,7 +202,18 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
         {indices?.map((name) => (
           <span key={name} className="chip">{name}</span>
         ))}
-        {p?.industry && <span className="muted">{p.industry}</span>}
+        {/* the industry sticker: broad sector, then the SEC's industry name; a fund says what it tracks instead */}
+        {fund ? (
+          <span className="sticker">
+            <span className="sticker-sector">Index fund</span>
+            {fundIndex(ticker) && <span className="sticker-industry">tracks {fundIndex(ticker).name.replace(/^the /, "")}</span>}
+          </span>
+        ) : p?.industry ? (
+          <span className="sticker" title={`SEC industry code ${p.sic}`}>
+            {sectorOf(p.sic) && <span className="sticker-sector">{sectorOf(p.sic)}</span>}
+            <span className="sticker-industry">{p.industry}</span>
+          </span>
+        ) : null}
         <span className="byline-actions">
           <AlertsPanel ticker={ticker} price={q?.price} />
           <button type="button" className="ghost" aria-pressed={saved} onClick={() => watchlist.toggle(ticker)}>
@@ -254,6 +233,7 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
           <div>
             <div className="fig-label">{q.status === "open" ? "Today" : `${dayLabel(q.session)} close`}</div>
             <span className="fig"><Change value={q.change} pct={q.change_pct} /></span>
+            {size && <span className="fig-sub fig-verdict">{size}</span>}
             {q.extended && (
               <span className="fig-sub">
                 {q.extended.label} <span className="num">{money(q.extended.price)}</span>
@@ -262,9 +242,16 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
           </div>
           <div>
             <div className="fig-label">{f?.earnings ? "Earnings-day move" : "Expected move"}{f && !f.today ? `, ${dayLabel(f.session)}` : ""}</div>
-            <span className="fig num signal">{f ? <RollMove value={f.move} /> : bandsError ? "n/a" : <Pending w="3.5em" />}</span>
-            <span className="fig-sub">68% of closes land inside it.</span>
+            <span className={`fig num${bandsError && !f ? " muted" : " signal"}`}>{f ? <RollMove value={f.move} /> : bandsError ? "n/a" : <Pending w="3.5em" />}</span>
+            {f && <span className="fig-sub">68% range</span>}
           </div>
+          {fund ? (
+          <div>
+            <div className="fig-label">Tracks</div>
+            <span className="fig">{fundIndex(ticker)?.name.replace(/^the /, "") ?? "Index fund"}</span>
+            <span className="fig-sub">No earnings of its own</span>
+          </div>
+          ) : (
           <div>
             <div className="fig-label">Next earnings</div>
             <span className="fig">{ne ? dayLabel(ne.date) : earnings?.data || earnings?.error ? "n/a" : <Pending w="3.5em" />}</span>
@@ -274,6 +261,7 @@ export default function QuoteHeader({ ticker, quote, bands, bandsError, profile,
               </span>
             )}
           </div>
+          )}
         </div>
       ) : quote.error ? (
         <div className="error" role="alert">

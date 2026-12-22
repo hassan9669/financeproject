@@ -51,6 +51,7 @@ def test_quote(make_client):
     body = make_client().get("/quote/AAPL").json()
     assert body["status"] in ("open", "closed")
     assert body["change"] == pytest.approx(body["price"] - body["prev_close"], abs=1e-3)
+    assert body["opens"] < body["closes"]
 
 
 @pytest.mark.parametrize("path", ["/history/ZZZZ", "/bands/ZZZZ", "/quote/ZZZZ"])

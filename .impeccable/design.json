@@ -1,86 +1,461 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T12:00:00Z",
+  "generatedAt": "2026-12-22T21:58:30Z",
   "title": "Design System: Expected Move",
   "extensions": {
     "colorMeta": {
-      "bond-paper": { "role": "neutral", "displayName": "Bond Paper", "canonical": "#F2F3EE", "cssVar": "--bg", "tonalRamp": ["#14224F", "#535D7E", "#B7BDCC", "#D2D6DE", "#E8EAE3", "#F2F3EE", "#FBFBF8", "#FFFFFF"] },
-      "panel-paper": { "role": "neutral", "displayName": "Panel Paper", "canonical": "#FBFBF8", "cssVar": "--surface", "purpose": "Panels, menus, inputs, the certificate face." },
-      "shaded-paper": { "role": "neutral", "displayName": "Shaded Paper", "canonical": "#E8EAE3", "cssVar": "--tint / --accent-soft", "purpose": "Side rail, segmented tracks, filled fields, hover fills." },
-      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#D2D6DE", "cssVar": "--line", "purpose": "Row rules and panel-head rules." },
-      "panel-frame": { "role": "neutral", "displayName": "Panel Frame", "canonical": "#B7BDCC", "cssVar": "--frame", "purpose": "The 1px frame of panels, chips, popups." },
-      "engraving-blue": { "role": "primary", "displayName": "Engraving Blue", "canonical": "#14224F", "cssVar": "--ink / --rule / --accent / --s1 / --nav-bg / --seg-thumb", "purpose": "Text, rules, top bar, active-state fills, price pin, first factual series. 14:1 on paper.", "tonalRamp": ["#0A1230", "#14224F", "#2A3A72", "#3A4E8C", "#535D7E", "#8A93B0", "#B7BDCC", "#E8EAE3"] },
-      "faded-ink": { "role": "neutral", "displayName": "Faded Ink", "canonical": "#535D7E", "cssVar": "--muted", "purpose": "Secondary text and labels. 6.4:1." },
-      "forecast-blue": { "role": "secondary", "displayName": "Forecast Blue", "canonical": "#2456E8", "cssVar": "--signal / --chart-a / PALETTE.accent", "purpose": "The expected move, the denomination, the 68/95 bands, the price line, focus ring. 5.6:1.", "tonalRamp": ["#0E2A80", "#1A3FB8", "#2456E8", "#5C80F0", "#9DB6FA", "#BFD0FB", "#D5DFFA", "#EEF2FE"] },
-      "forecast-band-68": { "role": "secondary", "displayName": "Inner Band", "canonical": "#9DB6FA", "cssVar": "--band68" },
-      "forecast-band-95": { "role": "secondary", "displayName": "Outer Band", "canonical": "#D5DFFA", "cssVar": "--band95" },
-      "certificate-violet": { "role": "tertiary", "displayName": "Certificate Violet", "canonical": "#6B3FD1", "cssVar": "--s2 / --chart-b / PALETTE.bar", "purpose": "Factual series, bars, revenue-split hatching.", "tonalRamp": ["#2E1A66", "#4A2A9A", "#6B3FD1", "#8A66E0", "#A98BFF", "#B9A6F0", "#D6CCF7", "#EFEAFB"] },
-      "violet-light": { "role": "tertiary", "displayName": "Light Violet", "canonical": "#B9A6F0", "cssVar": "--s3" },
-      "stamp-gold": { "role": "tertiary", "displayName": "Stamp Gold", "canonical": "#8A5E0E", "cssVar": "--gold", "purpose": "Stamps only. 5.4:1.", "tonalRamp": ["#3E2A06", "#5E4009", "#8A5E0E", "#B07E1E", "#E6B85C", "#EBCB86", "#F3E2B8", "#FAF3E0"] },
-      "rise-green": { "role": "direction", "displayName": "Rise Green", "canonical": "#047048", "cssVar": "--up / --good", "purpose": "Up, always with triangle and sign." },
-      "fall-red": { "role": "direction", "displayName": "Fall Red", "canonical": "#C40F2C", "cssVar": "--down", "purpose": "Down, always with triangle and sign." },
-      "error-amber": { "role": "tertiary", "displayName": "Error Amber", "canonical": "#A65800", "cssVar": "--bad", "purpose": "Errors, invalid inputs, bad flags." },
-      "on-ink": { "role": "neutral", "displayName": "On Ink", "canonical": "#F4F5F0", "cssVar": "--on-accent / --nav-ink", "purpose": "Text on ink fills and the top bar." },
-      "masthead-link": { "role": "neutral", "displayName": "Masthead Link", "canonical": "#B4BCD6", "cssVar": "--nav-muted" },
-      "masthead-blue": { "role": "secondary", "displayName": "Masthead Blue", "canonical": "#8FB0FF", "cssVar": "--nav-accent", "purpose": "Focus ring and the mini seal's blue rings on the top bar." },
-      "night-paper": { "role": "neutral", "displayName": "Night Paper", "canonical": "#111418", "cssVar": "--bg (dark)" },
-      "night-panel": { "role": "neutral", "displayName": "Night Panel", "canonical": "#191D23", "cssVar": "--surface (dark)" },
-      "night-shaded": { "role": "neutral", "displayName": "Night Shaded", "canonical": "#20252D", "cssVar": "--tint (dark)" },
-      "night-hairline": { "role": "neutral", "displayName": "Night Hairline", "canonical": "#2C323C", "cssVar": "--line (dark)" },
-      "night-frame": { "role": "neutral", "displayName": "Night Frame", "canonical": "#3A414D", "cssVar": "--frame (dark)" },
-      "night-ink": { "role": "primary", "displayName": "Night Ink", "canonical": "#F1F3F6", "cssVar": "--ink / --accent / --s1 / --seg-thumb (dark)", "purpose": "15.9:1." },
-      "night-faded-ink": { "role": "neutral", "displayName": "Night Faded Ink", "canonical": "#A3AAB6", "cssVar": "--muted (dark)", "purpose": "8.3:1." },
-      "night-masthead": { "role": "neutral", "displayName": "Night Masthead", "canonical": "#0A0C0F", "cssVar": "--nav-bg (dark)" },
-      "night-forecast-blue": { "role": "secondary", "displayName": "Night Forecast Blue", "canonical": "#5C9BFF", "cssVar": "--signal / --chart-a (dark)", "purpose": "7.4:1." },
-      "night-band-68": { "role": "secondary", "displayName": "Night Inner Band", "canonical": "#2A55B8", "cssVar": "--band68 (dark)" },
-      "night-band-95": { "role": "secondary", "displayName": "Night Outer Band", "canonical": "#1A2C55", "cssVar": "--band95 (dark)" },
-      "night-violet": { "role": "tertiary", "displayName": "Night Violet", "canonical": "#A98BFF", "cssVar": "--s2 / --chart-b (dark)" },
-      "night-violet-light": { "role": "tertiary", "displayName": "Night Light Violet", "canonical": "#5A4A9C", "cssVar": "--s3 (dark)" },
-      "night-stamp-gold": { "role": "tertiary", "displayName": "Night Stamp Gold", "canonical": "#E6B85C", "cssVar": "--gold (dark)" },
-      "night-rise-green": { "role": "direction", "displayName": "Night Rise Green", "canonical": "#2FD98A", "cssVar": "--up / --good (dark)" },
-      "night-fall-red": { "role": "direction", "displayName": "Night Fall Red", "canonical": "#FF5C70", "cssVar": "--down (dark)" },
-      "night-amber": { "role": "tertiary", "displayName": "Night Amber", "canonical": "#FFB020", "cssVar": "--bad (dark)" }
+      "bond-paper": {
+        "role": "neutral",
+        "displayName": "Bond Paper",
+        "canonical": "#F2F3EE",
+        "cssVar": "--bg",
+        "tonalRamp": [
+          "#14224F",
+          "#535D7E",
+          "#B7BDCC",
+          "#D2D6DE",
+          "#E8EAE3",
+          "#F2F3EE",
+          "#FBFBF8",
+          "#FFFFFF"
+        ]
+      },
+      "panel-paper": {
+        "role": "neutral",
+        "displayName": "Panel Paper",
+        "canonical": "#FBFBF8",
+        "cssVar": "--surface",
+        "purpose": "Panels, menus, inputs, the certificate face."
+      },
+      "shaded-paper": {
+        "role": "neutral",
+        "displayName": "Shaded Paper",
+        "canonical": "#E8EAE3",
+        "cssVar": "--tint / --accent-soft",
+        "purpose": "Side rail, segmented tracks, filled fields, hover fills."
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#D2D6DE",
+        "cssVar": "--line",
+        "purpose": "Row rules and panel-head rules."
+      },
+      "panel-frame": {
+        "role": "neutral",
+        "displayName": "Panel Frame",
+        "canonical": "#B7BDCC",
+        "cssVar": "--frame",
+        "purpose": "The 1px frame of panels, chips, popups."
+      },
+      "engraving-blue": {
+        "role": "primary",
+        "displayName": "Engraving Blue",
+        "canonical": "#14224F",
+        "cssVar": "--ink / --rule / --accent / --s1 / --nav-bg / --seg-thumb",
+        "purpose": "Text, rules, top bar, active-state fills, price pin, first factual series. 14:1 on paper.",
+        "tonalRamp": [
+          "#0A1230",
+          "#14224F",
+          "#2A3A72",
+          "#3A4E8C",
+          "#535D7E",
+          "#8A93B0",
+          "#B7BDCC",
+          "#E8EAE3"
+        ]
+      },
+      "faded-ink": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "#535D7E",
+        "cssVar": "--muted",
+        "purpose": "Secondary text and labels. 6.4:1."
+      },
+      "forecast-blue": {
+        "role": "secondary",
+        "displayName": "Forecast Blue",
+        "canonical": "#2456E8",
+        "cssVar": "--signal / --chart-a / PALETTE.accent",
+        "purpose": "The expected move, the denomination, the 68/95 bands, the price line, focus ring. 5.6:1.",
+        "tonalRamp": [
+          "#0E2A80",
+          "#1A3FB8",
+          "#2456E8",
+          "#5C80F0",
+          "#9DB6FA",
+          "#BFD0FB",
+          "#D5DFFA",
+          "#EEF2FE"
+        ]
+      },
+      "forecast-band-68": {
+        "role": "secondary",
+        "displayName": "Inner Band",
+        "canonical": "#9DB6FA",
+        "cssVar": "--band68"
+      },
+      "forecast-band-95": {
+        "role": "secondary",
+        "displayName": "Outer Band",
+        "canonical": "#D5DFFA",
+        "cssVar": "--band95"
+      },
+      "certificate-violet": {
+        "role": "tertiary",
+        "displayName": "Certificate Violet",
+        "canonical": "#6B3FD1",
+        "cssVar": "--s2 / --chart-b / PALETTE.bar",
+        "purpose": "Factual series, bars, revenue-split hatching.",
+        "tonalRamp": [
+          "#2E1A66",
+          "#4A2A9A",
+          "#6B3FD1",
+          "#8A66E0",
+          "#A98BFF",
+          "#B9A6F0",
+          "#D6CCF7",
+          "#EFEAFB"
+        ]
+      },
+      "violet-light": {
+        "role": "tertiary",
+        "displayName": "Light Violet",
+        "canonical": "#B9A6F0",
+        "cssVar": "--s3"
+      },
+      "stamp-gold": {
+        "role": "tertiary",
+        "displayName": "Stamp Gold",
+        "canonical": "#8A5E0E",
+        "cssVar": "--gold",
+        "purpose": "Stamps only. 5.4:1.",
+        "tonalRamp": [
+          "#3E2A06",
+          "#5E4009",
+          "#8A5E0E",
+          "#B07E1E",
+          "#E6B85C",
+          "#EBCB86",
+          "#F3E2B8",
+          "#FAF3E0"
+        ]
+      },
+      "rise-green": {
+        "role": "direction",
+        "displayName": "Rise Green",
+        "canonical": "#047048",
+        "cssVar": "--up / --good",
+        "purpose": "Up, always with triangle and sign."
+      },
+      "fall-red": {
+        "role": "direction",
+        "displayName": "Fall Red",
+        "canonical": "#C40F2C",
+        "cssVar": "--down",
+        "purpose": "Down, always with triangle and sign."
+      },
+      "error-amber": {
+        "role": "tertiary",
+        "displayName": "Error Amber",
+        "canonical": "#A65800",
+        "cssVar": "--bad",
+        "purpose": "Errors, invalid inputs, bad flags."
+      },
+      "on-ink": {
+        "role": "neutral",
+        "displayName": "On Ink",
+        "canonical": "#F4F5F0",
+        "cssVar": "--on-accent / --nav-ink",
+        "purpose": "Text on ink fills and the top bar."
+      },
+      "masthead-link": {
+        "role": "neutral",
+        "displayName": "Masthead Link",
+        "canonical": "#B4BCD6",
+        "cssVar": "--nav-muted"
+      },
+      "masthead-blue": {
+        "role": "secondary",
+        "displayName": "Masthead Blue",
+        "canonical": "#8FB0FF",
+        "cssVar": "--nav-accent",
+        "purpose": "Focus ring and the mini seal's blue rings on the top bar."
+      },
+      "night-paper": {
+        "role": "neutral",
+        "displayName": "Night Paper",
+        "canonical": "#111418",
+        "cssVar": "--bg (dark)"
+      },
+      "night-panel": {
+        "role": "neutral",
+        "displayName": "Night Panel",
+        "canonical": "#191D23",
+        "cssVar": "--surface (dark)"
+      },
+      "night-shaded": {
+        "role": "neutral",
+        "displayName": "Night Shaded",
+        "canonical": "#20252D",
+        "cssVar": "--tint (dark)"
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "#2C323C",
+        "cssVar": "--line (dark)"
+      },
+      "night-frame": {
+        "role": "neutral",
+        "displayName": "Night Frame",
+        "canonical": "#3A414D",
+        "cssVar": "--frame (dark)"
+      },
+      "night-ink": {
+        "role": "primary",
+        "displayName": "Night Ink",
+        "canonical": "#F1F3F6",
+        "cssVar": "--ink / --accent / --s1 / --seg-thumb (dark)",
+        "purpose": "15.9:1."
+      },
+      "night-faded-ink": {
+        "role": "neutral",
+        "displayName": "Night Faded Ink",
+        "canonical": "#A3AAB6",
+        "cssVar": "--muted (dark)",
+        "purpose": "8.3:1."
+      },
+      "night-masthead": {
+        "role": "neutral",
+        "displayName": "Night Masthead",
+        "canonical": "#0A0C0F",
+        "cssVar": "--nav-bg (dark)"
+      },
+      "night-forecast-blue": {
+        "role": "secondary",
+        "displayName": "Night Forecast Blue",
+        "canonical": "#5C9BFF",
+        "cssVar": "--signal / --chart-a (dark)",
+        "purpose": "7.4:1."
+      },
+      "night-band-68": {
+        "role": "secondary",
+        "displayName": "Night Inner Band",
+        "canonical": "#2A55B8",
+        "cssVar": "--band68 (dark)"
+      },
+      "night-band-95": {
+        "role": "secondary",
+        "displayName": "Night Outer Band",
+        "canonical": "#1A2C55",
+        "cssVar": "--band95 (dark)"
+      },
+      "night-violet": {
+        "role": "tertiary",
+        "displayName": "Night Violet",
+        "canonical": "#A98BFF",
+        "cssVar": "--s2 / --chart-b (dark)"
+      },
+      "night-violet-light": {
+        "role": "tertiary",
+        "displayName": "Night Light Violet",
+        "canonical": "#5A4A9C",
+        "cssVar": "--s3 (dark)"
+      },
+      "night-stamp-gold": {
+        "role": "tertiary",
+        "displayName": "Night Stamp Gold",
+        "canonical": "#E6B85C",
+        "cssVar": "--gold (dark)"
+      },
+      "night-rise-green": {
+        "role": "direction",
+        "displayName": "Night Rise Green",
+        "canonical": "#2FD98A",
+        "cssVar": "--up / --good (dark)"
+      },
+      "night-fall-red": {
+        "role": "direction",
+        "displayName": "Night Fall Red",
+        "canonical": "#FF5C70",
+        "cssVar": "--down (dark)"
+      },
+      "night-amber": {
+        "role": "tertiary",
+        "displayName": "Night Amber",
+        "canonical": "#FFB020",
+        "cssVar": "--bad (dark)"
+      }
     },
     "typographyMeta": {
-      "denomination": { "displayName": "Denomination", "purpose": "Bodoni 600, clamp 84-132px. The expected move on the certificate face, forecast blue. One per page." },
-      "display": { "displayName": "Display", "purpose": "Bodoni 600, clamp 30-44px. The stock headline, max 18ch." },
-      "hero": { "displayName": "Hero", "purpose": "Bodoni 600, clamp 38-64px. The Home nameplate, max 16ch." },
-      "headline": { "displayName": "Page Title", "purpose": "Bodoni 600, clamp 32-44px. List and browse pages." },
-      "figure": { "displayName": "Figure", "purpose": "Bodoni 600, 32px (24px under 760px). Price, change, key figures; index 28px, tile 22px." },
-      "title": { "displayName": "Panel Title", "purpose": "Bodoni 600, 22px. The head of every panel." },
-      "wordmark": { "displayName": "Wordmark", "purpose": "Bodoni 700, 21px (18px on phones)." },
-      "dek": { "displayName": "Dek", "purpose": "Schibsted 400, 17-18px, faded ink, max 68ch." },
-      "body": { "displayName": "Body", "purpose": "Schibsted 400, 15px/1.55; prose measure 36em." },
-      "label": { "displayName": "Label", "purpose": "Schibsted 600, 12-13px, +0.02em, sentence case." },
-      "table-head": { "displayName": "Table Head", "purpose": "Schibsted 600, 12px, over a 1px ink rule." },
-      "tab": { "displayName": "Section Tab", "purpose": "Schibsted 600, 15px." }
+      "denomination": {
+        "displayName": "Denomination",
+        "purpose": "Bodoni 600, clamp 84-132px. The expected move on the certificate face, forecast blue. One per page."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Bodoni 600, clamp 30-44px. The stock headline, max 18ch."
+      },
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "Bodoni 600, clamp 38-64px. The Home nameplate, max 16ch."
+      },
+      "headline": {
+        "displayName": "Page Title",
+        "purpose": "Bodoni 600, clamp 32-44px. List and browse pages."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Bodoni 600, 32px (24px under 760px). Price, change, key figures; index 28px, tile 22px."
+      },
+      "title": {
+        "displayName": "Panel Title",
+        "purpose": "Bodoni 600, 22px. The head of every panel."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Bodoni 700, 21px (18px on phones)."
+      },
+      "dek": {
+        "displayName": "Dek",
+        "purpose": "Schibsted 400, 17-18px, faded ink, max 68ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Schibsted 400, 15px/1.55; prose measure 36em."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Schibsted 600, 12-13px, +0.02em, sentence case."
+      },
+      "table-head": {
+        "displayName": "Table Head",
+        "purpose": "Schibsted 600, 12px, over a 1px ink rule."
+      },
+      "tab": {
+        "displayName": "Section Tab",
+        "purpose": "Schibsted 600, 15px."
+      }
     },
     "shadows": [
-      { "name": "pop", "value": "0 8px 24px -8px rgba(20, 34, 79, .22)", "purpose": "Menus, suggestion lists, tooltips only. Night: 0 10px 30px -8px rgba(0, 0, 0, .6)." },
-      { "name": "raise", "value": "0 1px 0 rgba(20, 34, 79, .05)", "purpose": "A hairline lip on toasts and the mobile drawer; never on panels. Night: 0 1px 0 rgba(0, 0, 0, .3)." }
+      {
+        "name": "pop",
+        "value": "0 8px 24px -8px rgba(20, 34, 79, .22)",
+        "purpose": "Menus, suggestion lists, tooltips only. Night: 0 10px 30px -8px rgba(0, 0, 0, .6)."
+      },
+      {
+        "name": "raise",
+        "value": "0 1px 0 rgba(20, 34, 79, .05)",
+        "purpose": "A hairline lip on toasts and the mobile drawer; never on panels. Night: 0 1px 0 rgba(0, 0, 0, .3)."
+      }
     ],
     "motion": [
-      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Every transition." },
-      { "name": "fast", "value": "150ms", "purpose": "Hover fills, press scale 0.97, the segmented thumb, popover entry." },
-      { "name": "engrave", "value": "1400ms (blue rings 1700ms after 260ms)", "purpose": "The seal draws itself once on page load (stroke-dashoffset)." },
-      { "name": "settle", "value": "420ms", "purpose": "The stock header rises in once, staggered 50-220ms." },
-      { "name": "unfold", "value": "900ms", "purpose": "The forecast fan sweeps open left to right on first show." },
-      { "name": "tick-flash", "value": "600ms", "purpose": "22% wash of the direction colour behind a live price tick." },
-      { "name": "reduced-motion", "value": "none", "purpose": "All animation and transition off under prefers-reduced-motion." }
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Every transition."
+      },
+      {
+        "name": "fast",
+        "value": "150ms",
+        "purpose": "Hover fills, press scale 0.97, the segmented thumb, popover entry."
+      },
+      {
+        "name": "engrave",
+        "value": "1400ms (blue rings 1700ms after 260ms)",
+        "purpose": "The seal draws itself once on page load (stroke-dashoffset)."
+      },
+      {
+        "name": "settle",
+        "value": "420ms",
+        "purpose": "The stock header rises in once, staggered 50-220ms."
+      },
+      {
+        "name": "unfold",
+        "value": "900ms",
+        "purpose": "The forecast fan sweeps open left to right on first show."
+      },
+      {
+        "name": "tick-flash",
+        "value": "600ms",
+        "purpose": "22% wash of the direction colour behind a live price tick."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "All animation and transition off under prefers-reduced-motion."
+      }
     ],
     "breakpoints": [
-      { "name": "phone", "value": "600px" },
-      { "name": "narrow", "value": "760px" },
-      { "name": "rail", "value": "900px" },
-      { "name": "two-up", "value": "1000px" },
-      { "name": "stock-two-column", "value": "1100px" },
-      { "name": "browse-rail", "value": "1600px" }
+      {
+        "name": "phone",
+        "value": "600px"
+      },
+      {
+        "name": "narrow",
+        "value": "760px"
+      },
+      {
+        "name": "rail",
+        "value": "900px"
+      },
+      {
+        "name": "two-up",
+        "value": "1000px"
+      },
+      {
+        "name": "stock-two-column",
+        "value": "1100px"
+      },
+      {
+        "name": "browse-rail",
+        "value": "1600px"
+      }
     ],
     "radii": [
-      { "name": "inner-rule", "value": "2px", "purpose": "Inner rule, chart bars, skeleton bars." },
-      { "name": "hairline-control", "value": "3px", "purpose": "Chips, stamps, segmented thumb, big-search button." },
-      { "name": "surface / control", "value": "4px", "purpose": "Panels, fields, ghost buttons, rail links, popups." },
-      { "name": "pill", "value": "9999px", "purpose": "Scrollbar thumbs and count badges only." }
+      {
+        "name": "inner-rule",
+        "value": "2px",
+        "purpose": "Inner rule, chart bars, skeleton bars."
+      },
+      {
+        "name": "hairline-control",
+        "value": "3px",
+        "purpose": "Chips, stamps, segmented thumb, big-search button."
+      },
+      {
+        "name": "surface / control",
+        "value": "4px",
+        "purpose": "Panels, fields, ghost buttons, rail links, popups."
+      },
+      {
+        "name": "pill",
+        "value": "9999px",
+        "purpose": "Scrollbar thumbs and count badges only."
+      }
+    ],
+    "layout": [
+      {
+        "name": "stock-stack",
+        "value": "grid, 24px gap, 24px top margin",
+        "purpose": "Earnings history and What the company does run full width below the masonry once the side column runs out."
+      },
+      {
+        "name": "about-split",
+        "value": "36em text + 1fr revenue, 48px gap, from 1100px",
+        "purpose": "The company panel in two columns."
+      },
+      {
+        "name": "news-wide",
+        "value": "2 columns, 48px gap, from 1000px",
+        "purpose": "Home's market news, full width below Most traded and Earnings."
+      },
+      {
+        "name": "stub",
+        "value": "96px seal + 1fr, 28px gap; 64px seal, 16px gap under 600px",
+        "purpose": "The counterfoil closing every stock and fund page."
+      }
     ]
   },
   "components": [
@@ -147,6 +522,22 @@
       "description": "Borderless ghost actions, a filled field with a blue focus ring, and a framed 3px chip.",
       "html": "<button class=\"ds-ghost\">Previous</button> <button class=\"ds-ghost\" aria-pressed=\"true\">On watchlist</button> <input class=\"ds-field\" placeholder=\"Filter by ticker or name\"> <span class=\"ds-chip\">NASDAQ</span>",
       "css": ".ds-ghost { border: 0; background: transparent; color: var(--ink, #14224F); font: 600 13px/1.4 Schibsted Grotesk, system-ui, sans-serif; padding: 6px 12px; border-radius: 4px; cursor: pointer; transition: background-color 150ms cubic-bezier(0.23,1,0.32,1), transform 150ms cubic-bezier(0.23,1,0.32,1); } .ds-ghost:hover { background: var(--tint, #E8EAE3); } .ds-ghost:active { transform: scale(.97); } .ds-ghost[aria-pressed=\"true\"] { box-shadow: inset 0 0 0 1px var(--frame, #B7BDCC); } .ds-ghost:focus-visible, .ds-field:focus-visible { outline: 2px solid var(--signal, #2456E8); outline-offset: 2px; } .ds-field { width: 220px; background: var(--tint, #E8EAE3); color: var(--ink, #14224F); border: 0; border-radius: 4px; padding: 8px 12px; font: 400 14px Schibsted Grotesk, system-ui, sans-serif; } .ds-field::placeholder { color: var(--muted, #535D7E); } .ds-chip { display: inline-block; border: 1px solid var(--frame, #B7BDCC); border-radius: 3px; padding: 1px 9px; font: 500 12px/1.6 Schibsted Grotesk, system-ui, sans-serif; color: var(--ink, #14224F); }"
+    },
+    {
+      "name": "Counterfoil",
+      "kind": "custom",
+      "refersTo": "certificate-face",
+      "description": "The tear-off stub that closes every stock and fund page: dotted perforation with two punched holes, a 96px seal, ticker and expected move in Bodoni, one sentence with the 68% range and hit rate, and a ruled row of sources.",
+      "html": "<footer class=\"ds-stub\"><svg class=\"ds-stub-seal\" width=\"96\" height=\"96\" viewBox=\"-130 -130 260 260\" aria-hidden=\"true\"><circle r=\"126\" class=\"l\"/><circle r=\"100\" class=\"l\"/><circle r=\"70\" class=\"b\"/><circle r=\"40\" class=\"l\"/><text text-anchor=\"middle\" dominant-baseline=\"central\" font-size=\"19\">AAPL</text></svg><div><p class=\"ds-stub-title\">AAPL <span class=\"sep\">·</span> <span class=\"sig\">±1.9%</span> today</p><p class=\"ds-stub-line\">Close between <strong>$226.40</strong> and <strong>$234.90</strong> two days in three; over the last 250 sessions the close landed inside the 68% range 69% of the time.</p><dl class=\"ds-stub-src\"><div><dt>Prices and options</dt><dd>Alpaca, Dec 19 close</dd></div><div><dt>Filings</dt><dd>SEC EDGAR</dd></div><div><dt>Short interest</dt><dd>FINRA</dd></div></dl></div></footer>",
+      "css": ".ds-stub { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 64px; padding: 32px 4px 8px; border-top: 2px dotted var(--frame, #B7BDCC); color: var(--ink, #14224F); font-family: Schibsted Grotesk, system-ui, sans-serif; } .ds-stub::before, .ds-stub::after { content: ''; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg, #F2F3EE); border: 1px solid var(--frame, #B7BDCC); } .ds-stub::before { left: -8px; } .ds-stub::after { right: -8px; } .ds-stub-seal .l { fill: none; stroke: color-mix(in srgb, var(--ink, #14224F) 70%, transparent); stroke-width: .6; } .ds-stub-seal .b { fill: none; stroke: var(--signal, #2456E8); stroke-width: .6; } .ds-stub-seal text { font-family: Bodoni Moda, Didot, Georgia, serif; font-weight: 700; fill: var(--ink, #14224F); } .ds-stub-title { margin: 0 0 6px; font: 600 24px/1.2 Bodoni Moda, Didot, Georgia, serif; letter-spacing: -.01em; font-variant-numeric: lining-nums proportional-nums; } .ds-stub-title .sep { color: var(--muted, #535D7E); padding: 0 .15em; } .ds-stub-title .sig { color: var(--signal, #2456E8); } .ds-stub-line { margin: 0 0 20px; max-width: 62ch; } .ds-stub-src { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line, #D2D6DE); font: 500 12px/1.5 Schibsted Grotesk, system-ui, sans-serif; } .ds-stub-src dt { color: var(--muted, #535D7E); } .ds-stub-src dd { margin: 0; font-weight: 600; } @media (max-width: 600px) { .ds-stub { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; margin-top: 48px; } .ds-stub-seal { width: 64px; height: 64px; } .ds-stub-title { font-size: 20px; } }"
+    },
+    {
+      "name": "Wide Stack and Split Panels",
+      "kind": "layout",
+      "refersTo": "panel",
+      "description": "Full-width panels below the masonry (.stock-stack); the company panel splits into text and revenue columns from 1100px (.about-split); Home's market news sets stories in two columns from 1000px (.news-wide).",
+      "html": "<div class=\"ds-stack\"><section class=\"ds-panel2\"><h2>What the company does</h2><div class=\"ds-split\"><p>Designs and sells consumer devices, software and services.</p><div class=\"ds-rev\">Revenue by segment</div></div></section><section class=\"ds-panel2\"><h2>Market news</h2><ul class=\"ds-news\"><li>Story one</li><li>Story two</li><li>Story three</li><li>Story four</li></ul></section></div>",
+      "css": ".ds-stack { display: grid; gap: 24px; margin-top: 24px; font-family: Schibsted Grotesk, system-ui, sans-serif; color: var(--ink, #14224F); } .ds-stack > * { min-width: 0; margin: 0; } .ds-panel2 { background: var(--surface, #FBFBF8); border: 1px solid var(--frame, #B7BDCC); border-radius: 4px; padding: 24px; } .ds-panel2 h2 { margin: 0 0 18px; font: 600 22px/1.2 Bodoni Moda, Didot, Georgia, serif; } .ds-split > * { min-width: 0; } .ds-news { list-style: none; margin: 0; padding: 0; } .ds-news li { padding: 0 0 20px; break-inside: avoid; } @media (min-width: 1100px) { .ds-split { display: grid; grid-template-columns: minmax(0, 36em) minmax(0, 1fr); gap: 48px; align-items: start; } } @media (min-width: 1000px) { .ds-news { columns: 2; column-gap: 48px; } }"
     }
   ],
   "narrative": {
@@ -163,12 +554,36 @@
       "Signature: the per-stock seal, engraving itself once on page load."
     ],
     "rules": [
-      { "name": "The Forecast Rule", "section": "colors", "body": "Forecast blue states the expected move and what is drawn from it, the bands and the price line, and nothing else. It never colours links, controls or factual series; ink does controls, violet does facts." },
-      { "name": "The Triangle Rule", "section": "colors", "body": "Green and red are direction only and always travel with a drawn triangle, a sign (+ or minus) and screen-reader text. Never colour alone." },
-      { "name": "The Night Edition Rule", "section": "colors", "body": "Night swaps each role for its night token and invents no new roles. Ink and paper invert; every accent brightens; bands deepen so they still read apart." },
-      { "name": "The Lining Figures Rule", "section": "typography", "body": "Figures are proportional and lining everywhere (lining-nums proportional-nums), including tables and key-value rows. Tabular numerals are not used: this grotesk's tabular commas and periods set wide." },
-      { "name": "The Two Faces Rule", "section": "typography", "body": "Didone for names and key figures only. Any control, tab, table or running text is grotesk." },
-      { "name": "The Printed Depth Rule", "section": "elevation", "body": "A panel is a frame plus an inner rule 5px inside, never a shadow. Only layers that float over content may cast one." }
+      {
+        "name": "The Forecast Rule",
+        "section": "colors",
+        "body": "Forecast blue states the expected move and what is drawn from it, the bands and the price line, and nothing else. It never colours links, controls or factual series; ink does controls, violet does facts."
+      },
+      {
+        "name": "The Triangle Rule",
+        "section": "colors",
+        "body": "Green and red are direction only and always travel with a drawn triangle, a sign (+ or minus) and screen-reader text. Never colour alone."
+      },
+      {
+        "name": "The Night Edition Rule",
+        "section": "colors",
+        "body": "Night swaps each role for its night token and invents no new roles. Ink and paper invert; every accent brightens; bands deepen so they still read apart."
+      },
+      {
+        "name": "The Lining Figures Rule",
+        "section": "typography",
+        "body": "Figures are proportional and lining everywhere (lining-nums proportional-nums), including tables and key-value rows. Tabular numerals are not used: this grotesk's tabular commas and periods set wide."
+      },
+      {
+        "name": "The Two Faces Rule",
+        "section": "typography",
+        "body": "Didone for names and key figures only. Any control, tab, table or running text is grotesk."
+      },
+      {
+        "name": "The Printed Depth Rule",
+        "section": "elevation",
+        "body": "A panel is a frame plus an inner rule 5px inside, never a shadow. Only layers that float over content may cast one."
+      }
     ],
     "dos": [
       "**Do** frame every panel with a 1px Panel Frame and an inner rule 5px inside; use 4px corners.",

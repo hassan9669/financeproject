@@ -1,4 +1,4 @@
-"""Options-implied earnings move from Alpaca's option chain (indicative feed, the one our plan includes).
+"""Options-implied earnings move from Alpaca's option chain (indicative feed, the one the free plan includes).
 
 Two numbers:
 - raw move: at-the-money straddle / spot for the first expiry after the earnings reaction. A straddle prices the

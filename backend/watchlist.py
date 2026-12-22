@@ -3,6 +3,7 @@ expected move, the next earnings date and the earnings-day band, gathered in one
 fails on its own, so one bad ticker never empties the list."""
 
 import contextlib
+import math
 from concurrent.futures import ThreadPoolExecutor
 
 from backend import fundamentals, market
@@ -33,6 +34,13 @@ def _row(md, ticker: str) -> dict:
         }
     except KNOWN_FAILURES:
         row |= {"expected_move": None, "forecast_session": None, "range68": None, "range95": None}
+
+    # the same half-width for the session the quote is about: once it has closed, the forecast above is for the next one
+    row["usual_move"] = row["expected_move"] if row["forecast_session"] == q["session"] else None
+    if row["usual_move"] is None:
+        with contextlib.suppress(*KNOWN_FAILURES):
+            last = market.record(md, ticker)["days"][-1]
+            row["usual_move"] = math.tanh(last["h68"]) if last["d"] == q["session"] else None
 
     # next earnings: the confirmed calendar date first, else the estimate from last year's release dates
     confirmed = None

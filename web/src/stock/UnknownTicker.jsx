@@ -11,8 +11,7 @@ export default function UnknownTicker({ ticker }) {
     <main className="wrap lost">
       <h1 className="page-title">No stock trades as {ticker}</h1>
       <p className="quote-dek">
-        {ticker} is not in the SEC&apos;s list of US-listed companies and has no price history, so there is nothing to
-        forecast. Check the spelling, or search by company name above.
+        Check the spelling, or search by company name above.
       </p>
       {near.length > 0 && (
         <section className="sheet lost-sheet">

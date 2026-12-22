@@ -68,9 +68,8 @@ function Insiders({ ticker, theme }) {
           <Loading height={80}>No open-market buys or sells in this window</Loading>
         )}
         <p className="note">
-          Open-market trades by month: buys above the line, sells below. Net:{" "}
           <strong className={net > 0 ? "up" : net < 0 ? "down" : ""}>
-            {net > 0 ? <><Icon name="up" /> buying, {compactMoney(net)}</> : net < 0 ? <><Icon name="down" /> selling, {compactMoney(-net)}</> : "no open-market trades"}
+            {net > 0 ? <><Icon name="up" /> Net buying, {compactMoney(net)}</> : net < 0 ? <><Icon name="down" /> Net selling, {compactMoney(-net)}</> : "No open-market trades"}
           </strong>{" "}
           across {data.filings} filing{data.filings === 1 ? "" : "s"}.
           {data.truncated && " Showing the most recent 250 filings."}
@@ -80,15 +79,15 @@ function Insiders({ ticker, theme }) {
             onChange={(v) => setOpenOnly(v === "open")} label="Transactions shown" />
         </div>
         <div className="scroll">
-          <table className={rows.length > 12 ? "long" : ""}>
+          <table className={`tight congress${rows.length > 12 ? " long" : ""}`}>
             <thead>
               <tr>
                 <th>Date</th>
                 <th>Insider</th>
-                <th>Role</th>
+                <th className="hide-sm">Role</th>
                 <th>Type</th>
-                <th className="r">Shares</th>
-                <th className="r">Price</th>
+                <th className="r hide-sm">Shares</th>
+                <th className="r hide-sm">Price</th>
                 <th className="r">Value</th>
               </tr>
             </thead>
@@ -97,15 +96,15 @@ function Insiders({ ticker, theme }) {
                 <tr key={`${r.url}-${i}`}>
                   <td className="num nowrap">{r.date ? fmtDate(r.date) : "n/a"}</td>
                   <td><a href={r.url} target="_blank" rel="noreferrer">{r.insider}</a></td>
-                  <td className="muted">{r.role ?? "n/a"}</td>
+                  <td className="muted hide-sm">{r.role ?? "n/a"}</td>
                   <td>
                     <span className={r.code === "P" ? "up" : r.code === "S" ? "down" : ""}>
                       {r.code === "P" && <Icon name="up" />}{r.code === "S" && <Icon name="down" />}{OPEN_MARKET.has(r.code) && " "}{r.type}
                     </span>
                     {r.planned && <span className="tag tag-after" title="Scheduled in advance under a Rule 10b5-1 trading plan">Pre-planned</span>}
                   </td>
-                  <td className="r num">{compactNumber(r.shares)}</td>
-                  <td className="r num">{r.price ? money(r.price) : "n/a"}</td>
+                  <td className="r num hide-sm">{compactNumber(r.shares)}</td>
+                  <td className="r num hide-sm">{r.price ? money(r.price) : "n/a"}</td>
                   <td className="r num">{compactMoney(r.value) ?? "n/a"}</td>
                 </tr>
               ))}
@@ -149,7 +148,7 @@ function Filings({ ticker }) {
         <Segmented options={FILING_TABS} value={cat} onChange={(c) => { setCat(c); setLimit(15); }} label="Filing type" />
       </div>
       <div className="scroll">
-        <table className="long" style={{ minWidth: 420 }}>
+        <table className="tight long">
           <thead>
             <tr><th>Filed</th><th>Form</th><th>What it is</th></tr>
           </thead>
@@ -199,14 +198,14 @@ function Congress({ ticker }) {
             {data.buys} buy{data.buys === 1 ? "" : "s"}, {data.sells} sale{data.sells === 1 ? "" : "s"} of {ticker}
           </p>
           <div className="scroll">
-            <table>
+            <table className="tight congress">
               <thead>
                 <tr>
                   <th>Member</th>
                   <th>Trade</th>
                   <th>Date</th>
                   <th className="r">Amount</th>
-                  <th className="r">Days to report</th>
+                  <th className="r hide-sm">Days to report</th>
                 </tr>
               </thead>
               <tbody>
@@ -224,7 +223,7 @@ function Congress({ ticker }) {
                     </td>
                     <td className="small nowrap">{t.tx_date ? fmtDate(t.tx_date) : "n/a"}</td>
                     <td className="r num small">{amount(t)}</td>
-                    <td className="r num small">{t.delay_days != null ? `${t.delay_days} d` : "n/a"}</td>
+                    <td className="r num small hide-sm">{t.delay_days != null ? `${t.delay_days} d` : "n/a"}</td>
                   </tr>
                 ))}
               </tbody>

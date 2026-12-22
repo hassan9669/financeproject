@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { companyName } from "../format.js";
 import { TICKER, getJSON, paths } from "../api.js";
+import { readRecent } from "../recent.js";
 import { navigate, stockPath } from "../router.js";
 
 // the "/" shortcut only means something where there is a keyboard and a pointer
@@ -13,6 +14,7 @@ export default function SearchBox({ big = false, placeholder = HAS_KEYBOARD ? "S
   const [active, setActive] = useState(-1);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  const [recent, setRecent] = useState([]);
   const listId = useId();
 
   useEffect(() => {
@@ -33,7 +35,8 @@ export default function SearchBox({ big = false, placeholder = HAS_KEYBOARD ? "S
     };
   }, [value]);
 
-  const shown = value.trim() && open ? results : [];
+  // an empty box offers the stocks you looked at last, so going back to one takes no typing
+  const shown = !open ? [] : value.trim() ? results : recent;
 
   function go(ticker) {
     setValue("");
@@ -76,7 +79,11 @@ export default function SearchBox({ big = false, placeholder = HAS_KEYBOARD ? "S
           if (error) setError("");
         }}
         onKeyDown={onKey}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setRecent(readRecent().map((ticker) => ({ ticker, name: "Recently viewed" })));
+          setActive(-1);
+          setOpen(true);
+        }}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         placeholder={placeholder}
         aria-keyshortcuts="/"

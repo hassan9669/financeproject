@@ -28,18 +28,22 @@ export function About({ ticker, profile, filings }) {
   const annual = filings.data?.filings.find((f) => f.form === "10-K");
   return (
     <Card title="What the company does" className="sheet">
-      <BusinessText ticker={ticker} />
-      {profile ? (
-        <p style={{ margin: "0 0 24px" }}>
-          {companyName(profile.name)} is in <strong>{profile.industry ?? "an unclassified industry"}</strong>
-          {profile.state ? `, incorporated in ${profile.state}` : ""}
-          {profile.fiscal_year_end ? `, with a fiscal year ending ${profile.fiscal_year_end}` : ""}.{" "}
-          {annual && <a href={annual.url} target="_blank" rel="noreferrer">Latest annual report</a>}
-        </p>
-      ) : (
-        <p className="muted">…</p>
-      )}
-      <Segments ticker={ticker} />
+      <div className="about-split">
+        <div>
+          <BusinessText ticker={ticker} />
+          {profile ? (
+            <p style={{ margin: "0 0 24px", maxWidth: "36em" }}>
+              {companyName(profile.name)} is in <strong>{profile.industry ?? "an unclassified industry"}</strong>
+              {profile.state ? `, incorporated in ${profile.state}` : ""}
+              {profile.fiscal_year_end ? `, with a fiscal year ending ${profile.fiscal_year_end}` : ""}.{" "}
+              {annual && <a href={annual.url} target="_blank" rel="noreferrer">Latest annual report</a>}
+            </p>
+          ) : (
+            <p className="muted">…</p>
+          )}
+        </div>
+        <div><Segments ticker={ticker} /></div>
+      </div>
     </Card>
   );
 }

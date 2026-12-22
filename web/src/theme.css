@@ -558,6 +558,10 @@ tbody:first-of-type tr.day-row th { padding-top: 8px; }
 .stock-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; align-items: start; }
 @media (min-width: 1100px) { .stock-grid { grid-template-columns: minmax(0, 1fr) 360px; } }
 .page-tabs + .stock-grid { margin-top: 0; }
+.stock-stack { display: grid; gap: 24px; margin-top: 24px; }
+.stock-stack > * { min-width: 0; margin: 0; }
+.about-split > * { min-width: 0; }
+@media (min-width: 1100px) { .about-split { display: grid; grid-template-columns: minmax(0, 36em) minmax(0, 1fr); gap: 48px; align-items: start; } }
 @media (min-width: 760px) { .sheet-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .range-mark { border-radius: 2px; }
 .swatch { border-radius: 2px; }
@@ -1006,4 +1010,112 @@ a, button, .chip, .side-link, .seg-item, .page-tabs .tab, .ghost, .nav-btn {
   .cert-seal { position: absolute; grid-column: auto; grid-row: auto; width: 96px; right: 16px; top: 18px; }
   .cert > .range { grid-row: auto; }
   .cert > .stamp { grid-column: 1; grid-row: auto; justify-self: start; }
+}
+
+/* the industry sticker: a small printed label, sector in ink on the left, the SEC industry on the right */
+.sticker { display: inline-flex; align-items: stretch; border: 1px solid var(--ink); border-radius: var(--radius); overflow: hidden; font: 600 12px/1.6 var(--sans); }
+.sticker-sector { background: var(--ink); color: var(--on-accent); padding: 1px 9px; letter-spacing: .02em; }
+.sticker-industry { padding: 1px 9px; color: var(--ink); font-weight: 500; }
+
+/* fund pages */
+.fund-lead { font-size: 17px; margin: 0 0 10px; }
+.fund-points { margin: 0; padding-left: 18px; display: grid; gap: 8px; max-width: 62ch; }
+.fund-sub { margin: 20px 0 8px; }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.timeline li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.timeline li:last-child { border-bottom: 0; }
+.timeline-year { font: 600 20px/1.2 var(--display); color: var(--ink); }
+
+/* ---- masonry walls (pack.js): every panel sits one gap under the panel above it in its column; when one grows,
+   the ones below move with it. Dense flow lets a later panel slide up into a hole in its column. ---- */
+.pack[data-packed] { grid-auto-flow: row dense; }
+.col-main, .col-side { min-width: 0; }
+@media (min-width: 1100px) {
+  .stock-grid.pack > .col-main { grid-column: 1; }
+  .stock-grid.pack > .col-side { grid-column: 2; }
+}
+.pack > .col-main > .sheet + .sheet, .pack > .col-side > .sheet + .sheet { margin-top: 24px; }
+.pack .tile-row, .pack .sheet-gap { margin-top: 0; }
+
+/* ---- is this move normal, the forecast's record, odds of a price ---- */
+.fig-verdict { display: block; color: var(--ink); font-weight: 500; }
+.record-score { margin: 0 0 16px; }
+.sheet .record-score { max-width: 62ch; }
+.record-chart { height: 260px; }
+.record-sub { margin: 0 0 8px; }
+.record-key { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 10px 0 24px; padding: 0; }
+.record-dot { display: inline-block; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%; background: var(--ink); vertical-align: 2px; }
+.record-dot.miss { width: 8px; height: 8px; vertical-align: 0; }
+.odds-line { display: flex; flex-direction: column; gap: 4px; margin: 0 0 20px; }
+.odds-fig { display: block; font: 600 32px/1.15 var(--display); letter-spacing: -.005em; font-variant-numeric: lining-nums proportional-nums; }
+.odds-fig::first-letter { text-transform: uppercase; }
+.odds-plot { position: relative; height: calc(var(--tall) * 15px + 12px); margin: 0 8px; border-bottom: 1px solid var(--ink); }
+.odds-pile { position: absolute; bottom: 3px; display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; transform: translateX(-50%); }
+.odds-dot { width: 13px; height: 13px; flex: none; border-radius: 50%; border: 1.5px solid var(--signal); background: var(--band95); transition: background-color var(--fast) var(--ease-out); }
+.odds-dot.on { background: var(--signal); }
+.odds-now, .odds-target { position: absolute; bottom: 0; width: 1px; pointer-events: none; }
+.odds-now { height: 6px; bottom: -6px; background: var(--muted); }
+.odds-target { top: 0; width: 2px; margin-left: -1px; background: var(--ink); }
+.odds-slider { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 32px; margin: 0; background: transparent; cursor: grab; touch-action: pan-y; }
+.odds-slider:active { cursor: grabbing; }
+.odds-slider::-webkit-slider-runnable-track { height: 3px; border-radius: 1px; background: var(--frame); }
+.odds-slider::-moz-range-track { height: 3px; border-radius: 1px; background: var(--frame); }
+.odds-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 22px; margin-top: -10px; border: 2px solid var(--surface); border-radius: 3px; background: var(--ink); }
+.odds-slider::-moz-range-thumb { width: 12px; height: 18px; border: 2px solid var(--surface); border-radius: 3px; background: var(--ink); }
+.odds-slider:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: var(--r-control); }
+.odds-ends { display: flex; justify-content: space-between; gap: 8px; }
+.odds-ends span:nth-child(2) { color: var(--ink); font-weight: 600; }
+@media (forced-colors: active) { .odds-dot.on { background: Highlight; } .odds-dot { background: Canvas; } }
+
+/* ---- lists that stay readable at every width ---- */
+.hero-in { max-width: 1560px; padding: 0 32px; }
+.fig-verdict { text-wrap: balance; }
+.sheet .th-sort { font-weight: inherit; }
+.sheet-grid table.tight .co-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-grid table.top-table .co-name { max-width: 116px; }
+.sheet-grid table.top-table :is(th, td):first-child { display: none; }
+@media (max-width: 899px) { .sheet table.top-table .co-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.sheet .hint-btn, .stamp.inline, .flag { font-size: 12px; }
+@media (max-width: 600px) {
+  .hero-in { padding: 0 16px; }
+  .sheet table.tight { font-size: 14px; }
+  .sheet table.tight :is(th, td) { padding-left: 5px; padding-right: 5px; }
+  .sheet table.tight .co-name, .sheet-grid table.tight .co-name { max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sheet table.top-table .co-name, .sheet-grid table.top-table .co-name { max-width: 88px; }
+}
+@media (max-width: 899px) { .hide-md { display: none; } }
+.sheet table.congress :is(th, td) { padding-left: 7px; padding-right: 7px; }
+@media (max-width: 600px) { .sheet table.congress :is(th, td) { padding-left: 4px; padding-right: 4px; font-size: 13px; } }
+@media (max-width: 600px) { .quote-dek.no-move { padding-right: 100px; } }
+@media (min-width: 601px) and (max-width: 1099px) { .index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* the header holds its loaded height while the quote is on its way, so the panels below don't jump */
+.quote.waiting .cert { min-height: 407px; }
+.quote.waiting .figures { min-height: 101px; }
+@media (min-width: 601px) and (max-width: 1099px) { .quote.waiting .cert { min-height: 330px; } }
+@media (max-width: 600px) { .quote.waiting .cert { min-height: 456px; } .quote.waiting .figures { min-height: 230px; } }
+
+/* the counterfoil: a perforated tear-off stub that closes every stock page */
+.stub { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 64px; padding: 32px 4px 8px; border-top: 2px dotted var(--frame); }
+.stub::before, .stub::after { content: ""; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 1px solid var(--frame); }
+.stub::before { left: -8px; }
+.stub::after { right: -8px; }
+.stub-seal { width: 96px; height: 96px; }
+.stub-title { margin: 0 0 6px; font: 600 24px/1.2 var(--display); letter-spacing: -.01em; color: var(--ink); font-variant-numeric: lining-nums proportional-nums; }
+.stub-sep { color: var(--muted); padding: 0 .15em; }
+.stub-line { margin: 0 0 20px; max-width: 62ch; color: var(--ink); font-variant-numeric: lining-nums proportional-nums; }
+.stub-src { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); font: 500 12px/1.5 var(--sans); }
+.stub-src dt { color: var(--muted); }
+.stub-src dd { margin: 0; color: var(--ink); font-weight: 600; }
+@media (max-width: 600px) {
+  .stub { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; margin-top: 48px; }
+  .stub-seal { width: 64px; height: 64px; }
+  .stub-title { font-size: 20px; }
+}
+
+/* Home's market news: one full-width panel, stories set in two columns from 1000px */
+@media (min-width: 1000px) {
+  .news-wide .list { columns: 2; column-gap: 48px; }
+  .news-wide .news-item { break-inside: avoid; }
+  .news-wide .list > li { padding: 0 0 20px; } /* no top padding anywhere, so both columns start on the same line */
 }

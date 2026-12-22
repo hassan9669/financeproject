@@ -116,9 +116,6 @@ export default function EarningsHistory({ financials, earnings, analyst, theme }
         <Segmented options={[["quarterly", "Quarterly"], ["annual", "Annual"]]} value={period} onChange={setPeriod} label="Period" />
       </div>
       {body}
-      <p className="note">
-        Beat or miss against the consensus EPS estimate covers the last 4 quarters.
-      </p>
 
       {reports.length > 0 && (
         <div className="scroll" style={{ marginTop: 24 }}>
@@ -128,7 +125,7 @@ export default function EarningsHistory({ financials, earnings, analyst, theme }
                 <th>Released</th>
                 <th className="hide-sm">Quarter</th>
                 <th className="r">EPS</th>
-                <th className="r">vs consensus</th>
+                <th className="r">Adjusted vs consensus</th>
                 <th className="r hide-sm">Revenue</th>
                 <th className="r">Next-session move</th>
               </tr>
@@ -147,8 +144,8 @@ export default function EarningsHistory({ financials, earnings, analyst, theme }
                       const s = surpriseFor(r.released, quarters);
                       if (!s) return <span className="muted">n/a</span>;
                       return (
-                        <span className={s.beat ? "up" : "bad"} title={`Adjusted EPS ${money(s.actual)} vs consensus ${money(s.estimate)}`}>
-                          {s.beat ? "Beat" : "Miss"} <span className="muted num">{money(s.estimate)}</span>
+                        <span className={s.beat ? "up" : "bad"}>
+                          {s.beat ? "Beat" : "Miss"} <span className="muted num nowrap">{money(s.actual)} vs {money(s.estimate)}</span>
                         </span>
                       );
                     })()}

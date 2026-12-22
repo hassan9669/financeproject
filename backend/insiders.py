@@ -104,7 +104,7 @@ def insiders(ticker: str, window: str = "90d") -> dict:
     forms = [f for f in sec.submissions(co["cik"]).get("filings", []) if f["form"] == "4" and f["filingDate"] >= since]
     truncated = len(forms) > MAX_FILINGS
     forms = forms[:MAX_FILINGS]
-    with ThreadPoolExecutor(max_workers=6) as pool:  # the shared limiter in sec.fetch keeps us under the SEC cap
+    with ThreadPoolExecutor(max_workers=6) as pool:  # the shared limiter in sec.fetch stays under the SEC cap
         rows = [row for batch in pool.map(lambda f: _filing(co["cik"], f), forms) for row in batch]
     rows = [r for r in rows if (r["date"] or "") >= since]
     rows.sort(key=lambda r: r["date"] or "", reverse=True)

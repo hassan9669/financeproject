@@ -57,7 +57,7 @@ function Movers() {
   );
 }
 
-// The week's reporters, first 8 by date, each with the move our earnings band expects on its first session after
+// The week's reporters, first 8 by date, each with the move the earnings band expects on its first session after
 const EARNINGS_SHOWN = 8;
 function Earnings() {
   const { data, error } = useData(paths.marketEarnings);
@@ -106,7 +106,7 @@ function Watchlist({ watchlist }) {
   if (!watchlist.list.length) {
     return (
       <Card className="sheet" title="Your watchlist">
-        <p className="muted small rail-empty">Save stocks with the Watchlist button on any stock page to keep them here.</p>
+        <p className="muted small rail-empty">Save stocks from any stock page.</p>
       </Card>
     );
   }

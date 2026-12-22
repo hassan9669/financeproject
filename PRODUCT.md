@@ -42,7 +42,7 @@ the price is likely to go and how often that has held. Every figure carries its 
   tier (calendar, recommendation trends, news), Alpaca options (indicative feed).
 - Not available: consensus estimates history, price targets, retail sentiment feeds, intraday futures.
 - Up and down always carry an arrow, never colour alone.
-- Planned, not built: a news sentiment model of our own (no FinBERT) and a pre-earnings model. Unbuilt features are
+- Planned, not built: an in-house news sentiment model (no FinBERT) and a pre-earnings model. Unbuilt features are
   not shown on screen.
 
 ## Evidence on Hand

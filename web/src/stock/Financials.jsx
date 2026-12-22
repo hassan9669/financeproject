@@ -88,7 +88,7 @@ function AltmanCard({ z, classified }) {
     <Card className="sheet" title="Altman Z-score">
       {!z ? (
         <p className="muted small">
-          {classified ? "Not enough balance sheet data to compute." : "Not meaningful for banks and insurers, which don't report current assets and liabilities."}
+          {classified ? "Not enough balance sheet data to compute." : "Not meaningful for banks and insurers."}
         </p>
       ) : (
         <>
@@ -108,10 +108,6 @@ function AltmanCard({ z, classified }) {
             <span style={{ left: `${(2.99 / 6) * 100}%` }}>2.99</span>
             <span style={{ right: 0 }}>6+</span>
           </div>
-          <p className="note">
-            Bankruptcy-risk score from working capital, retained earnings, operating profit, market value and sales, each
-            scaled by assets. Below 1.81 has historically flagged distress within two years. Built for industrial companies.
-          </p>
         </>
       )}
     </Card>
@@ -215,20 +211,20 @@ function TrendChart({ years, keys, theme, height = 220 }) {
   );
 }
 
-function RatioCard({ years }) {
+function RatioCard({ years, classified }) {
   const [explain, setExplain] = useState(false);
   return (
     <Card className="sheet wide sheet-gap" title="Ratios over time" action={
       <button type="button" className="ghost" aria-pressed={explain} onClick={() => setExplain(!explain)}>
-        {explain ? "Hide definitions" : "Show what each ratio means"}
+        {explain ? "Hide definitions" : "Definitions"}
       </button>
     }>
-      <RatioTable years={years} explain={explain} />
+      <RatioTable years={years} classified={classified} explain={explain} />
     </Card>
   );
 }
 
-function RatioTable({ years, explain }) {
+function RatioTable({ years, classified, explain }) {
   const last = years.at(-1);
   return (
     <div className="scroll">
@@ -250,7 +246,7 @@ function RatioTable({ years, explain }) {
                   {explain && hint && <div className="muted small" style={{ maxWidth: "36em", whiteSpace: "normal" }}>{hint}</div>}
                 </td>
                 {years.map((y) => <td key={y.label} className="r num">{y[k] != null ? fmt(y[k]) : <span className="muted">n/a</span>}</td>)}
-                <td>{flag && last[k] != null && <Flag level={flag(last[k])} />}</td>
+                <td>{flag && last[k] != null && (classified || !CASH_RATIOS.has(k)) && <Flag level={flag(last[k])} />}</td>
               </tr>
             )),
           ])}
@@ -331,13 +327,16 @@ function RiskFactors({ ticker }) {
   );
 }
 
+// Lending and deposits run through a bank's operating cash flow, so good/bad marks on these ratios mislead there
+const CASH_RATIOS = new Set(["fcf_margin", "cash_conversion"]);
+
 // Plain-language list of what stands out in the latest year
-function Highlights({ years, z, f }) {
+function Highlights({ years, z, f, classified }) {
   const y = years.at(-1);
   const out = [];
   for (const [, rows] of RATIOS) {
     for (const [k, label, fmt, , flag] of rows) {
-      const level = flag && y[k] != null ? flag(y[k]) : undefined;
+      const level = flag && y[k] != null && (classified || !CASH_RATIOS.has(k)) ? flag(y[k]) : undefined;
       if (level) out.push([level, `${label} ${fmt(y[k])}`]);
     }
   }
@@ -378,12 +377,12 @@ export default function Financials({ ticker, theme }) {
     <>
       {!data.classified && (
         <p className="split-note lead-note">
-          {companyName(data.name)} reports like a bank or insurer (no current assets or liabilities), so liquidity ratios, the Altman Z
-          and Piotroski scores don't apply, and cash-flow figures move with deposits and loans rather than operations.
+          {companyName(data.name)} reports no current assets or liabilities, so liquidity ratios, the Altman Z and
+          Piotroski scores don't apply.
         </p>
       )}
       <div className="sheet-grid three pack">
-        <Highlights years={years} z={data.altman_z} f={data.piotroski} />
+        <Highlights years={years} classified={data.classified} z={data.altman_z} f={data.piotroski} />
         <AltmanCard z={data.altman_z} classified={data.classified} />
         <PiotroskiCard f={data.piotroski} classified={data.classified} />
       </div>
@@ -399,7 +398,7 @@ export default function Financials({ ticker, theme }) {
         </Card>
       </div>
 
-      <RatioCard years={years} />
+      <RatioCard years={years} classified={data.classified} />
       <Statements years={years} />
       <RiskFactors ticker={ticker} />
     </>

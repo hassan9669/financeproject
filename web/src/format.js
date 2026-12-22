@@ -47,6 +47,7 @@ export function timeAgo(iso) {
 // SEC names arrive as filed: "KOHLS Corp", "ABERCROMBIE & FITCH CO /DE/". Drop the state-of-incorporation tag and
 // set all-caps names in title case, keeping short acronyms (IBM, AMD, AT&T) and suffixes like Inc., Corp. readable.
 const KEEP_CAPS = /^(?:[A-Z]{1,3}|[A-Z]+&[A-Z]+|[A-Z]\.[A-Z.]+|(?=\w*\d)\w+)$/;
+const BRANDS = { JPMORGAN: "JPMorgan", SPDR: "SPDR", ISHARES: "iShares", ELI: "Eli" }; // names title case gets wrong
 const SMALL = new Set(["INC", "INC.", "CO", "CO.", "CORP", "CORP.", "LTD", "LTD.", "THE", "AND", "OF", "FOR", "NEW", "ONE", "TWO", "BIG", "WEB"]);
 export function companyName(name) {
   if (!name) return name;
@@ -55,6 +56,7 @@ export function companyName(name) {
   return n
     .split(/(\s+)/)
     .map((w) => {
+      if (BRANDS[w]) return BRANDS[w];
       if (/^\s+$/.test(w) || (KEEP_CAPS.test(w.replace(/[,.]$/, "")) && !SMALL.has(w.replace(/,$/, "")))) return w;
       return w.charAt(0) + w.slice(1).toLowerCase();
     })

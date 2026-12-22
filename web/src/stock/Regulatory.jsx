@@ -40,12 +40,11 @@ export function Segments({ ticker }) {
           </div>
         ))}
       </div>
-      <p className="note">
+      {(current.others > 0 || current.overlaps || current.partial) && <p className="note">
         {current.others > 0 && `${current.others} smaller line${current.others === 1 ? "" : "s"} not shown. `}
         {current.overlaps && "Some lines overlap (the filing lists groups and their parts). "}
-        {current.partial && "These lines cover only part of revenue. "}
-        Growth is against the prior fiscal year.
-      </p>
+        {current.partial && "These lines cover only part of revenue."}
+      </p>}
     </div>
   );
 }
@@ -199,7 +198,7 @@ export function PoliticalRisk({ ticker, profile }) {
         <p>{theme.text}</p>
         {c && (
           <p>
-            On record for {name}: {plural(c.congress, "bill or hearing")} in Congress and{" "}
+            On record for {name}: {c.congress === 1 ? "1 bill or hearing" : `${c.congress} bills or hearings`} in Congress and{" "}
             {plural(c.enforcement, "enforcement action")} over the last five years
             {latest ? <>, most recently <a href={latest.url} target="_blank" rel="noreferrer">{latest.title}</a> ({fmtDate(latest.date)})</> : ""}.
           </p>

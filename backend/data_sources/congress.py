@@ -1,7 +1,7 @@
 """Stock trades by members of Congress, from House Periodic Transaction Reports (PTRs).
 
 The House Clerk publishes a yearly index of every disclosure (a zip holding an XML file); each PTR is a PDF. Filings
-made electronically have a text layer we parse; paper filings are scanned images and are recorded as "paper" with
+made electronically have a text layer that is parsed; paper filings are scanned images and are recorded as "paper" with
 no trades. Party comes from the public congress-legislators dataset (current members only).
 
 Senate PTRs are not included: the Senate search site requires accepting its terms of use first.

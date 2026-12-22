@@ -60,7 +60,7 @@ function News({ ticker, theme }) {
   if (!data) return <Card className="sheet" title="News coverage"><Loading error={error} /></Card>;
   const days = perDay(data.items);
   return (
-    <Card className="sheet" title="News coverage">
+    <Card className="sheet" title="News coverage" action={<span className="muted small">Stories per day</span>}>
       {days.length > 1 && (
         <div style={{ height: 120 }}>
           <ResponsiveContainer width="100%" height="100%">
@@ -76,9 +76,6 @@ function News({ ticker, theme }) {
           </ResponsiveContainer>
         </div>
       )}
-      <p className="note">
-        Articles per day for the latest {data.items.length} stories mentioning {ticker}.
-      </p>
       {data.items.length ? (
         <>
           <SourceFilter items={data.items} source={source} onPick={(s) => { setSource(s); setLimit(15); }} />
@@ -96,7 +93,7 @@ function News({ ticker, theme }) {
   );
 }
 
-// Tone of the latest 8-Ks from our own model (trained on how stocks reacted to 8-K wording, 2016-2021; validated on
+// Tone of the latest 8-Ks from the site's own model (trained on how stocks reacted to 8-K wording, 2016-2021; validated on
 // 2022-2026 non-earnings filings). Earnings releases are not scored: their move is about the numbers, not the words.
 const toneClass = (lean) => (lean === "Positive" ? "up" : lean === "Negative" ? "down" : "");
 function Lean({ lean, className = "" }) {

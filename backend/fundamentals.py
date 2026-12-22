@@ -84,13 +84,21 @@ def family(exchange: str, q: str = "", page: int = 1, size: int = 50) -> dict:
 # ---- profile and filings ------------------------------------------------------------------------------
 
 
+# An exchange-traded fund files with the SEC as a trust or investment company: no industry code, and a name that says
+# what it is. It has no earnings, insiders or Congress trades of its own, so the website gives it a fund page instead.
+FUND_NAME = re.compile(r"\b(ETF|ETFS|TRUST|FUNDS?|ISHARES|SPDR|PORTFOLIOS?|INDEX)\b", re.I)
+
+
 def profile(ticker: str) -> dict:
     co = lookup(ticker)
     p = sec.submissions(co["cik"]).get("profile", {})
+    name = p.get("name") or co["name"]
+    fund = not str(p.get("sic") or "").isdigit() and bool(FUND_NAME.search(name or ""))
     return {
+        "kind": "fund" if fund else "company",
         "ticker": ticker.upper(),
         "cik": co["cik"],
-        "name": p.get("name") or co["name"],
+        "name": name,
         "exchange": co["exchange"],
         "industry": (p.get("sicDescription") or "").title() or None,
         "sic": int(p["sic"]) if str(p.get("sic") or "").isdigit() else None,

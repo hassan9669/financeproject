@@ -77,7 +77,7 @@ export default function AlertsPanel({ ticker, price }) {
             </ul>
           ) : (
             <p className="muted small" style={{ margin: "8px 0 0" }}>
-              Checked every 30 seconds while this site is open in a tab. Each rule fires once.
+              Alerts only fire while the site is open.
             </p>
           )}
         </div>

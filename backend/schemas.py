@@ -58,4 +58,6 @@ class Quote(BaseModel):
     session: date
     as_of: date
     trade_time: datetime | None
+    opens: datetime
+    closes: datetime
     extended: Extended | None

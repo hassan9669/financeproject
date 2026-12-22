@@ -41,3 +41,26 @@ def test_earnings_week(monkeypatch):
     rows = client(monkeypatch).get("/market/earnings").json()["rows"]
     assert [r["ticker"] for r in rows] == ["TINY", "AAPL"]  # date order
     assert rows[0]["hour"] is None and rows[0]["revenue_estimate"] is None  # Finnhub's 0 means no estimate
+
+
+def test_earnings_week_lists_each_report_once(monkeypatch):
+    from backend.data_sources import finnhub
+
+    rows = [
+        {"symbol": "MSS", "date": "2026-12-21", "epsEstimate": e, "revenueEstimate": r}
+        for e, r in ((0.2, 22), (0.6, 26))
+    ]
+    monkeypatch.setattr(finnhub, "_get", lambda *a, **k: {"earningsCalendar": rows})
+    monkeypatch.setattr(finnhub, "cached", lambda key, ttl, build: build())
+    got = finnhub.earnings_week()["rows"]
+    assert [(r["ticker"], r["revenue_estimate"]) for r in got] == [("MSS", 26)]
+
+
+def test_earnings_week_leaves_out_reports_without_estimates(monkeypatch):
+    rows = [
+        {"symbol": "FUND", "date": "2026-12-21", "epsEstimate": None, "revenueEstimate": 0},
+        {"symbol": "AAPL", "date": "2026-12-21", "epsEstimate": 2.9, "revenueEstimate": 155e9},
+    ]
+    monkeypatch.setitem(FAKE, "/calendar/earnings", {"earningsCalendar": rows})
+    got = client(monkeypatch).get("/market/earnings").json()["rows"]
+    assert [r["ticker"] for r in got] == ["AAPL"]

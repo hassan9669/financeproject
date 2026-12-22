@@ -16,13 +16,14 @@ function Fig({ value, loading, signal = false }) {
   return loading ? <Pending /> : <span className="muted">n/a</span>;
 }
 
-// The next 7 days' biggest reporters by expected revenue (Finnhub calendar), grouped by day, each with the move our
+// The next 7 days' biggest reporters by expected revenue (Finnhub calendar), grouped by day, each with the move the
 // earnings band expects on the first session after the release and the stock's average past earnings-day move
 export function EarningsWeek({ tall = false, action, title = "Earnings, next 7 days", className = "" }) {
   const { data, error } = useData(paths.marketEarnings);
-  const moves = useStockRows(data ? data.rows.map((r) => r.ticker.toUpperCase()) : []);
+  const shown = tall ? (data?.rows ?? []) : (data?.rows ?? []).slice(0, 8);
+  const moves = useStockRows(shown.map((r) => r.ticker.toUpperCase()));
   const days = [];
-  for (const r of data?.rows ?? []) {
+  for (const r of shown) {
     if (days.at(-1)?.date !== r.date) days.push({ date: r.date, rows: [] });
     days.at(-1).rows.push(r);
   }
@@ -35,8 +36,8 @@ export function EarningsWeek({ tall = false, action, title = "Earnings, next 7 d
         <Loading height={210} error={error} />
       ) : data.rows.length ? (
         <>
-          <div className="scroll" style={{ maxHeight: tall ? "none" : 560, overflowY: "auto" }}>
-            <table className={data.rows.length > 12 ? "tight long" : "tight"}>
+          <div className="scroll">
+            <table className={shown.length > 12 ? "tight long" : "tight"}>
               <thead>
                 <tr>
                   <th>Company</th>
@@ -59,7 +60,7 @@ export function EarningsWeek({ tall = false, action, title = "Earnings, next 7 d
                         <td>
                           <Link to={stockPath(r.ticker)} className="co-link">
                             <strong>{r.ticker}</strong>
-                            {r.name && <span className="muted small co-name">{companyName(r.name)}</span>}
+                            {r.name && <span className="muted small co-name" title={companyName(r.name)}>{companyName(r.name)}</span>}
                           </Link>
                         </td>
                         <td className="small">{r.hour ? HOUR[r.hour] : <span className="muted">Not set</span>}</td>
@@ -82,12 +83,20 @@ export function EarningsWeek({ tall = false, action, title = "Earnings, next 7 d
   );
 }
 
+// Today's move as a multiple of the stock's own expected move, so a list can be read by surprise
+const vsNormal = (change, usual) => (change != null && usual ? Math.abs(change) / 100 / usual : null);
+
+function Times({ value, loading }) {
+  if (value == null) return loading ? <Pending w="2.5em" /> : <span className="muted">n/a</span>;
+  return value >= 1.5 ? <strong>{value.toFixed(1)}×</strong> : <span>{value.toFixed(1)}×</span>;
+}
+
 // Most traded today, each with the model's expected move for its next close
 export function TopTable({ rows: ranked, extra }) {
   const moves = useStockRows(ranked.map((r) => r.ticker));
   const withRank = ranked.map((r, i) => {
     const move = moves.rows.get(r.ticker);
-    return { ...r, rank: i + 1, move, expected: move?.expected_move };
+    return { ...r, rank: i + 1, move, expected: move?.expected_move, vs: vsNormal(r.change_pct, move?.usual_move) };
   });
   const [rows, sortBy] = useSort(withRank, {
     rank: (r) => r.rank,
@@ -95,10 +104,11 @@ export function TopTable({ rows: ranked, extra }) {
     price: (r) => r.price,
     change: (r) => r.change_pct,
     expected: (r) => r.expected ?? -1,
+    vs: (r) => r.vs,
   });
   return (
     <div className="scroll">
-      <table className="tight">
+      <table className="tight top-table">
         <thead>
           <tr>
             <SortTh {...sortBy} col="rank" className="hide-sm" text>#</SortTh>
@@ -106,6 +116,7 @@ export function TopTable({ rows: ranked, extra }) {
             {extra?.head}
             <SortTh {...sortBy} col="price" className="r">Price</SortTh>
             <SortTh {...sortBy} col="change" className="r">Today</SortTh>
+            <SortTh {...sortBy} col="vs" className="r hide-sm">Vs normal</SortTh>
             <SortTh {...sortBy} col="expected" className="r">Expected move</SortTh>
           </tr>
         </thead>
@@ -116,12 +127,13 @@ export function TopTable({ rows: ranked, extra }) {
               <td>
                 <Link to={stockPath(r.ticker)} className="co-link">
                   <strong>{r.ticker}</strong>
-                  <span className="muted small co-name">{companyName(r.name)}</span>
+                  <span className="muted small co-name" title={companyName(r.name)}>{companyName(r.name)}</span>
                 </Link>
               </td>
               {extra?.cell(r)}
               <td className="r num">{money(r.price)}</td>
               <td className="r"><Move percent={r.change_pct} /></td>
+              <td className="r num hide-sm"><Times value={r.vs} loading={moves.loading} /></td>
               <td className="r num em"><Fig value={plusMinus(r.expected)} loading={moves.loading} signal /></td>
             </tr>
           ))}
@@ -137,27 +149,23 @@ const daysUntil = (d) => Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(n
 // Your saved stocks with what the site is for: today's move, the model's expected move and the next earnings
 function WatchlistTable({ watchlist }) {
   const { data, error } = usePoll(paths.watchlist(watchlist.list), marketEvery);
-  const rows = (data?.rows ?? []).map((r) => ({ ...r, days: r.next_earnings ? daysUntil(r.next_earnings) : null }));
+  const rows = (data?.rows ?? []).map((r) => ({
+    ...r,
+    days: r.next_earnings ? daysUntil(r.next_earnings) : null,
+    vs: vsNormal(r.change_pct, r.usual_move),
+  }));
   const [sorted, sortBy] = useSort(rows, {
     ticker: (r) => r.ticker,
     price: (r) => r.price,
     change: (r) => r.change_pct,
+    vs: (r) => r.vs,
     move: (r) => r.expected_move,
     earnings: (r) => (r.days != null && r.days >= 0 ? -r.days : null), // first click: soonest first
     avg: (r) => r.avg_earnings_move,
   });
-  if (!watchlist.list.length) {
-    return (
-      <Card title="Your watchlist" className="sheet">
-        <p className="muted" style={{ margin: 0 }}>
-          Save stocks with the Watchlist button on any stock page. They show up here with today&apos;s expected move
-          and their next earnings date.
-        </p>
-      </Card>
-    );
-  }
+  if (!watchlist.list.length) return null;
   return (
-    <Card title="Your watchlist" className="sheet" action={<span className="muted small">Expected move: the model&apos;s 68% range for the next close</span>}>
+    <Card title="Your watchlist" className="sheet">
       {!data ? (
         <Loading height={60 + watchlist.list.length * 40} error={error} />
       ) : (
@@ -168,6 +176,7 @@ function WatchlistTable({ watchlist }) {
                 <SortTh {...sortBy} col="ticker" text>Stock</SortTh>
                 <SortTh {...sortBy} col="price" className="r">Price</SortTh>
                 <SortTh {...sortBy} col="change" className="r">Today</SortTh>
+                <SortTh {...sortBy} col="vs" className="r">Vs normal</SortTh>
                 <SortTh {...sortBy} col="move" className="r">Expected move</SortTh>
                 <SortTh {...sortBy} col="earnings" className="r">Next earnings</SortTh>
                 <SortTh {...sortBy} col="avg" className="r hide-sm">Avg earnings move</SortTh>
@@ -178,11 +187,12 @@ function WatchlistTable({ watchlist }) {
                 <tr key={r.ticker}>
                   <td><Link to={stockPath(r.ticker)} className="co-link"><strong>{r.ticker}</strong></Link></td>
                   {r.error ? (
-                    <td colSpan={5} className="muted small">{r.error}</td>
+                    <td colSpan={6} className="muted small">{r.error}</td>
                   ) : (
                     <>
                       <td className="r num">{money(r.price)}</td>
                       <td className="r"><Move percent={r.change_pct} digits={2} /></td>
+                      <td className="r num"><Times value={r.vs} /></td>
                       <td className="r num em">{r.expected_move != null ? <span className="signal">±{(r.expected_move * 100).toFixed(1)}%</span> : <span className="muted">n/a</span>}</td>
                       <td className="r num">
                         {r.next_earnings ? (
@@ -244,8 +254,9 @@ export default function Home({ watchlist }) {
           <EarningsWeek className="sheet" action={<Link to="/earnings">Full week</Link>} />
         </div>
 
-        <Card title="Market news" className="sheet sheet-gap">
-          {news.data ? <NewsList items={news.data.items} limit={12} /> : <Loading error={news.error} />}
+        {/* full width in two columns, so neither column above trails a long empty strip */}
+        <Card title="Market news" className="sheet sheet-gap news-wide">
+          {news.data ? <NewsList items={news.data.items} limit={8} /> : <Loading error={news.error} />}
         </Card>
 
       </main>

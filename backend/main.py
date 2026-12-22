@@ -84,6 +84,12 @@ def bands(ticker: Ticker, md: Market) -> dict:
     return _serve(market.bands, md, ticker)
 
 
+@app.get("/record/{ticker}")
+def forecast_record(ticker: Ticker, md: Market) -> dict:
+    """How often this stock's expected ranges have held over the last year."""
+    return _serve(market.record, md, ticker)
+
+
 @app.get("/quote/{ticker}", response_model=Quote)
 def quote(ticker: Ticker, md: Market) -> dict:
     return _serve(market.quote, md, ticker)
@@ -144,7 +150,7 @@ def company_guidance(ticker: Ticker) -> dict:
 
 @app.get("/filing-tone/{ticker}")
 def company_filing_tone(ticker: Ticker) -> dict:
-    """Tone of the latest 8-Ks from our own reaction-trained model; earnings releases are listed but not scored."""
+    """Tone of the latest 8-Ks from a reaction-trained model; earnings releases are listed, not scored."""
     return _serve(filing_tone.filing_tone, ticker)
 
 

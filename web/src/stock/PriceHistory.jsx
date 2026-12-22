@@ -16,7 +16,7 @@ import { money } from "../format.js";
 import { MeasureLabel, hasSpan, spanColor, useMeasure } from "../components/measure.jsx";
 import { PALETTE } from "../theme.js";
 import { useIntro } from "../motion.js";
-import CompareChart, { BENCHMARKS, benchName } from "./CompareChart.jsx";
+import CompareChart, { BENCHMARKS } from "./CompareChart.jsx";
 
 const RANGES = ["1D", "5D", "1M", "6M", "1Y", "5Y"];
 const INTRADAY = new Set(["1D", "5D"]);
@@ -68,15 +68,22 @@ function intradayRows(hist, quote) {
   return rows;
 }
 
+// tight padded domain with round ticks inside it only, so no stray label sits at the padded edge
 function yDomain(values) {
   const v = values.filter((x) => x != null && Number.isFinite(x));
   const min = Math.min(...v);
   const max = Math.max(...v);
   const pad = (max - min) * 0.06 || max * 0.005;
-  return [min - pad, max + pad];
+  const [lo, hi] = [min - pad, max + pad];
+  const raw = (hi - lo) / 6;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((k) => k * mag).find((s) => s >= raw);
+  const ticks = [];
+  for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(+t.toFixed(6));
+  return { domain: [lo, hi], ticks };
 }
 
-const yTick = (v) => (v >= 1000 ? `$${Math.round(v).toLocaleString("en-US")}` : `$${v.toFixed(v < 10 ? 2 : 0)}`);
+const yTick = (v) => (v >= 1000 && Number.isInteger(v) ? `$${v.toLocaleString("en-US")}` : `$${v.toFixed(v < 10 || !Number.isInteger(v) ? 2 : 0)}`);
 
 // ---- tooltip -------------------------------------------------------------------------------------------
 
@@ -193,7 +200,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
       // the 1-day band is the expected range for this session's close, when this session is the one it forecasts
       const todayBand = b && b.sessions[0] === s.date && show.d1 ? b["1d"] : null;
       const prev = quote?.session === s.date ? quote.prev_close : null;
-      const domain = yDomain([
+      const { domain, ticks: yTicks } = yDomain([
         ...rows.map((r) => r.close),
         prev,
         ...(todayBand ? (show.p95 ? todayBand["95"] : show.p68 ? todayBand["68"] : []) : []),
@@ -205,7 +212,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           {grid}
           <XAxis dataKey="x" type="number" scale="time" domain={[open, close]} ticks={ticks}
             tickFormatter={(t) => timeET.format(t)} {...axis} />
-          <YAxis domain={domain} width={64} tickFormatter={yTick} {...axis} allowDataOverflow />
+          <YAxis domain={domain} ticks={yTicks} width={64} tickFormatter={yTick} {...axis} allowDataOverflow />
           {todayBand && show.p95 && <ReferenceArea y1={todayBand["95"][0]} y2={todayBand["95"][1]} fill={C.accent} fillOpacity={0.08} stroke={C.accent} strokeOpacity={0.4} strokeDasharray="3 3" />}
           {todayBand && show.p68 && <ReferenceArea y1={todayBand["68"][0]} y2={todayBand["68"][1]} fill={C.accent} fillOpacity={0.2} stroke={C.accent} strokeOpacity={0.75} />}
           {prev != null && (
@@ -227,7 +234,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           {grid}
           <XAxis dataKey="i" type="number" domain={[0, Math.max(rows.length - 1, 1)]} ticks={ticks}
             tickFormatter={(i) => (rows[i] ? dayET.format(rows[i].x) : "")} {...axis} />
-          <YAxis domain={yDomain(rows.map((r) => r.close))} width={64} tickFormatter={yTick} {...axis} />
+          <YAxis {...yDomain(rows.map((r) => r.close))} width={64} tickFormatter={yTick} {...axis} />
           {shade("i")}
           {tip("5D")}
           {line()}
@@ -236,7 +243,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
     } else {
       const rows = dailyRows(h, quote, b, show);
       const hi = show.p95 ? "95" : "68";
-      const domain = yDomain(rows.flatMap((r) => [r.close, r[`lo${hi}`], r[`lo${hi}`] != null ? r[`lo${hi}`] + r[`w${hi}`] : null]));
+      const { domain, ticks: yTicks } = yDomain(rows.flatMap((r) => [r.close, r[`lo${hi}`], r[`lo${hi}`] != null ? r[`lo${hi}`] + r[`w${hi}`] : null]));
       // stacked: the transparent base area's top edge is the band's low end, the width area's top edge its high end
       const area = (key, stack, fill, edge) => (
         <Area type="monotone" className="fan" dataKey={key} stackId={stack} fill={fill} fillOpacity={1} connectNulls
@@ -248,7 +255,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
         <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...measure(rows)}>
           {grid}
           <XAxis dataKey="t" tickFormatter={range === "5Y" || range === "1Y" ? shortMonth : shortDay} minTickGap={48} {...axis} />
-          <YAxis domain={domain} width={64} tickFormatter={yTick} {...axis} allowDataOverflow />
+          <YAxis domain={domain} ticks={yTicks} width={64} tickFormatter={yTick} {...axis} allowDataOverflow />
           {tip("daily")}
           {show.p95 && area("lo95", "a", "transparent", "95")}
           {show.p95 && area("w95", "a", `url(#${wash}h95)`, "95")}
@@ -305,12 +312,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
       </div>
       )}
 
-      {cmp ? (
-        <p className="muted chart-note">
-          Both lines start at 0% on the first day they share; the gap between them is how far {ticker} has run ahead of or
-          behind {benchName(cmp)}. Expected-move bands are hidden while comparing.
-        </p>
-      ) : (
+      {!cmp && (
       <>
       {!bandControlsOff && !bands.error && (
         <div className="controls band-controls">
@@ -333,17 +335,7 @@ export default function PriceHistory({ ticker, quote, live, asOf, bands, theme }
           />
         </div>
       )}
-      <p className="muted chart-note">
-        {bands.error
-          ? `No expected-move band: ${bands.error.message}.`
-          : noDayBand
-            ? `Click, hold and drag across the chart to measure the move between two points. No band on this chart: the session has closed and the model now forecasts ${fmtDate(b.sessions[0], { month: "short", day: "numeric" })}. Switch to a daily range to see it.`
-            : range === "1D"
-            ? "Click, hold and drag across the chart to measure the move between two points. Shaded: where today's close is expected to land. The price closes inside the 68% band about 2 days in 3, and inside the 95% band about 19 in 20."
-            : bandsOff
-              ? "Bands show on the 1D and daily ranges."
-              : "Click, hold and drag across the chart to measure the move between two points. Shaded fan: expected range over the next session and the next 5 sessions. It shows how big a move is likely, not which direction."}
-      </p>
+      {bands.error && <p className="muted chart-note">No expected-move band: {bands.error.message}.</p>}
       </>
       )}
     </Card>

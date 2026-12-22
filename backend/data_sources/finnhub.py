@@ -106,10 +106,14 @@ def earnings_week() -> dict:
     def build():
         rows = _get("/calendar/earnings", **{"from": start.isoformat()}, to=end.isoformat()).get("earningsCalendar")
         rows = [_calendar_row(r) for r in rows or []]
-        rows = sorted(rows, key=lambda r: r["revenue_estimate"] or 0, reverse=True)[:CALENDAR_ROWS]
+        # closed-end funds and shells with no estimates crowd out the companies people look for
+        rows = [r for r in rows if r["eps_estimate"] is not None or r["revenue_estimate"]] or rows
+        rows = sorted(rows, key=lambda r: r["revenue_estimate"] or 0, reverse=True)
+        # Finnhub sometimes lists one report twice with different estimates: keep the one sorted first
+        rows = list({(r["ticker"], r["date"]): r for r in reversed(rows)}.values())[::-1][:CALENDAR_ROWS]
         return {"from": start.isoformat(), "to": end.isoformat(), "rows": sorted(rows, key=lambda r: r["date"])}
 
-    return cached(f"finnhub:calendar:{start.isoformat()}", TTL, build)
+    return cached(f"finnhub:calendar2:{start.isoformat()}", TTL, build)
 
 
 NEWS_TTL = 10 * 60
