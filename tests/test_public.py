@@ -94,6 +94,22 @@ def test_a_clean_split_without_share_counts_still_counts():
     assert split_case([400, 100, 101], ratio=None) == pytest.approx([100, 100, 101])
 
 
+def test_a_spin_off_is_not_a_fall():
+    a = (
+        pd.Series([80.0, 20.0, 21.0]),
+        pd.Series(["A"] * 3),
+        pd.Series(pd.to_datetime(["2026-01-05", "2026-01-06", "2026-01-07"])),
+    )
+    same = lambda before, after: 1.0  # noqa: E731
+    assert sec_prices.adjust_checked(*a, "X", same).tolist() == [80, 20, 21]
+    assert sec_prices.adjust_checked(*a, "X", same, lambda *_: True).tolist() == pytest.approx([20, 20, 21])
+
+
+def test_a_placeholder_first_price_is_dropped():
+    new = pd.DataFrame({"date": pd.to_datetime(["2026-01-05", "2026-01-06"]), "cusip": "A", "price": [0.01, 50.0]})
+    assert job.join(None, new)[1] == [50.0]
+
+
 def test_known_split():
     assert split_case([755, 94], None, "SNDK", ("2026-11-19", "2026-11-20"))[0] == pytest.approx(755 / 8)
 

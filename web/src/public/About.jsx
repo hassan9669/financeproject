@@ -4,7 +4,7 @@ const CONTACT = import.meta.env.VITE_CONTACT_EMAIL;
 const A = ({ href, children }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>;
 
 const SOURCES = [
-  ["Closing prices", <>SEC <A href="https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data">fails-to-deliver data</A>, which lists closing prices two to six weeks late and not for every stock every day. Splits are adjusted for here; dividends and spin-offs are not.</>],
+  ["Closing prices", <>SEC <A href="https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data">fails-to-deliver data</A>, which lists closing prices two to six weeks late and not for every stock every day. Splits and the largest spin-offs are adjusted for here; dividends and smaller spin-offs are not.</>],
   ["Financials, filings, insider trades", <>SEC <A href="https://www.sec.gov/edgar">EDGAR</A></>],
   ["Big holders", <>SEC <A href="https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets">Form 13F data sets</A>, reported once a quarter</>],
   ["Index companies", "Holdings that iShares Core S&P 500 ETF, Invesco QQQ Trust and SPDR Dow Jones Industrial Average ETF report to the SEC"],

@@ -25,4 +25,7 @@
 }
 
 .nowrap { white-space: nowrap; }
-.sheet table.tight td.amount { white-space: normal; min-width: 72px; font-size: 13px; }
+.sheet table.tight td.amount { white-space: normal; min-width: 60px; font-size: 13px; }
+.sheet-grid table.tight .co-name { max-width: 128px; }
+/* a see-through frame turns opaque white when its colour scheme differs from the page inside it */
+.live-box iframe { color-scheme: light; }

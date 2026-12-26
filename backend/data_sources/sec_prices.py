@@ -25,7 +25,10 @@ REVERSE_MIN = math.log(1.7)
 SHARES = "https://data.sec.gov/api/xbrl/frames/dei/EntityCommonStockSharesOutstanding/shares/CY{}Q{}I.json"
 SHARES_DAYS = 200  # a share count this far from the price jump still counts as before or after it
 # splits whose size the price alone gets wrong and no share count covers yet: (symbol, first session after) -> ratio
-KNOWN_SPLITS = {("SNDK", "2026-11-20"): 8}
+KNOWN_SPLITS = {("SNDK", "2026-11-20"): 8, ("MSTR", "2024-08-08"): 10}
+# A fall this large (23%) with an 8-K item 2.01 that week is a spin-off: right 5 times of 5 on index stocks since 2021.
+# Between 12% and 23% it was wrong as often as right, so smaller spin-offs stay unadjusted.
+SPIN_OFF_FALL = -0.26
 
 
 def files() -> dict[str, str]:
@@ -136,8 +139,16 @@ def checked_factor(log_jump: float, new_cusip: bool, share_ratio) -> float:
     return 1 / ratio if near else 1.0
 
 
-def adjust_checked(closes: pd.Series, cusips: pd.Series, dates: pd.Series, symbol: str, share_ratio) -> pd.Series:
-    """adjust_splits with every candidate split checked by `share_ratio(day before, day after)`."""
+def adjust_checked(
+    closes: pd.Series,
+    cusips: pd.Series,
+    dates: pd.Series,
+    symbol: str,
+    share_ratio,
+    spun_off=lambda before, after: False,
+) -> pd.Series:
+    """adjust_splits with every candidate split checked by `share_ratio(day before, day after)`. After a spin-off the
+    earlier closes are restated to the level after it, which counts that day as no move."""
     if closes.empty:
         return closes
     jump = np.diff(np.log(closes.to_numpy(dtype=float)), prepend=np.nan)
@@ -148,5 +159,7 @@ def adjust_checked(closes: pd.Series, cusips: pd.Series, dates: pd.Series, symbo
             factors[i] = 1 / known
         elif abs(jump[i]) >= 0.25:
             factors[i] = checked_factor(jump[i], c[i] != c[i - 1], lambda i=i: share_ratio(d[i - 1], d[i]))
+            if factors[i] == 1 and jump[i] <= SPIN_OFF_FALL and spun_off(d[i - 1], d[i]):
+                factors[i] = math.exp(jump[i])
     after = np.r_[np.cumprod(factors[::-1])[::-1][1:], 1.0]
     return closes * after

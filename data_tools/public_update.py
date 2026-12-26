@@ -73,7 +73,16 @@ def half_month(half: str, url: str) -> pd.DataFrame:
     return df[["symbol", "date", "cusip", "price"]]
 
 
-def join(old: dict | None, new: pd.DataFrame, symbol: str = "", share_ratio=lambda before, after: None) -> tuple:
+def disposal(cik: int, before: pd.Timestamp, after: pd.Timestamp) -> bool:
+    """Whether the company filed an 8-K for a completed sale or spin-off (item 2.01) around these days."""
+    a, b = before - pd.Timedelta(days=3), after + pd.Timedelta(days=6)
+    return any(
+        f["form"].startswith("8-K") and "2.01" in (f.get("items") or "") and a <= pd.Timestamp(f["filingDate"]) <= b
+        for f in sec.submissions(cik).get("filings", [])
+    )
+
+
+def join(old: dict | None, new: pd.DataFrame, symbol: str = "", share_ratio=None, spun_off=None) -> tuple:
     """One stock's stored closes plus newer rows (date, cusip, price), restated if it split in between."""
     new = new.drop_duplicates("date").sort_values("date")
     if old:
@@ -89,10 +98,14 @@ def join(old: dict | None, new: pd.DataFrame, symbol: str = "", share_ratio=lamb
     # (or a price twenty times higher or lower: a dead shell's ticker given to a new listing)
     gap = (dates.diff().to_numpy() > REUSED_GAP) | (np.log(raw).diff().abs().to_numpy() > np.log(20))
     issuer = cusips.str[:6].to_numpy()
-    fresh = np.flatnonzero(gap & np.r_[False, issuer[1:] != issuer[:-1]])
+    # a first price of a cent or so before trading began is not a price
+    rise = np.log(raw).diff().to_numpy()
+    junk = ((rise > np.log(20)) & (cusips.to_numpy() == cusips.shift().to_numpy())) | (rise > np.log(200))
+    fresh = np.flatnonzero((gap & np.r_[False, issuer[1:] != issuer[:-1]]) | junk)
     start = int(fresh[-1]) if len(fresh) else 0
     kept = [x.iloc[start:].reset_index(drop=True) for x in (raw, cusips, dates)]
-    adj = sec_prices.adjust_checked(*kept, symbol, share_ratio)
+    never = lambda before, after: None  # noqa: E731
+    adj = sec_prices.adjust_checked(*kept, symbol, share_ratio or never, spun_off or never)
     days = [d.date() for d in dates.iloc[start:]]
     closes = [float(x) for x in adj]
     if old and not start:
@@ -126,11 +139,16 @@ def closes(rebuild: bool = False) -> str:
         def share_ratio(symbol):
             return lambda before, after: counts.ratio(keep[symbol][0], before, after)
 
+        big = {r["symbol"] for r in store.rows("SELECT DISTINCT symbol FROM pub_members")}
+
+        def spun_off(symbol):
+            return (lambda before, after: disposal(keep[symbol][0], before, after)) if symbol in big else None
+
         for i in range(0, len(stocks), 500):
             chunk = stocks[i : i + 500]
             stored = store.rows("SELECT * FROM pub_closes WHERE symbol = ANY(%s)", ([s for s, _ in chunk],))
             old = {} if rebuild else {r["symbol"]: r for r in stored}
-            out = [(s, *row) for s, g in chunk if (row := join(old.get(s), g, s, share_ratio(s)))]
+            out = [(s, *row) for s, g in chunk if (row := join(old.get(s), g, s, share_ratio(s), spun_off(s)))]
             store.many(
                 "INSERT INTO pub_closes (symbol, dates, closes, last_raw, last_cusip) VALUES (%s, %s, %s, %s, %s) "
                 "ON CONFLICT (symbol) DO UPDATE SET dates = EXCLUDED.dates, closes = EXCLUDED.closes, "
