@@ -33,9 +33,46 @@ web (React) ──> backend.main (FastAPI)
                   └─ marketwide.py    news, top 10, movers, index ETFs            (Alpaca)
 ```
 
-**Known limitation:** the bands ignore earnings. On earnings days the normal band covers only 51% of moves,
-against a 95% target. A band built from the stock's past earnings-day moves (multiplier 2.71) covers 97%. The
-app now knows earnings dates, so this is the next model to build.
+- **Earnings days** get their own band, built from the stock's past earnings-day moves. The normal band would cover
+  only 51% of them against a 95% target.
+
+This edition is for one person on one computer: Alpaca, Finnhub and FINRA do not allow their data to be shown to
+others, free site or not. The one for the internet is below.
+
+## The public edition
+
+Same design, separate app: `backend.public.app` serves the API and the built website from one process, and only uses
+sources that may be republished.
+
+| Shown | Source |
+|---|---|
+| Closing prices, usual moves, 1-year record | SEC fails-to-deliver files, two to six weeks behind |
+| Financials, filings, insider trades, holders, index members | SEC (XBRL, 8-K, Form 4, 13F, N-PORT) |
+| Next quarter's net income | gradient boosting on SEC XBRL, tested in [PREREG_public.md](research/PREREG_public.md) |
+| Headlines | GDELT Project |
+| Treasury yields, House trades | US Treasury, House Clerk |
+| Live charts | TradingView widget, loaded only after a click |
+
+```bash
+npm --prefix web ci && npm --prefix web run build:public
+pip install -e ".[update]"
+python -m data_tools.public_update                # daily: about 5 minutes, exits 1 if any step failed
+python -m data_tools.public_update holders        # quarterly: the 13F data sets
+uvicorn backend.public.app:app --port 8100        # http://127.0.0.1:8100
+```
+
+### Put it online
+
+1. Push the repository to a private GitHub repo.
+2. Create a Postgres database at a host (100 MB is enough) and copy the public tables into it:
+   `pg_dump "$DATABASE_URL" --no-owner -t 'pub_*' -t 'congress_*' | psql "$HOSTED_DATABASE_URL"`
+3. Point any host that runs a Dockerfile at the repo. Set `DATABASE_URL`, `SEC_USER_AGENT`, `SITE_URL` (the public
+   address) and `TRUST_PROXY=1` (the host's proxy sits in front, so visitors are told apart by the address it adds).
+   Health check: `/api/health`.
+4. In the GitHub repo add the secrets `DATABASE_URL` (the hosted one) and `SEC_USER_AGENT`. The
+   [update workflow](.github/workflows/public-update.yml) then runs every night, and GitHub emails when it fails.
+
+Run one process only: the request limit per visitor and the SEC's 10-per-second limit are both counted in memory.
 
 ## Research highlights
 
@@ -74,6 +111,7 @@ ruff check . && ruff format --check backend tests data_tools
 ## Layout
 
 ```
+backend/public/ the public edition: SEC prices, income forecast, headlines, request limits
 backend/        FastAPI app: providers (Alpaca, Postgres cache, NYSE calendar), SEC EDGAR client, vol model
 tests/          unit tests, API tests (no DB needed), DB-backed cache tests
 web/            React + Vite frontend
@@ -88,7 +126,6 @@ data_tools/     download Alpaca 1-minute bars and clean them into regular-sessio
   fixed sets or bounded, so arbitrary strings never reach a data provider.
 - All SQL is parameterised. CORS is limited to configured origins and GET requests. SEC XML is parsed with
   defusedxml.
-- For a public deployment, put the API behind a reverse proxy with rate limiting. An unseen ticker triggers
-  outbound Alpaca and SEC requests (the SEC client is throttled to stay under its 10-per-second limit).
-- Licensing: Alpaca's free data is for personal use. Showing exchange prices to the public needs a data plan
-  that allows redistribution.
+- The public edition limits requests per visitor and sends a strict content security policy. The local one has neither:
+  do not expose it.
+- Licensing: a test fails if the public edition ever loads a source that bans republishing.
