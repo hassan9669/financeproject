@@ -40,3 +40,8 @@ def next_sessions(after: date, n: int) -> list[date]:
     """The n sessions after a date."""
     sched = _schedule(after.year, after.year + 1)
     return [ts.date() for ts in sched.index[sched.index.date > after][:n]]
+
+
+def sessions(start: date, end: date) -> pd.DatetimeIndex:
+    """Every session from start to end, inclusive."""
+    return _NYSE.valid_days(start, end).tz_localize(None)
