@@ -25,7 +25,7 @@ export function NewsList({ items, limit = 50 }) {
             {n.summary && <div className="muted small" style={{ marginTop: 2 }}>{n.summary}</div>}
           </div>
           <div className="news-meta">
-            {n.source && <span className="cap">{n.source}</span>}, {timeAgo(n.time)}
+            {n.source && <span className={n.source.includes(".") ? undefined : "cap"}>{n.source}</span>}, {timeAgo(n.time)}
           </div>
         </li>
       ))}

@@ -12,6 +12,7 @@ import logging
 import re
 import threading
 import time
+import unicodedata
 import zipfile
 from datetime import date, datetime, timedelta
 
@@ -89,24 +90,31 @@ def house_filings(year: int) -> list[dict]:
     return [f for f in out if f["doc_id"]]
 
 
-def parties() -> dict[tuple[str, int], str]:
-    """(state, district) -> party for current House members. At-large seats are district 0."""
+def parties() -> dict[str, list[tuple[str, str]]]:
+    """State -> [(last name, party)] for current House members."""
     try:
         people = requests.get(LEGISLATORS, timeout=30).json()
     except (requests.RequestException, ValueError) as e:
         log.warning("legislators list unavailable: %s", e)
         return {}
-    out = {}
+    out: dict[str, list[tuple[str, str]]] = {}
     for p in people:
         t = p["terms"][-1]
         if t["type"] == "rep":
-            out[(t["state"], int(t.get("district") or 0))] = t.get("party")
+            out.setdefault(t["state"], []).append((p["name"]["last"], t.get("party")))
     return out
 
 
-def party_for(district: str, table: dict) -> str | None:
-    m = re.match(r"^([A-Z]{2})(\d{1,2})$", district or "")
-    return table.get((m[1], int(m[2]))) if m else None
+def _plain(name: str) -> str:
+    folded = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    return f" {re.sub(r'[^a-z]+', ' ', folded.lower()).strip()} "
+
+
+def party_for(member: str, district: str, table: dict) -> str | None:
+    """By surname within the state, never by district: the Clerk's records keep a member's old district after a
+    redraw (Lucy McBath and Rich McCormick swapped GA06 and GA07). None when no name, or two parties, match."""
+    found = {party for last, party in table.get((district or "")[:2], []) if _plain(last) in _plain(member)}
+    return found.pop() if len(found) == 1 else None
 
 
 def pdf_text(content: bytes) -> str:
@@ -176,7 +184,7 @@ def refresh(years: list[int] | None = None, limit: int | None = None) -> dict:
                 db.save_congress_filing(f, "paper", [])
                 counts["paper"] += 1
                 continue
-            party = party_for(f["district"], table)
+            party = party_for(f["member"], f["district"], table)
             trades = [
                 t | {k: f[k] for k in ("doc_id", "chamber", "member", "district", "filed")} | {"party": party}
                 for t in parse_ptr(text)

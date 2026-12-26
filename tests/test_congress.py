@@ -27,7 +27,12 @@ def test_parse_ptr():
 
 
 def test_party_lookup():
-    table = {("IN", 2): "Republican", ("AK", 0): "Democrat"}
-    assert congress.party_for("IN02", table) == "Republican"
-    assert congress.party_for("AK00", table) == "Democrat"
-    assert congress.party_for("", table) is None
+    table = {"GA": [("McCormick", "Republican"), ("McBath", "Democrat")], "NY": [("Velázquez", "Democrat")],
+             "TX": [("Green", "Democrat"), ("Green", "Republican")]}  # fmt: skip
+    # the Clerk still files both under the seats they held before the redraw
+    assert congress.party_for("Lucia Kay Ms McBath", "GA07", table) == "Democrat"
+    assert congress.party_for("Richard Dean Dr McCormick", "GA06", table) == "Republican"
+    assert congress.party_for("Nydia M. Velazquez", "NY07", table) == "Democrat"
+    assert congress.party_for("Al Green", "TX09", table) is None
+    assert congress.party_for("Someone Else", "GA01", table) is None
+    assert congress.party_for("Lucia Kay Ms McBath", "", table) is None

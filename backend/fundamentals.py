@@ -233,9 +233,48 @@ QUARTER_DAYS = (80, 100)
 YEAR_DAYS = (350, 380)
 
 
+SPLITS = (1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50)
+
+
+def share_splits(gaap: dict) -> list[tuple[str, float]]:
+    """(day of the first filing in new shares, old per-share figure / new one) for each split, oldest first.
+
+    After a split, last year's EPS is reported again divided by the ratio. Two or more figures restated by the same
+    clean ratio between the same two filing days mark one; a lone match is an accounting change."""
+    found = []
+    for tag in EPS:
+        periods: dict[tuple[str, str], list[tuple[str, float]]] = {}
+        for f in gaap.get(tag, {}).get("units", {}).get("USD/shares", []):
+            if "start" in f:
+                periods.setdefault((f["start"], f["end"]), []).append((f["filed"], float(f["val"])))
+        for reported in periods.values():
+            reported.sort()
+            for (d0, a), (d1, b) in zip(reported[:-1], reported[1:], strict=True):
+                if a * b <= 0 or d0 == d1:
+                    continue
+                x = a / b
+                ratio = min(SPLITS, key=lambda s: abs(np.log(max(x, 1 / x) / s)))
+                # the smaller figure is rounded to a cent, so a tiny one says little about the ratio
+                slack = 0.02 + 0.006 / min(abs(a), abs(b))
+                if x < 1 and ratio == 1.5:
+                    continue  # 2-for-3 reverse splits hardly exist; restated accounts do
+                if slack < 0.2 and abs(max(x, 1 / x) / ratio - 1) <= slack:
+                    found.append((d0, d1, ratio if x > 1 else 1 / ratio))
+    out: list[list] = []
+    for d0, d1, s in sorted(found, key=lambda f: f[1]):
+        for o in out:
+            if o[2] == s and d0 < o[1] and o[0] < d1:  # the same split seen in another period: narrow the window
+                o[0], o[1], o[3] = max(o[0], d0), min(o[1], d1), o[3] + 1
+                break
+        else:
+            out.append([d0, d1, s, 1])
+    return sorted((o[1], o[2]) for o in out if o[3] >= 2)
+
+
 def durations(gaap: dict, tags: list[str], unit: str) -> pd.DataFrame:
     """Every reported (start, end) value across the tags; an earlier tag wins for the same period, and the latest
-    filing wins within a tag (restatements)."""
+    filing wins within a tag (restatements). Per-share values are all in today's shares."""
+    splits = share_splits(gaap) if unit == "USD/shares" else []
     seen: dict[tuple[str, str], tuple[str, float]] = {}
     for tag in tags:
         mine: dict[tuple[str, str], tuple[str, float]] = {}
@@ -244,7 +283,8 @@ def durations(gaap: dict, tags: list[str], unit: str) -> pd.DataFrame:
                 continue
             key = (f["start"], f["end"])
             if key not in mine or f["filed"] > mine[key][0]:
-                mine[key] = (f["filed"], float(f["val"]))
+                since = [s for day, s in splits if f["filed"] < day]
+                mine[key] = (f["filed"], float(f["val"]) / float(np.prod(since)))
         for key, v in mine.items():
             seen.setdefault(key, v)
     if not seen:
