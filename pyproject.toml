@@ -38,6 +38,11 @@ research = [
     "xgboost==3.4.1",
     "torch==2.15.0",
 ]
+# the public site's nightly update: runs the saved income model (it must match the version the model was saved with)
+update = [
+    "scikit-learn==1.9.1",
+    "joblib>=1.5",
+]
 dev = [
     "pytest==9.2.0",
     "ruff==0.17.3",
