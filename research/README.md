@@ -52,6 +52,16 @@ That is real but shrinking, typical of a published effect.
 | `intraday/open_flush_reversal.py` | Fade a 9:30-10:00 flush at a key level after a higher-low/breakout confirmation, 2R/3R targets (Riley Coleman style) | **FAIL.** Negative excess in every period, target and symbol, best t = -0.31. The 0.1% whole-dollar level passes almost every flush at today's prices |
 | `intraday/indicator_stack.py` | EMA/RSI/MACD/volume breakout and an ATR "scalper" | **FAIL**, all four |
 
+### Public edition: free-to-republish data only (December 2026)
+
+Models built from SEC filings, SEC fails-to-deliver closes and Treasury yields. Rules, results and two data faults found
+afterwards: [PREREG_public.md](PREREG_public.md).
+
+- **Works:** next quarter's net income from XBRL (validation t +7.4, median miss 4.0% of revenue against 5.4%).
+- **Does not:** any price-range model against the stock's own average on closes weeks old, monthly direction from
+  fundamentals, insider buying and momentum, an earnings-day range from SEC closes, 8-K tone retrained on SEC closes
+  (t 2.9, just under the bar).
+
 ### Paper replications
 
 | Script | Paper / idea | Verdict after the paper's sample |

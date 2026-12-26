@@ -65,8 +65,45 @@ closes, posted two to six weeks late) and US Treasury yields. Alpaca prices are 
 - The site's band (RMS of the last 8 earnings moves, at least 4, times 1.12 and 2.42) with the moves measured on SEC
   closes. No fitting. PASS: validation coverage inside 65-71% and 93-97%.
 
+## P6. 8-K tone, retrained on SEC closes (`research/public/tone.py`)
+
+Added 2026-12-26, after P1, P2, P3 and P5 and before any P6 result. The site's tone model learned from Alpaca
+reactions. The same model (TF-IDF into ridge, alpha 3, no company filter, all frozen earlier) is refitted on reactions
+measured with SEC closes, stock minus SPY, using only filings where all four closes exist.
+
+- Trained on filings whose reaction falls in 2017-2021. No tuning.
+- Scored on non-earnings 8-Ks of 2022-01 to 2025-06 against the reaction in stored prices (scoring only): monthly
+  Spearman correlation. PASS: above zero at t > 3. The original model passed this at t 3.40 on nearly the same
+  filings, so this is a check that the clean labels still work, not fresh evidence that tone exists.
+
 ## Not run
 
 - FINRA short interest: its terms bar use in models that predict trades, as well as public display.
 - Options skew (`PREREG_earnings.md`): already registered, its download is about half finished. Unchanged.
 - More models on intraday bars: closed.
+
+## Results (2026-12-26)
+
+Every trial is in `research/public_trials.csv`. "Described" is 2025-07 onward and decides nothing.
+
+| Test | Verdict | Numbers |
+|---|---|---|
+| P1 price range | **Fail** at 1, 5 and 21 sessions | Validation t against the stock's own usual move: -2.07, -1.72, -0.63. On prices weeks old, nothing beat the simple average |
+| P1 baseline | Calibrated, so it is what the site shows | 68% / 95% ranges held 67.0 / 95.6, 66.9 / 95.5 and 66.5 / 95.6% in validation; 68.8 / 95.5, 69.3 / 95.7 and 67.8 / 95.3% described |
+| P2 net income | **Pass**, t +7.37 | Median miss 4.0% of a quarter's revenue, 5.4% for the best simple rule |
+| P2 revenue | Pass on validation, t +4.27, not used | Described: loses to the simple rule, t -3.77. The site uses the simple rule |
+| P3 report date | Closed on discovery | The year-ago rule stays: same day 43%, within 1 day 57%, within 7 days 89% |
+| P4 direction | Closed on discovery | Net spread t: composite -0.19, ridge -0.10, boosting -0.17 over 55,118 stock-months. Validation not opened |
+| P5 earnings-day range | **Fail** | Held 64.4 / 91.6%. Only 23% of reports have an SEC close on both sides |
+| P6 8-K tone | **Fail**, t +2.90 against a bar of 3.0 | Trained on 4,968 of 33,932 filings, the ones with SEC closes. Earnings releases: t -0.98 |
+
+### Two data faults found afterwards, results not rerun
+
+- **P2 and P4 covered fewer companies than intended.** `pick` kept the revenue tag with the longest history, so a
+  company that changed tags in 2018 (Apple, for one) lost its later quarters. The site's own code now uses the tag still
+  in use, so it also forecasts companies the test did not cover. For those the hit rate is untested.
+- **P1, P5 and P6 used closes in which some falls of about a third were read as 3-for-2 splits** (13 of the 500 index
+  stocks since mid-2024). That hides a few large moves, so the true hit rates are probably slightly lower than the figures above.
+  The site's prices are now checked against reported share counts.
+
+A corrected rerun would reuse a validation period that has already been opened, so it is a repair and not new evidence.

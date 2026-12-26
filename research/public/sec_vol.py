@@ -17,6 +17,7 @@ from sklearn.preprocessing import StandardScaler
 from backend import db
 from backend.data_sources.sec_prices import adjust_splits
 from backend.providers.calendar import sessions
+from backend.public.prices import public_through, trailing
 from research.public import ftd, xbrl
 from research.public.score import DISC, VAL, log_trial, paired
 from research.public.treasury import ten_year
@@ -72,25 +73,6 @@ def build_grids(top500: bool) -> None:
     np.savez(grid_path(top500), days=days.to_numpy().astype("datetime64[ns]"), r2=sec_r2, lc=sec_lc, alp=alp)
     print(f"{len(syms)} stocks, SEC closes on {np.isfinite(sec_lc).mean():.0%} of stock-days, "
           f"stored closes on {np.isfinite(alp).mean():.0%}")
-
-
-def public_through(days: pd.DatetimeIndex) -> np.ndarray:
-    """For each session, the index of the newest session whose close was already public (-1 if none)."""
-    settle = pd.DatetimeIndex(np.r_[days[1:].to_numpy(), [(days[-1] + pd.Timedelta(days=3)).to_datetime64()]])
-    month = settle.to_period("M").to_timestamp()
-    following = month + pd.DateOffset(months=1)
-    posted = following + pd.to_timedelta(np.where(settle.day <= 15, 1, 16), unit="D")
-    return np.searchsorted(posted.to_numpy(), days.to_numpy(), side="right") - 1
-
-
-def trailing(x: np.ndarray, n: int, need: float = 0.4) -> np.ndarray:
-    """Mean of the last n columns, ignoring gaps, where at least `need` of them exist."""
-    ok = np.isfinite(x)
-    cs = np.cumsum(np.where(ok, x, 0.0), axis=1, dtype=np.float64)
-    cn = np.cumsum(ok, axis=1)
-    lag = lambda c: np.c_[np.zeros((len(c), n), c.dtype), c[:, :-n]]  # noqa: E731
-    s, k = cs - lag(cs), cn - lag(cn)
-    return np.where(k >= need * n, s / np.maximum(k, 1), np.nan).astype(np.float32)
 
 
 def forward(lc: np.ndarray, h: int) -> np.ndarray:

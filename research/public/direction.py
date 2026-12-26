@@ -4,16 +4,18 @@
     python -m research.public.direction --validate   # opened only if a model reaches t > 2 net on discovery
 """
 
+from concurrent.futures import ProcessPoolExecutor
+
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import RidgeCV
 
+from backend.public.income import near, pick
 from research.common import T_CRIT, hac_tstat
 from research.earnings import events as E
 from research.earnings import features as F
 from research.public import xbrl
-from research.public.earnings_forecast import near, pick
 from research.public.score import DISC, VAL, log_trial, validate_flag
 
 HOLD, COST = 21, 0.0010
@@ -68,66 +70,83 @@ def raw_prices(syms: pd.Series) -> pd.Series:
     return f.drop_duplicates(["symbol", "date"]).sort_values("date")
 
 
+DAY = np.timedelta64(1, "D")
+
+
+def arrays(d: pd.DataFrame, *cols: str) -> list[np.ndarray]:
+    return [d[c].to_numpy() for c in cols]
+
+
+def one_company(args: tuple) -> dict[str, np.ndarray]:
+    """The filing-based features of one company on each of its month-ends, from numpy arrays."""
+    g, c, tr = args
+    cols = [k for k in SIGNS if k not in ("mom", "rev1m", "vol60")]
+    out = {k: np.full(len(g), np.nan) for k in cols}
+    out["insider"][:] = 0.0
+    if c is not None:
+        flows = {k: arrays(pick(c, k), "filed", "end", "val") for k in ("revenue", "net_income", "gross")}
+        yearly = {k: arrays(c[c["item"] == k].sort_values("end").drop_duplicates("end"), "filed", "end", "val")
+                  for k in ("cfo", "ni_year")}  # fmt: skip
+        points = {k: arrays(c[c["item"] == k].sort_values("filed"), "filed", "end", "val") for k in ("assets", "equity", "shares")}
+        steps = yoy_steps(pick(c, "revenue"))
+    if tr is not None:
+        tf, ts = arrays(tr, "filed", "signed")
+
+    def ttm(k, t):
+        filed, end, val = flows[k]
+        i = np.flatnonzero(filed <= t)[-4:]
+        if len(i) < 4 or not 250 <= (end[i[-1]] - end[i[0]]) / DAY <= 300 or (t - end[i[-1]]) / DAY >= 200:
+            return np.nan
+        return val[i].sum()
+
+    def point(k, t):
+        filed, end, val = points[k]
+        i = np.flatnonzero(filed <= t)
+        return val[i[np.argmax(end[i])]] if len(i) else np.nan
+
+    for n, (d, raw, dv) in enumerate(zip(g["date"].to_numpy(), g["raw"].to_numpy(), g["dv252"].to_numpy(), strict=True)):
+        if tr is not None:
+            out["insider"][n] = ts[(tf <= d) & (tf > d - 180 * DAY)].sum() / dv if dv > 0 else np.nan
+        if c is None:
+            continue
+        ago = d - 365 * DAY
+        sh, sh0, a, a0 = point("shares", d), point("shares", ago), point("assets", d), point("assets", ago)
+        cap = sh * raw if sh > 0 and raw > 0 else np.nan
+        out["earn_yield"][n], out["sales_price"][n] = ttm("net_income", d) / cap, ttm("revenue", d) / cap
+        out["book_price"][n] = point("equity", d) / cap
+        out["gross_assets"][n] = ttm("gross", d) / a if a > 0 else np.nan
+        out["asset_growth"][n] = np.log(a / a0) if a > 0 and a0 > 0 else np.nan
+        grow = np.log(sh / sh0) if sh > 0 and sh0 > 0 else np.nan
+        out["issuance"][n] = grow if abs(grow) < 0.35 else np.nan  # bigger is a split or a merger
+        known = [v for f, v in steps if f <= d]
+        if known:
+            out["rev_growth"][n] = known[-1]
+        if len(known) > 1:
+            out["rev_accel"][n] = known[-1] - known[-2]
+        filed, end, val = flows["net_income"]
+        i = np.flatnonzero(filed <= d)
+        if len(i) >= 9:
+            v, e = val[i], end[i]
+            diffs = [v[k] - v[j] for k in range(max(len(v) - 10, 0), len(v)) if (j := near(e, e[k], 350, 380)) >= 0]
+            if len(diffs) >= 5 and np.std(diffs[-9:-1]) > 0:
+                out["surprise"][n] = diffs[-1] / np.std(diffs[-9:-1])
+        cf, ny = (np.flatnonzero(yearly[k][0] <= d) for k in ("cfo", "ni_year"))
+        if len(cf) and len(ny) and yearly["cfo"][1][cf[-1]] == yearly["ni_year"][1][ny[-1]] and a > 0:
+            out["accruals"][n] = (yearly["ni_year"][2][ny[-1]] - yearly["cfo"][2][cf[-1]]) / a
+    return out
+
+
 def fundamentals(df: pd.DataFrame) -> pd.DataFrame:
     x = pd.read_parquet(xbrl.OUT)
     ins = F.form345(set(df["cik"].astype(int)))
     ins["signed"] = ins["value"] * np.where(ins["code"] == "P", 1, -1)
-    cols = [c for c in SIGNS if c not in ("mom", "rev1m", "vol60")]
-    out = {c: np.full(len(df), np.nan) for c in cols}
-    by_x, by_i = dict(tuple(x.groupby("cik"))), dict(tuple(ins.sort_values("filed").groupby("cik")))
-    for cik, g in df.groupby("cik"):
-        c = by_x.get(cik)
-        tr = by_i.get(cik)
-        flows = {k: pick(c, k) for k in ("revenue", "net_income", "gross")} if c is not None else {}
-        yearly = {k: c[c["item"] == k].sort_values("end").drop_duplicates("end") for k in ("cfo", "ni_year")} if c is not None else {}
-        points = {k: c[c["item"] == k].sort_values("filed") for k in ("assets", "equity", "shares")} if c is not None else {}
-        steps = yoy_steps(flows["revenue"]) if flows else []
-        for i, d, raw in zip(g.index, g["date"], g["raw"], strict=True):
-            t = d.to_datetime64()
-            if tr is not None:
-                w = tr[(tr["filed"] <= d) & (tr["filed"] > d - pd.Timedelta(days=180))]
-                out["insider"][i] = w["signed"].sum() / g.at[i, "dv252"] if g.at[i, "dv252"] > 0 else np.nan
-            else:
-                out["insider"][i] = 0.0
-            if c is None:
-                continue
-
-            def ttm(k, when=t):
-                q = flows[k]
-                q = q[q["filed"].to_numpy() <= when].tail(4)
-                span = (q["end"].iloc[-1] - q["end"].iloc[0]).days if len(q) == 4 else 0
-                fresh = len(q) and (when - q["end"].iloc[-1].to_datetime64()) / np.timedelta64(1, "D") < 200
-                return q["val"].sum() if 250 <= span <= 300 and fresh else np.nan
-
-            def point(k, when=t):
-                p = points[k]
-                p = p[p["filed"].to_numpy() <= when]
-                return p.loc[p["end"].idxmax(), "val"] if len(p) else np.nan
-
-            year_ago = t - np.timedelta64(365, "D")
-            sh, sh0, a, a0 = point("shares"), point("shares", year_ago), point("assets"), point("assets", year_ago)
-            cap = sh * raw if sh > 0 and raw > 0 else np.nan
-            out["earn_yield"][i], out["sales_price"][i] = ttm("net_income") / cap, ttm("revenue") / cap
-            out["book_price"][i] = point("equity") / cap
-            out["gross_assets"][i] = ttm("gross") / a if a > 0 else np.nan
-            out["asset_growth"][i] = np.log(a / a0) if a > 0 and a0 > 0 else np.nan
-            grow = np.log(sh / sh0) if sh > 0 and sh0 > 0 else np.nan
-            out["issuance"][i] = grow if abs(grow) < 0.35 else np.nan  # bigger is a split or a merger
-            known = [v for f, v in steps if f <= t]
-            if known:
-                out["rev_growth"][i] = known[-1]
-            if len(known) > 1:
-                out["rev_accel"][i] = known[-1] - known[-2]
-            ni = flows["net_income"]
-            ni = ni[ni["filed"].to_numpy() <= t]
-            if len(ni) >= 9:
-                v, e = ni["val"].to_numpy(), ni["end"].to_numpy()
-                diffs = [v[k] - v[j] for k in range(len(v)) if (j := near(e, e[k], 350, 380)) >= 0]
-                if len(diffs) >= 5 and np.std(diffs[-9:-1]) > 0:
-                    out["surprise"][i] = diffs[-1] / np.std(diffs[-9:-1])
-            cf, ny = (yearly[k][yearly[k]["filed"].to_numpy() <= t] for k in ("cfo", "ni_year"))
-            if len(cf) and len(ny) and cf["end"].iloc[-1] == ny["end"].iloc[-1] and a > 0:
-                out["accruals"][i] = (ny["val"].iloc[-1] - cf["val"].iloc[-1]) / a
+    by_x, by_i = dict(tuple(x.groupby("cik"))), dict(tuple(ins.groupby("cik")))
+    groups = [(g.index, (g, by_x.get(cik), by_i.get(cik))) for cik, g in df.groupby("cik")]
+    out = {k: np.full(len(df), np.nan) for k in SIGNS if k not in ("mom", "rev1m", "vol60")}
+    with ProcessPoolExecutor(4) as pool:
+        for (idx, _), part in zip(groups, pool.map(one_company, (a for _, a in groups), chunksize=8), strict=True):
+            for k, v in part.items():
+                out[k][idx] = v
     return df.assign(**out)
 
 

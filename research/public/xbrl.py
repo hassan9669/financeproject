@@ -13,44 +13,14 @@ from pathlib import Path
 
 import pandas as pd
 
+from backend.public.income import FLOWS, frame, quarters
+
 SEC_CACHE = Path("research/.cache/sec")
 CACHE = Path("research/.cache/public")
 OUT = CACHE / "xbrl.parquet"
-FORMS = {"10-Q", "10-K", "10-Q/A", "10-K/A", "10-KT", "10-QT"}
-FLOWS = {
-    "revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet",
-                "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet",
-                "RevenuesNetOfInterestExpense"],
-    "net_income": ["NetIncomeLoss", "ProfitLoss"],
-    "gross": ["GrossProfit"],
-    "operating": ["OperatingIncomeLoss"],
-}  # fmt: skip
 YEARLY = {"cfo": ["NetCashProvidedByUsedInOperatingActivities"], "ni_year": ["NetIncomeLoss"]}
 POINTS = {"assets": ["Assets"], "equity": ["StockholdersEquity"]}
 COLS = ["item", "concept", "start", "end", "val", "filed"]
-
-
-def _frame(units: list[dict]) -> pd.DataFrame:
-    df = pd.DataFrame([u for u in units if u.get("form") in FORMS])
-    if df.empty:
-        return df
-    for c in ("start", "end", "filed"):
-        df[c] = pd.to_datetime(df[c]) if c in df else pd.NaT
-    return df.sort_values("filed").drop_duplicates(["start", "end"])
-
-
-def quarters(df: pd.DataFrame) -> pd.DataFrame:
-    """Discrete quarters (start, end, val, filed) of one concept, with Q4 derived from the annual figure."""
-    df = df[df["start"].notna()]
-    days = (df["end"] - df["start"]).dt.days
-    q = df[days.between(80, 100)].drop_duplicates("end")
-    rows = list(q[["start", "end", "val", "filed"]].itertuples(index=False, name=None))
-    ends = set(q["end"])
-    for a in df[days.between(350, 380)].itertuples():
-        inside = q[(q["start"] >= a.start - pd.Timedelta(days=7)) & (q["end"] < a.end - pd.Timedelta(days=60))]
-        if len(inside) == 3 and not any(abs((a.end - e).days) <= 7 for e in ends):
-            rows.append((inside["end"].max(), a.end, a.val - inside["val"].sum(), max(a.filed, inside["filed"].max())))
-    return pd.DataFrame(rows, columns=["start", "end", "val", "filed"])
 
 
 def company(path: Path) -> pd.DataFrame:
@@ -61,7 +31,7 @@ def company(path: Path) -> pd.DataFrame:
         if not df.empty:
             parts.append(df.assign(item=item, concept=concept)[COLS])
 
-    usd = lambda c: _frame(gaap.get(c, {}).get("units", {}).get("USD", []))  # noqa: E731
+    usd = lambda c: frame(gaap.get(c, {}).get("units", {}).get("USD", []))  # noqa: E731
     for item, concepts in FLOWS.items():
         for c in concepts:
             df = usd(c)
