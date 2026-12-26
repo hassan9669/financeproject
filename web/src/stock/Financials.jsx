@@ -4,6 +4,7 @@ import { paths, useData } from "../api.js";
 import { Card, Hatch, Icon, KV, Loading, Segmented } from "../components/ui.jsx";
 import { compactMoney, compactNumber, fmtDate, money, pct, signedPct, companyName } from "../format.js";
 import { PALETTE } from "../theme.js";
+import { PUBLIC } from "../edition.js";
 
 // Financial health and risk: the deep version of the Overview's key stats.
 // Everything comes from /risk (SEC XBRL annual filings plus daily prices) and /short (FINRA).
@@ -151,26 +152,32 @@ function PriceRisk({ risk, beta, short, shares }) {
   const dd = (d) => (d ? <>{signedPct(d.max)} <span className="muted small">({fmtDate(d.peak, { month: "short", year: "numeric" })} to {fmtDate(d.trough, { month: "short", year: "numeric" })})</span></> : null);
   const day = (d) => (d ? <>{signedPct(d.move)} <span className="muted small">{fmtDate(d.date)}</span></> : null);
   return (
-    <Card className="sheet" title="Price risk">
+    <Card className="sheet" title="Price risk" action={PUBLIC ? <span className="muted small">SEC closing prices</span> : undefined}>
       <KV label="Volatility, 1 year" hint="Annualized standard deviation of daily returns.">{pct(r.volatility_1y)}</KV>
       <KV label="Downside volatility, 1 year" hint="Volatility of the down days only.">{pct(r.downside_volatility_1y)}</KV>
       <KV label="1-day value at risk (95%)" hint="On 1 day in 20 over the past year, the stock fell at least this much.">{r.var95_1d != null ? `−${pct(r.var95_1d)}` : null}</KV>
-      <KV label="Worst day, 1 year">{day(r.worst_day_1y)}</KV>
-      <KV label="Best day, 1 year">{day(r.best_day_1y)}</KV>
+      {!PUBLIC && (
+        <>
+          <KV label="Worst day, 1 year">{day(r.worst_day_1y)}</KV>
+          <KV label="Best day, 1 year">{day(r.best_day_1y)}</KV>
+        </>
+      )}
       <KV label="Max drawdown, 1 year" hint="Largest peak-to-trough fall.">{dd(r.drawdown_1y)}</KV>
       <KV label="Max drawdown, 5 years">{dd(r.drawdown_5y)}</KV>
       <KV label="From 52-week high">{signedPct(r.from_52w_high)}</KV>
       <KV label="Beta vs S&P 500" hint="5 years of monthly returns against SPY. Above 1 moves more than the market.">{beta?.toFixed(2)}</KV>
-      <KV label="Short interest" hint={short?.settlement_date ? `Settled ${fmtDate(short.settlement_date)}` : undefined}>
-        {short?.shares_short ? `${shares ? `${pct(short.shares_short / shares)} of shares, ` : ""}${short.days_to_cover} days to cover` : null}
-      </KV>
+      {!PUBLIC && (
+        <KV label="Short interest" hint={short?.settlement_date ? `Settled ${fmtDate(short.settlement_date)}` : undefined}>
+          {short?.shares_short ? `${shares ? `${pct(short.shares_short / shares)} of shares, ` : ""}${short.days_to_cover} days to cover` : null}
+        </KV>
+      )}
     </Card>
   );
 }
 
-function Valuation({ v, cap, label }) {
+function Valuation({ v, cap, label, asOf }) {
   return (
-    <Card className="sheet" title="Valuation" action={<span className="muted small">Today's price on {label} results</span>}>
+    <Card className="sheet" title="Valuation" action={<span className="muted small">{PUBLIC ? (asOf ? `${fmtDate(asOf)} close` : "No price") : "Today's price"} on {label} results</span>}>
       <KV label="Market cap">{compactMoney(cap)}</KV>
       <KV label="Enterprise value" hint="Market cap plus net debt.">{compactMoney(v?.ev)}</KV>
       <KV label="Price to earnings">{x(v?.pe, 1)}</KV>
@@ -361,8 +368,8 @@ function Highlights({ years, z, f, classified }) {
 
 export default function Financials({ ticker, theme }) {
   const { data, error } = useData(paths.risk(ticker));
-  const short = useData(paths.short(ticker));
-  const stats = useData(paths.stats(ticker));
+  const short = useData(PUBLIC ? null : paths.short(ticker));
+  const stats = useData(PUBLIC ? null : paths.stats(ticker));
   if (!data) return <Card className="sheet" title="Financials & risk"><Loading height={300} error={error} /></Card>;
   const years = data.years;
   if (!years.length) {
@@ -389,7 +396,7 @@ export default function Financials({ ticker, theme }) {
 
       <div className="sheet-grid two pack">
         <PriceRisk risk={data.price_risk} beta={data.beta} short={short.data} shares={stats.data?.shares} />
-        <Valuation v={data.valuation} cap={data.market_cap} label={last.label} />
+        <Valuation v={data.valuation} cap={data.market_cap} label={last.label} asOf={data.as_of} />
         <Card className="sheet" title="Revenue, profit and free cash flow">
           <TrendChart years={years} theme={theme} keys={[["revenue", "Revenue"], ["net_income", "Net income"], ["fcf", "Free cash flow"]]} />
         </Card>

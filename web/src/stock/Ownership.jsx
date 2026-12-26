@@ -5,6 +5,7 @@ import { Card, Icon, Loading, Segmented } from "../components/ui.jsx";
 import { LegalIssues } from "./Regulatory.jsx";
 import { compactMoney, compactNumber, fmtDate, money } from "../format.js";
 import { PALETTE } from "../theme.js";
+import { PUBLIC } from "../edition.js";
 
 const OPEN_MARKET = new Set(["P", "S"]);
 
@@ -122,7 +123,7 @@ function Insiders({ ticker, theme }) {
   }
 
   return (
-    <Card className="sheet wide" title="Insider trading" action={<Segmented options={[["90d", "90 days"], ["1y", "1 year"], ["5y", "5 years"]]} value={window} onChange={setWindow} label="Window" />}>
+    <Card className="sheet wide" title="Insider trading" action={<Segmented options={[["90d", "90 days"], ["1y", "1 year"], ...(PUBLIC ? [] : [["5y", "5 years"]])]} value={window} onChange={setWindow} label="Window" />}>
       {body}
     </Card>
   );

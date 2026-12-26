@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:public": "vite --mode public --port 5180",
     "build": "vite build",
+    "build:public": "vite build --mode public",
     "lint": "oxlint",
     "preview": "vite preview"
   },

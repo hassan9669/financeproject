@@ -3,6 +3,7 @@ import { Icon, Pending } from "../components/ui.jsx";
 import { compactMoney } from "../format.js";
 import { stockPath } from "../router.js";
 import { Link } from "../components/Link.jsx";
+import { PUBLIC } from "../edition.js";
 
 function InsiderTile({ ticker }) {
   const { data, error } = useData(paths.insiders(ticker, "90d"));
@@ -48,7 +49,7 @@ function RegulatoryTile({ ticker }) {
   const { data, error } = useData(paths.regulatory(ticker));
   const c = data?.counts;
   return (
-    <Link to={stockPath(ticker, "sentiment")} className="tile-link">
+    <Link to={stockPath(ticker, PUBLIC ? "news" : "sentiment")} className="tile-link">
       <h2 className="tile-label">Regulatory pressure, 5 years</h2>
       <strong className={`tile-value ${c?.enforcement ? "bad" : ""}`}>
         {error ? "Unavailable" : c ? `${c.enforcement} enforcement action${c.enforcement === 1 ? "" : "s"}` : <Pending w="9em" />}

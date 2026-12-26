@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PUBLIC } from "../edition.js";
 import { readRecent } from "../recent.js";
 import { stockPath, typing, useLocation } from "../router.js";
 import { Link } from "./Link.jsx";
@@ -7,13 +8,16 @@ import { Icon } from "./ui.jsx";
 const PAGES = [
   { to: "/", label: "Home", icon: "home", on: (p) => p === "/" },
   { to: "/browse", label: "Browse", icon: "grid", on: (p) => p === "/browse" },
-  { to: "/top", label: "Most traded", icon: "bars", on: (p) => p === "/top" },
+  PUBLIC
+    ? { to: "/activity", label: "Insiders & Congress", icon: "bars", on: (p) => p === "/activity" }
+    : { to: "/top", label: "Most traded", icon: "bars", on: (p) => p === "/top" },
   { to: "/earnings", label: "Earnings", icon: "calendar", on: (p) => p === "/earnings" },
 ];
 const FAMILIES = [
   ["NYSE", "/browse?family=NYSE"],
   ["Nasdaq", "/browse?family=Nasdaq"],
   ["S&P 500", "/browse?family=S%26P%20500"],
+  ...(PUBLIC ? [["Nasdaq-100", "/browse?family=Nasdaq-100"]] : []),
   ["Dow 30", "/browse?family=Dow%2030"],
 ];
 const KEY = "nav-collapsed";

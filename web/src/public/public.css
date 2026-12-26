@@ -1,0 +1,28 @@
+/* Pieces only the public edition has; everything else comes from theme.css */
+.as-of { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.live-box { min-height: 420px; }
+.live-box iframe { display: block; }
+.live-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.live-ask p { margin: 0; }
+.live-credit { margin: 8px 0 0; font-size: 12px; }
+.outlook-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin-bottom: 20px; }
+.outlook-figs .figure { margin: 2px 0; }
+.yield-value { font: 600 28px/1.2 var(--display); font-variant-numeric: lining-nums proportional-nums; }
+.foot { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 13px; color: var(--muted); }
+.foot-in { max-width: 1560px; margin: 0 auto; padding: 0 32px 32px; }
+.about dl { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 2.4fr); margin: 0; }
+.about dt, .about dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.about dt { font-weight: 600; padding-right: 20px; }
+.about dl > :nth-last-child(-n+2) { border-bottom: 0; }
+.about .sheet p { max-width: 68ch; }
+.home-pair { margin-top: 24px; }
+@media (max-width: 600px) {
+  .foot-in { padding: 0 16px 24px; }
+  .about dl { grid-template-columns: minmax(0, 1fr); }
+  .about dt { border-bottom: 0; padding-bottom: 0; }
+  .about dd { padding-top: 2px; }
+  .live-box { min-height: 340px; }
+}
+
+.nowrap { white-space: nowrap; }
+.sheet table.tight td.amount { white-space: normal; min-width: 72px; font-size: 13px; }

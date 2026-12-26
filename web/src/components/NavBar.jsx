@@ -5,6 +5,7 @@ import Seal from "./Seal.jsx";
 import SearchBox from "./SearchBox.jsx";
 import { Icon } from "./ui.jsx";
 import { describe, useAlerts } from "../alerts.js";
+import { PUBLIC } from "../edition.js";
 
 // Every alert rule in one place, each linked to its stock, with the fired ones greyed out
 function AlertsMenu() {
@@ -71,7 +72,7 @@ export default function NavBar({ theme, onToggleTheme, onMenu, menuOpen }) {
         {path !== "/" && <SearchBox />}
         <span className="spacer" />
         <div className="nav-tools">
-          <AlertsMenu />
+          {!PUBLIC && <AlertsMenu />}
           <button
             className="nav-btn icon-btn"
             onClick={onToggleTheme}

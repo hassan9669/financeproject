@@ -2,6 +2,7 @@ import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveCont
 import { Card, Loading, Move } from "../components/ui.jsx";
 import { fmtDate } from "../format.js";
 import { PALETTE } from "../theme.js";
+import { PUBLIC } from "../edition.js";
 
 const pc = (log) => (Math.exp(log) - 1) * 100;
 const share = (n, of) => `${Math.round((n / of) * 100)}%`;
@@ -67,7 +68,7 @@ export default function ForecastRecord({ record, earnings, theme }) {
   return (
     <Card title="Forecast record" className="sheet" action={<span className="muted small">Backtest</span>}>
       <p className="record-score">
-        The close landed inside the 68% range on <strong>{data.inside68} of the last {data.sessions} sessions</strong>{" "}
+        The close landed inside the 68% range on <strong>{data.inside68} of {PUBLIC ? "" : "the last "}{data.sessions} sessions</strong>{PUBLIC ? " over the last year " : " "}
         ({share(data.inside68, data.sessions)}), and inside the 95% range on <strong>{data.inside95}</strong>{" "}
         ({share(data.inside95, data.sessions)}). {reading(data.inside68 / data.sessions)}
       </p>

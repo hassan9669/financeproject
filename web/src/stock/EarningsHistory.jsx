@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContai
 import { Card, Hatch, Loading, Move, Segmented } from "../components/ui.jsx";
 import { compactMoney, fmtDate, money, pct } from "../format.js";
 import { PALETTE } from "../theme.js";
+import { PUBLIC } from "../edition.js";
 
 const METRICS = [
   ["eps", "EPS"],
@@ -125,7 +126,7 @@ export default function EarningsHistory({ financials, earnings, analyst, theme }
                 <th>Released</th>
                 <th className="hide-sm">Quarter</th>
                 <th className="r">EPS</th>
-                <th className="r">Adjusted vs consensus</th>
+                {!PUBLIC && <th className="r">Adjusted vs consensus</th>}
                 <th className="r hide-sm">Revenue</th>
                 <th className="r">Next-session move</th>
               </tr>
@@ -139,7 +140,7 @@ export default function EarningsHistory({ financials, earnings, analyst, theme }
                   </td>
                   <td className="hide-sm">{r.quarter ?? "n/a"}</td>
                   <td className="r num">{r.eps != null ? money(r.eps) : "n/a"}</td>
-                  <td className="r small">
+                  {!PUBLIC && <td className="r small">
                     {(() => {
                       const s = surpriseFor(r.released, quarters);
                       if (!s) return <span className="muted">n/a</span>;
@@ -149,7 +150,7 @@ export default function EarningsHistory({ financials, earnings, analyst, theme }
                         </span>
                       );
                     })()}
-                  </td>
+                  </td>}
                   <td className="r num hide-sm">{compactMoney(r.revenue) ?? "n/a"}</td>
                   <td className="r">{r.reaction ? <Move frac={r.reaction.move} /> : <span className="muted">n/a</span>}</td>
                 </tr>

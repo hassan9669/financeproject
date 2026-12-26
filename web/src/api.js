@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PUBLIC } from "./edition.js";
 
 const API = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 
@@ -58,6 +59,14 @@ export const paths = {
   indexMovers: (index) => `/market/movers?index=${enc(index)}`,
   members: (index) => `/market/members?index=${enc(index)}`,
   composite: (range, index = "Nasdaq") => `/market/composite?range=${range}&index=${enc(index)}`,
+  // public edition only
+  price: (t) => `/price/${enc(t)}`,
+  outlook: (t) => `/outlook/${enc(t)}`,
+  reports: "/market/reports",
+  latestFilings: "/market/filings",
+  insiderBuys: "/market/insiders",
+  latestCongress: "/market/congress",
+  yields: "/market/yields",
   family: (exchange, q, page) => `/market/family/${enc(exchange)}?q=${enc(q)}&page=${page}`,
 };
 
@@ -95,8 +104,9 @@ export function prefetch(path) {
 }
 
 // What a stock page asks for before anything is scrolled or clicked
+const FIRST = PUBLIC ? ["price", "profile", "indices", "earnings"] : ["quote", "bands", "record", "indices", "profile", "earnings", "analyst"];
 export function prefetchStock(ticker) {
-  for (const k of ["quote", "bands", "record", "indices", "profile", "earnings", "analyst"]) prefetch(paths[k](ticker));
+  for (const k of FIRST) prefetch(paths[k](ticker));
 }
 
 /** Hovering or focusing any link to a stock page for 60ms starts loading that page. */

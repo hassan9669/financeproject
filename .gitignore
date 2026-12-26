@@ -38,3 +38,4 @@ sentiment_8k.joblib
 backend_server.log*
 news_archive.log
 daily_update.log
+web/dist-public/
