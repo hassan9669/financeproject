@@ -7,6 +7,7 @@ Prices are as traded: splits have to be undone here (adjust_splits).
 """
 
 import io
+import math
 import re
 import zipfile
 
@@ -18,9 +19,9 @@ from backend.providers.calendar import sessions
 
 INDEX = "https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data"
 FILE = re.compile(r'href="([^"]+/cnsfails(\d{6}[ab])[^"/]*\.zip)"')
-COLUMNS = ["settle", "cusip", "symbol", "fails", "name", "price"]
-SPLIT_RATIOS = (1.5, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50)
-SPLIT_TOLERANCE = 0.12  # log distance from a clean ratio: the split day's own move is on top of it
+FORWARD_RATIOS = (1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 50)
+FORWARD_TOLERANCE = 0.06  # log distance from a clean ratio: the split day's own move sits on top of it
+REVERSE_MIN = math.log(1.7)
 
 
 def files() -> dict[str, str]:
@@ -56,25 +57,27 @@ def price_dates(settle: pd.Series) -> pd.Series:
     return settle.map(dict(zip(days, before, strict=True)))
 
 
-def split_factor(log_jump: float) -> float:
-    """The price ratio of a split that explains a one-step log price change, or 1.0. A 4-for-1 split reads 0.25."""
-    if not np.isfinite(log_jump) or abs(log_jump) < np.log(1.5) - 0.05:
+def split_factor(log_jump: float, new_cusip: bool) -> float:
+    """How many old shares one new share replaces, from a log price change (0.25 for a 4-for-1 split), or 1.0.
+
+    A forward split lands close to a clean ratio. A reverse split always comes with a new CUSIP, which tells it apart
+    from a stock that doubled."""
+    if not math.isfinite(log_jump):
         return 1.0
-    logs = np.log(SPLIT_RATIOS)
-    i = int(np.argmin(np.abs(logs - abs(log_jump))))
-    if abs(logs[i] - abs(log_jump)) > SPLIT_TOLERANCE:
-        return 1.0
-    return float(np.exp(np.sign(log_jump) * logs[i]))
+    if log_jump < 0:
+        ratio = min(FORWARD_RATIOS, key=lambda r: abs(math.log(r) + log_jump))
+        return 1 / ratio if abs(math.log(ratio) + log_jump) <= FORWARD_TOLERANCE else 1.0
+    if new_cusip and log_jump >= REVERSE_MIN:
+        return float(max(round(math.exp(log_jump)), 2))
+    return 1.0
 
 
-def adjust_splits(closes: pd.Series, split_dates: set | None = None) -> pd.Series:
-    """Raw closes with splits undone, in today's share terms. With `split_dates` (from the company's own filings) only
-    jumps within 10 days of one are treated as a split; without it every clean-ratio jump is."""
-    lr = np.log(closes).diff().to_numpy()
-    factors = np.array([split_factor(x) for x in lr])
-    if split_dates is not None:
-        near = np.array([any(abs((d - s).days) <= 10 for s in split_dates) for d in closes.index])
-        factors = np.where(near, factors, 1.0)
-    later = np.cumprod(factors[::-1])[::-1]  # product of every factor from this row on
-    after = np.r_[later[1:], 1.0]
+def adjust_splits(closes: pd.Series, cusips: pd.Series) -> pd.Series:
+    """As-traded closes of one stock, oldest first, restated in today's shares."""
+    if closes.empty:
+        return closes
+    jump = np.diff(np.log(closes.to_numpy(dtype=float)), prepend=np.nan)
+    new = np.r_[False, cusips.to_numpy()[1:] != cusips.to_numpy()[:-1]]
+    factors = np.array([split_factor(d, n) for d, n in zip(jump, new, strict=True)])
+    after = np.r_[np.cumprod(factors[::-1])[::-1][1:], 1.0]  # every split later than this row
     return closes * after
